@@ -148,7 +148,9 @@ export function ReputationCard() {
     }),
     [reviews, scoreCollaboratorId],
   );
-  const person = team.find((member) => member.id === scoreCollaboratorId);
+  // A one-person company (Case 3): the scores are that person’s, shown as chosen, with nothing else to pick.
+  const solo = team.length === 1;
+  const person = solo ? team[0] : team.find((member) => member.id === scoreCollaboratorId);
   const visible = summary.average !== null && isPublic(summary.count, agency.publicThreshold);
   const controle = scoreView === "controle";
   const accent = controle ? tokens.vertOs : tokens.bleu400;
@@ -183,6 +185,7 @@ export function ReputationCard() {
             changeLabel={t("changeCollaborator")}
             onClick={() => setPickerOpen(true)}
             expanded={pickerOpen}
+            readOnly={solo}
           />
           <ViewToggle view={scoreView} counts={counts} onChange={setScoreView} />
 

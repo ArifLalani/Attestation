@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "Cas d’usage — version finale", r
 const cases: [string, string, string][] = [
   ["1-sans-logo", "Cas 1 · Client sans logo", "Les initiales de l’entreprise à la place du logo."],
   ["2-nom-long", "Cas 2 · Nom d’entreprise trop long", "Babychou Services Avignon : une ligne, coupée par « … »."],
-  ["3-sans-avis", "Cas 3 · Aucun avis client", "1894 L'Immobilier, Marseille : nouvel adhérent, premiers avis à venir."],
+  ["3-entreprise-solo", "Cas 3 · Entreprise d’une seule personne", "Sandrine Vidal Immobilier, Aix-en-Provence : une seule personne, sans photo ni portrait, quelques avis."],
   ["4-assurance", "Cas 4 · Assurance", "Generali – Segui et Paoli, Menton : vocabulaire « assurés », sans photo."],
   ["4-auto-ecole", "Cas 4 · Auto-école", "Auto-école Dubard, La Réunion : « élèves », « Établissement », 2 établissements."],
   ["5-sans-equipe", "Cas 5 · Pas d’équipe", "La section Équipe est masquée."],

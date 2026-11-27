@@ -18,7 +18,6 @@ import { AskYourAi } from "./AskYourAi";
 import { CertificateFooter } from "./CertificateFooter";
 import { CertificateActions } from "./CertificateActions";
 import { buildCase, CaseProvider } from "@/variants/finale/cases";
-import { NoReviewsCard } from "./NoReviewsCard";
 
 const sectionSx = {
   display: "flex",
@@ -44,7 +43,6 @@ export function CertificatePage({ agencyId, caseSlug }: { agencyId: string; case
     return () => observer.disconnect();
   }, []);
   const dataset = useCase?.dataset;
-  const hasReviews = !dataset || dataset.reviews.length > 0;
   const hasTeam = !dataset || dataset.team.length > 0;
   const { active, goTo } = useScrollSpy(sectionIds, headerHeight + 16);
   const goToSection = goTo as (id: SectionId) => void;
@@ -57,17 +55,16 @@ export function CertificatePage({ agencyId, caseSlug }: { agencyId: string; case
         <Box sx={{ display: "flex", flexDirection: "column", gap: { xs: 2, md: 3 }, minWidth: 0 }}>
           <Box id="synthese" sx={sectionSx}>
             <BusinessCard />
-            {/* Case 3 (no reviews): one card explains the label instead of Réputation and the reviews. */}
-            {hasReviews ? <ReputationCard /> : <NoReviewsCard />}
+            <ReputationCard />
           </Box>
           <Box id="avis" sx={sectionSx}>
-            {hasReviews && <ReviewsSection />}
+            <ReviewsSection />
             {/* Under the reviews: ask an AI about this agency. */}
             <AskYourAi />
           </Box>
           <Box id="agences" sx={sectionSx}>
             <AgenciesSection />
-            {/* Case 5: no team, no Team section. Case 3 (no reviews yet): the team shows, each person with « Premiers avis à venir ». */}
+            {/* Case 5: no team, no Team section. */}
             {hasTeam && <TeamSection />}
           </Box>
           <Box id="qualite" sx={sectionSx}>

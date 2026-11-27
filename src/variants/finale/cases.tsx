@@ -200,12 +200,16 @@ const noPhotos = { coverPhoto: "", photos: [] as string[] };
 // Each company’s activités professionnelles (2026-11-27): its own pick from its sector’s catalogue (src/data/activities.ts).
 const babychouActivities = ["garde-enfants", "sortie-ecole", "aide-devoirs"];
 const generaliActivities = ["assurance-auto", "assurance-habitation", "sante-prevoyance", "assurance-emprunteur", "sinistre"];
+const soloActivities = ["transaction", "gestion-locative"];
 const dubardActivities = ["permis-b", "conduite-accompagnee", "code", "permis-moto"];
 
 /** Made-up people for a demo client outside real estate (the portraits are the demo's stock photos). */
 const person = (id: string, name: string, role: string, domain: string, photo: string): Collaborator => ({
   id, name, role, email: `${id.replace("-", ".")}@${domain}`, photo: `/images/team/${photo}`, socials: { linkedin: "https://www.linkedin.com" },
 });
+
+/** Case 3 (2026-11-27): the one person of a one-person company, without a portrait (initials). */
+const soloPerson: Collaborator = { id: "sandrine-vidal", name: "Sandrine Vidal", role: "Agente immobilière indépendante", email: "sandrine@vidal-immobilier.fr", socials: { linkedin: "https://www.linkedin.com" } };
 
 /** Case 4 (2026-11-27): an insurance agency's team, « Nos conseillers ». */
 const insuranceTeam: Collaborator[] = [
@@ -235,12 +239,15 @@ export function buildCase(slug: string): UseCase | null {
         dataset: derive(32, 4.6, team, 2, babychouActivities),
       };
     }
-    case "3-sans-avis":
+    case "3-entreprise-solo":
+      // 2026-11-27, replaces « Aucun avis client » (a company without reviews has no page): a one-person company, no hero photo,
+      // no portrait, a few reviews. « Données affichées pour » shows her, fixed; the team is her one card; no Collaborateur filter.
       return {
-        slug, title: "Cas 3 · Aucun avis client", sector: "immobilier",
-        // No photo either (2026-11-27): the hero's frosted card holds the sector's kicker and tagline, since there is no review to quote.
-        agency: { ...lbi, ...noPhotos, id: "cas3", website: "https://www.opinionsystem.fr/", name: "1894 L'Immobilier", sector: "Agence immobilière", city: "Marseille", address: "27 Rue Paradis, 13001 Marseille, France", geo: { lat: 43.2925, lng: 5.3781 }, logo: "", sisterAgencyIds: [], memberSince: "octobre 2023", activities: ["transaction", "gestion-locative"] },
-        dataset: { team: [{ ...lbiTeam()[0], id: "philippe-campos", name: "Philippe Campos", role: "Directeur d’agence", email: "philippe.campos@1894immo.fr", photo: "/images/team/raphael-simon.jpg" }], reviews: [] },
+        slug, title: "Cas 3 · Entreprise d’une seule personne", sector: "immobilier",
+        // The hero quote speaks of her, not of « une équipe ».
+        quote: { comment: "Sandrine a vendu notre appartement en six semaines. Toujours joignable, de bons conseils sur le prix. On recommande !", authorName: "Élodie Roche", productLabel: "Vente", daysAgo: 12 },
+        agency: { ...lbi, ...noPhotos, id: "cas3", website: "https://www.opinionsystem.fr/", name: "Sandrine Vidal Immobilier", sector: "Agence immobilière", city: "Aix-en-Provence", address: "8 Rue Thiers, 13100 Aix-en-Provence, France", geo: { lat: 43.5263, lng: 5.4474 }, logo: "", sisterAgencyIds: [], memberSince: "mars 2024", activities: soloActivities },
+        dataset: derive(16, 4.8, [soloPerson], 3, soloActivities),
       };
     case "4-assurance":
       return {

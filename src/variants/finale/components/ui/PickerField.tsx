@@ -27,6 +27,7 @@ export function PickerField({
   expanded,
   id,
   ref,
+  readOnly = false,
 }: {
   label: string;
   person?: Pick<Collaborator, "name" | "photo">;
@@ -49,9 +50,20 @@ export function PickerField({
   expanded?: boolean;
   id?: string;
   ref?: React.Ref<HTMLButtonElement>;
+  /** Nothing to choose (Case 3, a one-person company): the same field, showing the choice, but not a button and no chevron. */
+  readOnly?: boolean;
 }) {
   const value = person?.name ?? valueText ?? emptyText;
   const muted = !person && !valueText && emptyMuted;
+  if (readOnly) return (
+    <Box id={id} sx={{ width: "100%", display: "flex", alignItems: "center", gap: 1.5, pl: avatar ? 1 : 2, pr: 2, minHeight: 56, bgcolor: tokens.grisClair1, border: `1px solid ${tokens.grisMoyen1}`, borderRadius: "12px" }}>
+      {avatar && (leading ?? (person ? <StaffAvatar person={person} size={40} /> : <TeamAvatar size={40} color={tokens.bleuFonce} />))}
+      <Box sx={{ flex: 1, minWidth: 0 }}>
+        <Typography component="span" sx={{ display: "block", fontSize: 12, fontWeight: 500, color: tokens.gris, lineHeight: 1.3 }}>{label}</Typography>
+        <Typography component="span" sx={{ display: "block", fontSize: 16, fontWeight: 600, color: tokens.bleuFonce, lineHeight: 1.3 }}>{value}</Typography>
+      </Box>
+    </Box>
+  );
   return (
     <ButtonBase
       id={id}

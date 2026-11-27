@@ -103,17 +103,6 @@ function PersonScore({ average, count, controlled }: { average: number | null; c
   );
 }
 
-/** No review yet (Case 3): the chip says so, with five empty stars like the hero. */
-function NoScoreYet() {
-  return (
-    // The stars go under the words when the card is narrow (phones, two cards per row).
-    <Box sx={{ mt: 0.75, alignSelf: "center", maxWidth: "100%", display: "inline-flex", flexWrap: "wrap", alignItems: "center", justifyContent: "center", columnGap: 0.75, rowGap: 0.25, minHeight: 30, px: 1.25, py: 0.5, borderRadius: "8px", border: "1px solid", borderColor: tokens.grisMoyen1, bgcolor: tokens.grisClair2, color: tokens.gris, fontSize: 12, fontWeight: 600, lineHeight: 1.2 }}>
-      Premiers avis à venir
-      <Rating value={0} readOnly aria-hidden emptyIcon={<StarRounded fontSize="inherit" />} sx={{ fontSize: 13, "& .MuiRating-iconEmpty": { color: "#8ea6ba", opacity: 0.6 } }} />
-    </Box>
-  );
-}
-
 /** A person: a white card with a thin border that lifts on hover, like the reviews in the Avis card. */
 const personCardSx = {
   height: "100%",
@@ -191,13 +180,11 @@ export function TeamSection() {
   const tvr = useTranslations("VarianteFinale.reviews");
   // Desktop: the details are the profile panel’s second page. Phones: a sheet rising from the bottom, over the profile.
   const desktop = useMediaQuery("(min-width:900px)", { noSsr: true });
-  const noReviews = reviews.length === 0;
   const people = useMemo(() => team.map((person) => ({
     person, summary: summarize(reviewsForScore(reviews, scoreView, person.id)),
-  // No reviews at all yet (Case 3): everyone shows, with « Premiers avis à venir » instead of a score.
-  })).filter(({ summary }) => noReviews || isPublic(summary.count, agency.publicThreshold))
+  })).filter(({ summary }) => isPublic(summary.count, agency.publicThreshold))
     .sort((a, b) => (b.summary.average ?? 0) - (a.summary.average ?? 0) || a.person.name.localeCompare(b.person.name, "fr")),
-  [team, reviews, scoreView, agency.publicThreshold, noReviews]);
+  [team, reviews, scoreView, agency.publicThreshold]);
   const selected = people.find(({ person }) => person.id === selectedId);
   // While searching, every match shows (no "Voir toute l'équipe"); each word must be in the name or the job, accents ignored.
   const words = normalize(query).split(" ").filter(Boolean);
@@ -235,7 +222,7 @@ export function TeamSection() {
                 </Box>
                 <Typography component="h3" sx={{ mt: 1, fontSize: 16, fontWeight: 600, lineHeight: 1.25, color: tokens.bleuFonce }}>{person.name}</Typography>
                 <Typography sx={{ fontSize: 13, color: tokens.gris, lineHeight: 1.35 }}>{person.role}</Typography>
-                {summary.count > 0 ? <PersonScore average={summary.average} count={summary.count} controlled={scoreView === "controle"} /> : <NoScoreYet />}
+                <PersonScore average={summary.average} count={summary.count} controlled={scoreView === "controle"} />
               </ButtonBase>
               <SocialLinks person={person} />
             </Box>

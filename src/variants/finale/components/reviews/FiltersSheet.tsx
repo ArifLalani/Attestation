@@ -167,7 +167,8 @@ export function FiltersSheet() {
 
       <Box sx={{ overflowY: "auto", overscrollBehavior: "contain", flex: 1, minHeight: 0 }}>
         <Box sx={{ p: 2, display: "flex", flexDirection: "column", gap: 2 }}>
-          {/* Collaborateur first: opens the team picker over the filters. */}
+          {/* Collaborateur first: opens the team picker over the filters. A one-person company (Case 3) has nobody to choose. */}
+          {team.length > 1 && (<>
           <Group title={t("collaborator")} labelFor="filter-collaborator">
             <ButtonBase
               id="filter-collaborator"
@@ -197,6 +198,7 @@ export function FiltersSheet() {
               <FigmaIcon name={person ? "arrows-clockwise" : "expand-more"} />
             </ButtonBase>
           </Group>
+          </>)}
           <Group title={t("type")} onHelp={openHelp("type")}>
             <ChoiceChip selected={draft.type === "controle"} onClick={() => toggle("type", "controle")}>{tv("typeControle")}</ChoiceChip>
             <ChoiceChip selected={draft.type === "non_controle"} onClick={() => toggle("type", "non_controle")}>{tv("typeNonControle")}</ChoiceChip>
