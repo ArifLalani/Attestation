@@ -399,9 +399,14 @@ export function BusinessCard() {
               <Typography component="p" sx={{ fontSize: { xs: 24, md: 30 }, fontWeight: 700, lineHeight: 1.15, letterSpacing: "-0.01em", color: tokens.bleuFonce }}>
                 Nouvel adhérent
               </Typography>
-              <Typography sx={{ mt: 0.5, fontSize: { xs: 16, md: 18 }, fontWeight: 500, lineHeight: 1.3, color: "#456379" }}>
-                Premiers avis à venir
-              </Typography>
+              {/* Five empty stars beside it (2026-11-27): the score to come, drawn like the empty stars of the score box. */}
+              <Box sx={{ mt: 0.5, display: "flex", alignItems: "center", flexWrap: "wrap", columnGap: 1, rowGap: 0.25 }}>
+                <Typography sx={{ fontSize: { xs: 16, md: 18 }, fontWeight: 500, lineHeight: 1.3, color: "#456379" }}>
+                  Premiers avis à venir
+                </Typography>
+                <Rating value={0} readOnly aria-hidden emptyIcon={<StarRounded fontSize="inherit" />}
+                  sx={{ fontSize: { xs: 20, md: 22 }, "& .MuiRating-iconEmpty": { color: "#8ea6ba", opacity: 0.6 } }} />
+              </Box>
               <Typography sx={{ display: "flex", alignItems: "center", gap: 0.5, mt: { xs: 1.5, md: 2 }, fontSize: { xs: 12.5, md: 13.5 }, letterSpacing: "-0.005em", lineHeight: 1.35, color: "#456379" }}>
                 <Verified sx={{ fontSize: 16, color: tokens.vertOs, flexShrink: 0 }} />
                 {/* One line from 430 px; narrower phones wrap before the date, never inside it. */}
