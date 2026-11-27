@@ -202,11 +202,12 @@ function CardContent({ onDone, titleId, onLearnMore }: { onDone: () => void; tit
   return (
     <>
       <Box sx={{ flex: 1, minHeight: 0, overflowY: "auto", overscrollBehavior: "contain", p: 2, display: "flex", flexDirection: "column", gap: 1.5 }}>
-        <Box sx={{ display: "flex", alignItems: "center", gap: 1.25 }}>
+        <Box sx={{ display: "flex", alignItems: "flex-start", gap: 1.25 }}>
           <Box sx={{ position: "relative", width: 44, height: 44, flexShrink: 0, borderRadius: "10px", overflow: "hidden", border: `1px solid ${tokens.grisMoyen1}`, bgcolor: tokens.blanc }}>
             {agency.logo ? <Image src={agency.logo} alt="" fill sizes="44px" style={{ objectFit: "contain", padding: 4 }} /> : <LogoInitials name={agency.name} fontSize={16} />}
           </Box>
-          <Box sx={{ minWidth: 0, flex: 1 }}>
+          {/* As tall as the logo: a one-line name stays centred on it, a longer one starts level with its top. */}
+          <Box sx={{ minWidth: 0, flex: 1, minHeight: 44, display: "flex", flexDirection: "column", justifyContent: "center" }}>
             <Typography id={titleId} component="h2" sx={{ fontSize: 16, fontWeight: 700, lineHeight: 1.25, color: tokens.bleuFonce }}>{agency.name}</Typography>
             <Typography sx={{ fontSize: 12.5, color: "#5d7387" }}>{th("sector", { sector: agency.sector, city: agency.city })}</Typography>
           </Box>
