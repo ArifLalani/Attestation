@@ -506,6 +506,22 @@ export function BusinessCard() {
             </Box>
           </Box>
         </Box>
+      ) : noPhoto ? (
+        // No photo and no review to quote (Case 3): the same frosted card holds the kicker and the tagline.
+        <Box sx={{ gridArea: "caption", alignSelf: { xs: "end", md: "center" }, maxWidth: { md: 540 }, px: { xs: 0.5, md: 0 }, pr: { md: 4 }, pt: { xs: 1, md: 0 }, pb: { xs: 2, md: 0 }, color: tokens.blanc }}>
+          <Box sx={{
+            borderRadius: { xs: "12px", md: "18px" }, px: { xs: 2, md: 3.5 }, py: { xs: 2, md: 3.5 },
+            background: "linear-gradient(135deg, rgba(255,255,255,0.26), rgba(255,255,255,0.1))", border: "1px solid rgba(255,255,255,0.35)",
+            backdropFilter: "blur(14px)", WebkitBackdropFilter: "blur(14px)",
+            boxShadow: "0 24px 50px -20px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.4)",
+          }}>
+            <Typography sx={{ display: "flex", alignItems: "center", gap: 0.75, fontSize: { xs: 12.5, md: 14 }, fontWeight: 500, lineHeight: 1.3 }}>
+              <Verified sx={{ fontSize: { xs: 16, md: 18 }, color: "#7ee0c9" }} />
+              {sector.kicker}
+            </Typography>
+            <Typography sx={{ mt: { xs: 1, md: 1.5 }, fontSize: { xs: 22, md: 34 }, fontWeight: 700, lineHeight: 1.18, letterSpacing: "-0.02em", textWrap: "balance" }}>{sector.tagline}</Typography>
+          </Box>
+        </Box>
       ) : (
       <Box sx={{ gridArea: "caption", containerType: "inline-size", alignSelf: "end", minHeight: { xs: 170, sm: 220, md: 0 }, display: "flex", flexDirection: "column", justifyContent: "flex-end", px: { xs: 1, md: 0 }, pr: { md: "64px" }, pb: { xs: 2, md: 0 }, color: tokens.blanc, textShadow: "0 1px 12px rgba(4,27,68,0.45)" }}>
         <Typography sx={{ display: "flex", alignItems: "center", gap: 0.75, mb: 0.75, fontSize: 13, lineHeight: "normal" }}>

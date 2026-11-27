@@ -199,7 +199,8 @@ export function buildCase(slug: string): UseCase | null {
     case "3-sans-avis":
       return {
         slug, title: "Cas 3 · Aucun avis client", sector: "immobilier",
-        agency: { ...lbi, id: "cas3", website: "https://www.opinionsystem.fr/", name: "1894 L'Immobilier", sector: "Agence immobilière", city: "Marseille", address: "27 Rue Paradis, 13001 Marseille, France", geo: { lat: 43.2925, lng: 5.3781 }, logo: "", sisterAgencyIds: [], memberSince: "octobre 2023" },
+        // No photo either (2026-11-27): the hero's frosted card holds the sector's kicker and tagline, since there is no review to quote.
+        agency: { ...lbi, ...noPhotos, id: "cas3", website: "https://www.opinionsystem.fr/", name: "1894 L'Immobilier", sector: "Agence immobilière", city: "Marseille", address: "27 Rue Paradis, 13001 Marseille, France", geo: { lat: 43.2925, lng: 5.3781 }, logo: "", sisterAgencyIds: [], memberSince: "octobre 2023" },
         dataset: { team: [{ ...lbiTeam()[0], id: "philippe-campos", name: "Philippe Campos", role: "Directeur d’agence", email: "philippe.campos@1894immo.fr" }], reviews: [] },
       };
     case "4-assurance":
