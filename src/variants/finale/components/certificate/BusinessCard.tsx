@@ -396,7 +396,7 @@ export function BusinessCard() {
           // 2026-11-27: a bigger block, « Nouvel adhérent » as its title and « Premiers avis à venir » under it.
           <Box sx={{ display: "flex", alignItems: "center", px: { xs: 2, md: 2.5 }, py: { xs: 2.25, md: 3 }, borderRadius: "8px", border: "1px solid #b8dacf", background: "linear-gradient(117deg, #fff 6%, #f5fcfa 48%, #ddefe9)", boxShadow: "0 4px 10px rgba(21,44,80,0.09)" }}>
             <Box sx={{ minWidth: 0 }}>
-              <Typography component="p" sx={{ fontSize: { xs: 24, md: 30 }, fontWeight: 700, lineHeight: 1.15, letterSpacing: "-0.01em", color: tokens.bleuFonce }}>
+              <Typography component="p" sx={{ fontSize: { xs: 21, md: 26 }, fontWeight: 700, lineHeight: 1.15, letterSpacing: "-0.01em", color: tokens.bleuFonce }}>
                 Nouvel adhérent
               </Typography>
               {/* Five empty stars beside it (2026-11-27): the score to come, drawn like the empty stars of the score box. */}
