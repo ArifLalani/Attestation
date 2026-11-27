@@ -119,9 +119,10 @@ export default function AgencyMap({ agencies, selectedId, onSelect, scores, lett
         }
         const agency = members[0];
         const index = agencies.indexOf(agency);
-        const showLetter = letters && index < 5;
         const active = agency.id === selectedId;
         const score = scores[agency.id];
+        // No score (Case 3, no reviews yet): the pin keeps its letter (A, B, C…), even for a single location, so it is never empty.
+        const showLetter = (letters || score === null || score === undefined) && index < 5;
         return (
           <Marker key={agency.id} longitude={agency.geo.lng} latitude={agency.geo.lat} anchor="bottom" style={{ zIndex: active ? 2 : 1 }}>
             <ButtonBase
