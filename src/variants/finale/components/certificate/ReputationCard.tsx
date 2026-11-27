@@ -217,7 +217,7 @@ export function ReputationCard() {
           />
           {offered.length > 1 && (
             <PickerField
-              label="Activité"
+              label="Activité professionnelle"
               dense
               // No icon (2026-11-27): the label says what it is, and the longest activities fit in a quarter of the card.
               avatar={false}
