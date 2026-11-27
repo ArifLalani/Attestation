@@ -16,7 +16,7 @@ import { displayScore, headingFor, isPublic, reviewsForScore, summarize, type Sc
 import { tokens } from "@/theme/theme";
 import { emptyFilters, useCertificate } from "@/components/certificate/CertificateContext";
 import { CollaboratorPicker } from "./CollaboratorPicker";
-import { ActivityAvatar, ActivityPicker } from "./ActivityPicker";
+import { ActivityPicker } from "./ActivityPicker";
 import { activitiesWithReviews, activityLabel } from "@/data/activities";
 import { DefinitionsSheet } from "./DefinitionsSheet";
 
@@ -204,7 +204,7 @@ export function ReputationCard() {
         <Box sx={{ display: "grid", gap: 1.5, "& > *": { minHeight: 56, height: "100%" },
           gridTemplateColumns: { xs: "minmax(0, 1fr)", sm: offered.length > 1 ? "minmax(0, 1fr) minmax(0, 1fr)" : "minmax(0, 1fr)", md: "minmax(0, 1fr) 1px minmax(0, 1fr)", lg: offered.length > 1 ? "minmax(0, 1fr) minmax(0, 1fr)" : "minmax(0, 1fr)" },
           gridColumn: { md: "1 / -1", lg: "auto" }, columnGap: { md: 3, lg: 1.5 },
-          "& > :nth-of-type(2)": { gridColumn: { md: 3, lg: "auto" }, pl: { lg: 2 } } }}>
+          "& > :nth-of-type(2)": { gridColumn: { md: 3, lg: "auto" } } }}>
           <PickerField
             label="Collaborateur"
             person={person}
@@ -219,8 +219,8 @@ export function ReputationCard() {
             <PickerField
               label="Activité"
               dense
-              // Desktop: no icon, so the longest activities fit in a quarter of the card.
-              leading={<Box sx={{ display: { xs: "block", lg: "none" } }}><ActivityAvatar /></Box>}
+              // No icon (2026-11-27): the label says what it is, and the longest activities fit in a quarter of the card.
+              avatar={false}
               valueText={activityText}
               emptyText="Toutes les activités"
               changeLabel="Changer d’activité"
