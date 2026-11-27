@@ -133,9 +133,12 @@ export function ResponsiveSheet({ open, onClose, title, closeLabel, actions, hea
         onClose={(_event, reason) => (reason === "escapeKeyDown" && subOpen ? sub?.onBack() : onClose())}
         slotProps={{
           backdrop: { sx: { bgcolor: "rgba(4, 27, 68, 0.18)" } },
-          paper: { role: "dialog", "aria-labelledby": titleId, sx: { width: dialogWidth ?? 440, maxWidth: "100vw", boxShadow: "-12px 0 40px rgba(4, 27, 68, 0.16)", overflow: "hidden", transition: "width 260ms cubic-bezier(0.2, 0, 0, 1) !important", "@media (prefers-reduced-motion: reduce)": { transition: "none !important" } } },
+          // No transition on the paper itself: MUI slides it in and out. A transition set here would cancel the slide and the sheet would just appear.
+          paper: { role: "dialog", "aria-labelledby": titleId, sx: { maxWidth: "100vw", boxShadow: "-12px 0 40px rgba(4, 27, 68, 0.16)", overflow: "hidden" } },
         }}
       >
+        {/* The width (it can change while open) animates on this box instead. */}
+        <Box sx={{ width: dialogWidth ?? 440, maxWidth: "100vw", height: "100%", transition: "width 260ms cubic-bezier(0.2, 0, 0, 1)", "@media (prefers-reduced-motion: reduce)": { transition: "none" } }}>
         {subBody ? (
           <Box sx={{ height: "100%", overflow: "hidden" }}>
             <Box sx={{ display: "flex", width: "200%", height: "100%", transform: subOpen ? "translateX(-50%)" : "none", transition: "transform 260ms cubic-bezier(0.2, 0, 0, 1)" }}>
@@ -146,6 +149,7 @@ export function ResponsiveSheet({ open, onClose, title, closeLabel, actions, hea
         ) : (
           body
         )}
+          </Box>
       </Drawer>
     );
   }
