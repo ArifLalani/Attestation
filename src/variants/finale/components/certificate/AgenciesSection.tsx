@@ -139,7 +139,7 @@ export function AgenciesSection() {
           2026-11-27: the card hugs its content and the map takes the card's height (no 420 px floor, so a card without photos stays short). */}
       {/* From 1200 px the two columns match Démarche Qualité below (two equal halves, 32 px apart), so their edges line up. */}
       <Box sx={{ display: "grid", gridTemplateColumns: { xs: "minmax(0, 1fr)", md: "minmax(0, 1.35fr) minmax(0, 1fr)", lg: "minmax(0, 1fr) minmax(0, 1fr)" }, columnGap: { xs: 2, lg: 4 }, rowGap: 2, alignItems: "stretch" }}>
-        <Box ref={mapContainer} role="region" aria-label={t("mapLabel")} sx={{ height: { xs: 300, sm: 360, md: "auto" }, minHeight: { md: 260 }, borderRadius: { xs: "12px", sm: "16px" }, overflow: "hidden", bgcolor: tokens.grisClair2, border: `1px solid ${tokens.grisMoyen1}` }}>
+        <Box ref={mapContainer} role="region" aria-label={t("mapLabel")} sx={{ height: { xs: 300, sm: 360, md: "auto" }, minHeight: { md: 200 }, borderRadius: { xs: "12px", sm: "16px" }, overflow: "hidden", bgcolor: tokens.grisClair2, border: `1px solid ${tokens.grisMoyen1}` }}>
           {mapVisible ? <AgencyMap agencies={locations} selectedId={selected.id} onSelect={selectAgency} scores={scores} letters={!single} cluster={many} /> : <Box sx={{ height: "100%", display: "grid", placeItems: "center", fontSize: 14, color: tokens.gris }}>{t("mapLoading")}</Box>}
         </Box>
 
@@ -186,6 +186,8 @@ export function AgenciesSection() {
               </CtaButton>
             )}
             <OpeningHours key={`hours-${selected.id}`} agency={selected} />
+            {/* No reviews yet (Case 3): no « Tous les avis (0) » line. */}
+            {globalSummary.count > 0 && (
             <CtaButton
               variant="secondary"
               icon="icon-right-arrow"
@@ -207,6 +209,7 @@ export function AgenciesSection() {
                 {tv("globalReviews", { count: formatCount(globalSummary.count) })}
               </Box>
             </CtaButton>
+            )}
           </Box>
 
           {!single && (

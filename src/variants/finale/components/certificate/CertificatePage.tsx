@@ -67,8 +67,8 @@ export function CertificatePage({ agencyId, caseSlug }: { agencyId: string; case
           </Box>
           <Box id="agences" sx={sectionSx}>
             <AgenciesSection />
-            {/* Case 5: no team, no Team section. */}
-            {hasTeam && <TeamSection />}
+            {/* Case 5: no team, no Team section. Case 3 (no reviews yet): none either, the profiles would be empty (2026-11-27). */}
+            {hasTeam && hasReviews && <TeamSection />}
           </Box>
           <Box id="qualite" sx={sectionSx}>
             <QualitySection />
