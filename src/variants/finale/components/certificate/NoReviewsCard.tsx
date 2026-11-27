@@ -24,7 +24,7 @@ export function NoReviewsCard() {
     "La note ne peut pas être modifiée par l’entreprise.",
   ];
   return (
-    <Box id="note" component="section" aria-labelledby="no-reviews-title" sx={{ bgcolor: tokens.blanc, borderRadius: "20px", boxShadow: tokens.shadowCardSoft, p: { xs: 1.5, md: 2 }, display: "grid", gridTemplateColumns: { xs: "minmax(0, 1fr)", md: "minmax(0, 1fr) minmax(0, 1fr)" }, columnGap: 4, rowGap: 2, alignItems: "start" }}>
+    <Box id="note" component="section" aria-labelledby="no-reviews-title" sx={{ bgcolor: tokens.blanc, borderRadius: "20px", boxShadow: tokens.shadowCardSoft, p: { xs: 1.5, md: 2 }, display: "grid", gridTemplateColumns: { xs: "minmax(0, 1fr)", md: "minmax(0, 1fr) minmax(0, 1fr)" }, columnGap: 4, rowGap: 2, alignItems: "stretch" }}>
       <Box sx={{ display: "flex", flexDirection: "column", gap: 1.5 }}>
         <CardTitle id="no-reviews-title" eyebrow="Réputation" heading="Premiers avis à venir" />
         <Typography sx={{ fontSize: 14, lineHeight: 1.55, color: tokens.gris }}>
@@ -39,7 +39,8 @@ export function NoReviewsCard() {
           ))}
         </Box>
       </Box>
-      <Box sx={{ display: "flex", flexDirection: "column", gap: 1.5, p: { xs: 1.5, sm: 2 }, borderRadius: "16px", border: "1px solid #d6e4f3", background: "linear-gradient(135deg, #ffffff 45%, rgba(67, 182, 163, 0.1) 100%)" }}>
+      {/* Desktop: as tall as the text on the left, the button at its foot (2026-11-27). */}
+      <Box sx={{ display: "flex", flexDirection: "column", justifyContent: "space-between", gap: 1.5, p: { xs: 1.5, sm: 2 }, borderRadius: "16px", border: "1px solid #d6e4f3", background: "linear-gradient(135deg, #ffffff 45%, rgba(67, 182, 163, 0.1) 100%)" }}>
         <Box sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
           <Box sx={{ position: "relative", width: 64, height: 64, flexShrink: 0 }}>
             <Image src="/figma/quality-badge.png" alt="" fill sizes="64px" unoptimized style={{ objectFit: "contain" }} />
