@@ -115,9 +115,19 @@ function derive(count: number, average: number, team: Collaborator[], salt = 0):
   const picked: Review[] = [];
   for (let i = 0; i < count; i++) picked.push(source[Math.min(source.length - 1, Math.floor(i * step + (salt % Math.max(1, Math.floor(step)))))]);
   const ids = new Set(team.map((member) => member.id));
+  // A made-up team (Case 4, 2026-11-27): each La Boîte Immo person's reviews go to one of the new people, so they get scores too.
+  const sourceIds = lbiTeam().map((member) => member.id);
+  const newTeam = team.length > 0 && !team.some((member) => sourceIds.includes(member.id));
+  const owner = (id: string | undefined) => {
+    if (!id) return undefined;
+    if (ids.has(id)) return id;
+    const index = sourceIds.indexOf(id);
+    return newTeam && index >= 0 ? team[index % team.length].id : undefined;
+  };
   let reviews = picked.map((review, index) => {
-    const linked = review.collaboratorId && ids.has(review.collaboratorId) ? review.collaboratorId : undefined;
-    const reply = review.reply && ids.has(review.reply.collaboratorId) ? review.reply : undefined;
+    const linked = owner(review.collaboratorId);
+    const replier = owner(review.reply?.collaboratorId);
+    const reply = review.reply && replier ? { ...review.reply, collaboratorId: replier } : undefined;
     return { ...review, id: `${review.id}-c${salt}-${index}`, collaboratorId: linked, reply };
   });
   for (let pass = 0; pass < 12 && reviews.length; pass++) {
@@ -183,6 +193,26 @@ export interface UseCase {
 
 const noPhotos = { coverPhoto: "", photos: [] as string[] };
 
+/** Made-up people for a demo client outside real estate (the portraits are the demo's stock photos). */
+const person = (id: string, name: string, role: string, domain: string, photo: string): Collaborator => ({
+  id, name, role, email: `${id.replace("-", ".")}@${domain}`, photo: `/images/team/${photo}`, socials: { linkedin: "https://www.linkedin.com" },
+});
+
+/** Case 4 (2026-11-27): an insurance agency's team, « Nos conseillers ». */
+const insuranceTeam: Collaborator[] = [
+  person("sophie-paoli", "Sophie Paoli", "Agente générale", "segui-paoli.fr", "juliette-martin.jpg"),
+  person("marc-segui", "Marc Segui", "Agent général", "segui-paoli.fr", "louis-michel.jpg"),
+  person("thomas-lambert", "Thomas Lambert", "Conseiller en assurance", "segui-paoli.fr", "lucas-bernard.jpg"),
+  person("laura-ferri", "Laura Ferri", "Gestionnaire sinistres", "segui-paoli.fr", "ines-durand.jpg"),
+];
+
+/** Case 4 (2026-11-27): a driving school's team, « Nos moniteurs ». */
+const drivingSchoolTeam: Collaborator[] = [
+  person("jean-marc-dubard", "Jean-Marc Dubard", "Gérant et moniteur", "autoecole-dubard.re", "gabriel-richard.jpg"),
+  person("nadia-hoarau", "Nadia Hoarau", "Monitrice auto-école", "autoecole-dubard.re", "chloe-petit.jpg"),
+  person("kevin-payet", "Kévin Payet", "Moniteur auto-école", "autoecole-dubard.re", "hugo-laurent.jpg"),
+];
+
 export function buildCase(slug: string): UseCase | null {
   switch (slug) {
     case "1-sans-logo":
@@ -208,7 +238,7 @@ export function buildCase(slug: string): UseCase | null {
         slug, title: "Cas 4 · Client hors immobilier (assurance)", sector: "assurance", criterion: "suivi",
         quote: { comment: "Sinistre dégât des eaux réglé en trois semaines, avec un conseiller qui nous a rappelés à chaque étape. Très rassurant.", authorName: "Delphine Roux", productLabel: "Assurance habitation", daysAgo: 21 },
         agency: { ...lbi, ...noPhotos, id: "cas4a", website: "https://www.generali.fr/", name: "Assurance Generali – Segui et Paoli", sector: "Agence d’assurance", city: "Menton", address: "15 Av. Félix Faure, 06500 Menton, France", geo: { lat: 43.7753, lng: 7.4975 }, logo: "", sisterAgencyIds: [], memberSince: "juin 2020" },
-        dataset: derive(67, 4.5, [], 4),
+        dataset: derive(67, 4.5, insuranceTeam, 4),
       };
     case "4-auto-ecole": {
       const second: Agency = { ...lbi, ...noPhotos, id: "cas4b-2", name: "Auto-école Dubard", sector: "Auto-école", city: "Saint-Pierre", address: "36 Rue Victor Le Vigoureux, 97410 Saint-Pierre, La Réunion", geo: { lat: -21.3393, lng: 55.4781 }, logo: "", sisterAgencyIds: [] };
@@ -216,7 +246,7 @@ export function buildCase(slug: string): UseCase | null {
         slug, title: "Cas 4 · Client hors immobilier (auto-école)", sector: "auto-ecole", criterion: "honoraires",
         quote: { comment: "Permis obtenu du premier coup ! Moniteurs patients et pédagogues, planning des leçons très souple.", authorName: "Lucas Morel", productLabel: "Permis B", daysAgo: 9 },
         agency: { ...lbi, ...noPhotos, id: "cas4b", website: "https://www.opinionsystem.fr/", name: "Auto-école Dubard", sector: "Auto-école", city: "Saint-Denis", address: "12 Rue Jean Chatel, 97400 Saint-Denis, La Réunion", geo: { lat: -20.8789, lng: 55.4481 }, logo: "", sisterAgencyIds: [second.id], memberSince: "février 2019" },
-        dataset: derive(479, 4.8, [], 6),
+        dataset: derive(479, 4.8, drivingSchoolTeam, 6),
         extraAgencies: [second],
       };
     }
