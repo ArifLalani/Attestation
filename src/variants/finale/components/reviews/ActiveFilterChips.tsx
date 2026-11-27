@@ -6,11 +6,21 @@ import { useCertificate } from "@/components/certificate/CertificateContext";
 import { ActiveChip, StarLabel } from "@/variants/finale/components/ui/FilterChip";
 import { FigmaIcon } from "@/variants/finale/components/ui/FigmaIcon";
 import { StaffAvatar } from "@/variants/finale/components/ui/StaffAvatar";
-import type { Product } from "@/data/types";
+import { useMemo } from "react";
+import { activitiesWithReviews, activityLabel, categoryLabel } from "@/data/activities";
 import type { ReviewFilters } from "@/lib/reviewFilters";
 
-/** Shown as quick chips under the search (layout from option E). */
-export const quickProducts: Product[] = ["vente", "achat", "location", "gestion_locative"];
+/**
+ * The quick chips under the search (layout from option E): the company’s four categories with the most reviews
+ * (2026-11-27: categories follow the company’s activités professionnelles, so the list is no longer fixed).
+ */
+export function useQuickCategories(): string[] {
+  const { agency, reviews } = useCertificate();
+  return useMemo(
+    () => activitiesWithReviews(agency, reviews).flatMap((activity) => activity.categories).sort((a, b) => b.count - a.count).slice(0, 4).map((item) => item.id),
+    [agency, reviews],
+  );
+}
 
 /**
  * One removable chip per active filter, under the toolbar (Figma "Chips").
@@ -21,9 +31,9 @@ export function ActiveFilterChips({ hideQuick = false, singleLine = false }: { h
   const t = useTranslations("Filters");
   const tr = useTranslations("Reviews");
   const tv = useTranslations("VarianteFinale.filters");
-  const tp = useTranslations("Products");
   const tc = useTranslations("Criteria");
   const { filters, setFilters, team } = useCertificate();
+  const quickCategories = useQuickCategories();
 
   const update = (patch: Partial<ReviewFilters>) => setFilters({ ...filters, ...patch });
   const chips: { key: string; label: React.ReactNode; text: string; remove: () => void; avatar?: React.ReactNode }[] = [];
@@ -47,8 +57,12 @@ export function ActiveFilterChips({ hideQuick = false, singleLine = false }: { h
     const text = t(`periods.${filters.period}`);
     chips.push({ key: "period", label: text, text, remove: () => update({ period: undefined }) });
   }
-  for (const product of filters.products.filter((item) => !hideQuick || !quickProducts.includes(item))) {
-    const text = tp(product);
+  for (const activity of filters.activities ?? []) {
+    const text = activityLabel(activity);
+    chips.push({ key: `a-${activity}`, label: text, text, remove: () => update({ activities: (filters.activities ?? []).filter((a) => a !== activity) }) });
+  }
+  for (const product of filters.products.filter((item) => !hideQuick || !quickCategories.includes(item))) {
+    const text = categoryLabel(product);
     chips.push({ key: `p-${product}`, label: text, text, remove: () => update({ products: filters.products.filter((p) => p !== product) }) });
   }
   for (const criterion of filters.criteria) {

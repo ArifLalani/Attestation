@@ -21,10 +21,9 @@ import { PickerField } from "@/variants/finale/components/ui/PickerField";
 import { CtaButton } from "@/variants/finale/components/ui/CtaButton";
 import { ResponsiveSheet } from "@/variants/finale/components/ui/ResponsiveSheet";
 import { opinionSystemLinks } from "@/data/opinionSystem";
-import type { Product } from "@/data/types";
+import { activityLabel, companyActivities } from "@/data/activities";
 import { tokens } from "@/theme/theme";
 
-const products: Product[] = ["vente", "achat", "location", "gestion_locative", "syndic", "estimation"];
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const DESCRIPTION_MAX = 80;
 
@@ -53,7 +52,8 @@ const emptyForm = {
   lastName: "",
   country: "FR" as CountryCode | "",
   phone: "",
-  product: "" as Product | "",
+  /** The company’s activité professionnelle (its questionnaire follows it). */
+  product: "" as string,
   description: "",
   robot: false,
 };
@@ -102,7 +102,6 @@ function OptionList<T extends string>({ options, value, onChoose, label }: { opt
  */
 export function ReviewRequestSheet() {
   const t = useTranslations("ReviewRequest");
-  const ta = useTranslations("Activities");
   const { agency, panel, setPanel } = useCertificate();
   const open = panel === "reviewRequest";
   const [form, setForm] = useState(emptyForm);
@@ -175,7 +174,8 @@ export function ReviewRequestSheet() {
   });
 
   const countryOptions = countries.map((item) => ({ value: item.code, label: item.name, hint: item.dial }));
-  const activityOptions = products.map((product) => ({ value: product, label: ta(product) }));
+  // The company’s own activités professionnelles (2026-11-27).
+  const activityOptions = companyActivities(agency).map((activity) => ({ value: activity.id, label: activity.label }));
   const countryList = (
     <OptionList options={countryOptions} value={form.country} label={t("countryTitle")} onChoose={(code) => { set({ country: code }); setList(null); }} />
   );
@@ -282,7 +282,7 @@ export function ReviewRequestSheet() {
           avatar={false}
           error={activityMissing}
           label={`${t("activity")} *`}
-          valueText={form.product ? ta(form.product) : undefined}
+          valueText={form.product ? activityLabel(form.product) : undefined}
           emptyText={t("activityPlaceholder")}
           emptyMuted
           changeLabel={t("activityTitle")}

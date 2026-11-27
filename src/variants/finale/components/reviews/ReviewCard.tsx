@@ -18,6 +18,7 @@ import { ResponsiveSheet } from "@/variants/finale/components/ui/ResponsiveSheet
 import { StaffAvatar } from "@/variants/finale/components/ui/StaffAvatar";
 import { womenFirstNames } from "@/data/content";
 import type { Review, ReviewSource } from "@/data/types";
+import { activityLabel, categoryLabel } from "@/data/activities";
 import { formatCount, formatScore } from "@/lib/format";
 import { tokens } from "@/theme/theme";
 import { useUsefulVote } from "@/components/reviews/useUsefulVotes";
@@ -125,7 +126,6 @@ const focusSx = { "&.Mui-focusVisible": { outline: `2px solid ${tokens.bleu600}`
 
 /** The reviewer: avatar, then the name on the full width (a long name wraps cleanly), the project and the date under it. */
 function ReviewHead({ review, as = "h3" }: { review: Review; as?: "h3" | "p" }) {
-  const tp = useTranslations("Products");
   const relative = useRelativeDate();
   return (
     <Box sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
@@ -133,7 +133,7 @@ function ReviewHead({ review, as = "h3" }: { review: Review; as?: "h3" | "p" }) 
       <Box sx={{ flex: 1, minWidth: 0 }}>
         <Typography component={as} sx={{ fontSize: 16, fontWeight: 600, lineHeight: 1.3, color: tokens.bleuFonce, overflowWrap: "anywhere" }}>{review.authorName}</Typography>
         <Typography sx={{ fontSize: 13, lineHeight: 1.4, mt: "2px", color: tokens.gris }}>
-          {tp(review.product)} · {relative(review.daysAgo)}
+          {categoryLabel(review.category)} · {relative(review.daysAgo)}
         </Typography>
       </Box>
     </Box>
@@ -228,7 +228,6 @@ function ReviewDetails({ review, onHelp }: { review: Review; onHelp: (group: Hel
   const td = useTranslations("VarianteFinale.definitions.label");
   const ts = useTranslations("SourceNames");
   const tp = useTranslations("Platforms");
-  const ta = useTranslations("Activities");
   const { team } = useCertificate();
   const survey = review.survey;
   const person = team.find((member) => member.id === review.collaboratorId);
@@ -304,8 +303,8 @@ function ReviewDetails({ review, onHelp }: { review: Review; onHelp: (group: Hel
           )}
           {/* Only a certified Opinion System questionnaire has an activité professionnelle (it is the questionnaire type). */}
           {review.source === "os_certified" && (
-            <Fact label={t("activity")} value={ta(review.product)} onOpen={(anchor) => onHelp("details", anchor, "activity")}>
-              {ta(review.product)}
+            <Fact label={t("activity")} value={activityLabel(review.activity)} onOpen={(anchor) => onHelp("details", anchor, "activity")}>
+              {activityLabel(review.activity)}
             </Fact>
           )}
           <Fact label={t("number")} value={review.reviewNumber} onOpen={(anchor) => onHelp("details", anchor, "number")}>
@@ -456,7 +455,6 @@ export function ReviewDetailsFooter({ review, onReport }: { review: Review; onRe
 export function ReviewCard({ review, onReport, framed = true, outlined = false, onOpenDetails, detailsBackLabel }: { review: Review; onReport: (review: Review) => void; framed?: boolean; outlined?: boolean; onOpenDetails?: (review: Review) => void; /** Opened from another panel: a back arrow instead of the close button. */ detailsBackLabel?: string }) {
   const t = useTranslations("Reviews");
   const tv = useTranslations("VarianteFinale.reviews");
-  const tp = useTranslations("Products");
   const tc = useTranslations("Criteria");
   const tPlatform = useTranslations("Platforms");
   const ts = useTranslations("SourceNames");
@@ -530,7 +528,7 @@ export function ReviewCard({ review, onReport, framed = true, outlined = false, 
       </Box>
 
       <Box component="ul" aria-label={tv("tagsLabel")} sx={{ listStyle: "none", m: 0, mt: -0.5, p: 0, display: "flex", flexWrap: "wrap", columnGap: 1.5, rowGap: 0.5 }}>
-        {[{ key: review.product, label: tp(review.product) }, ...review.criteria.map((criterion) => ({ key: criterion, label: tc(criterion) }))].map((tag) => (
+        {[{ key: review.category, label: categoryLabel(review.category) }, ...review.criteria.map((criterion) => ({ key: criterion, label: tc(criterion) }))].map((tag) => (
           <Box component="li" key={tag.key} sx={{ fontSize: 13, fontWeight: 500, color: tokens.gris }}>
             #{tag.label}
           </Box>

@@ -124,15 +124,15 @@
           ]
         },
         "product": {
-          "title": "Produit",
+          "title": "Catégorie",
           "items": [
             {
-              "label": "Le service du client",
-              "text": "Le service dont le client a bénéficié : vente, achat, location, gestion locative, syndic ou estimation."
+              "label": "Le détail de l’activité",
+              "text": "Ce dont le client a bénéficié dans l’activité professionnelle : par exemple une vente ou un achat pour une transaction immobilière. Les catégories proposées suivent les activités choisies."
             },
             {
               "label": "Plusieurs choix",
-              "text": "Vous pouvez en choisir plusieurs : la liste montre les avis de l’un ou de l’autre."
+              "text": "Vous pouvez en choisir plusieurs : la liste montre les avis de l’une ou de l’autre."
             }
           ]
         },
@@ -217,7 +217,7 @@
         "controle": "Un questionnaire certifié, conçu par Opinion System. C’est ce qui fait de cet avis un avis contrôlé."
       },
       "collaborator": "{name} est la personne de l’agence qui a envoyé le questionnaire à ce client.",
-      "activity": "L’activité professionnelle est le secteur ou le service pour lequel le client a fait appel à l’agence : vente, achat, location, gestion locative… Elle n’existe que pour les avis recueillis par un questionnaire certifié Opinion System : c’est le type de questionnaire certifié envoyé au client, avec les critères propres à cette activité.",
+      "activity": "L’activité professionnelle est le service pour lequel le client a fait appel à l’entreprise. Chaque entreprise a les siennes : une agence immobilière fait par exemple de la transaction immobilière ou de la gestion de copropriété, une agence d’assurance de l’assurance auto ou habitation. Le questionnaire certifié envoyé au client dépend de cette activité, avec ses propres critères.",
       "number": "L’identifiant unique de l’avis chez Opinion System, utile pour le retrouver en cas de question ou de signalement."
     },
     "definitions": {

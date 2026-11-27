@@ -1,6 +1,7 @@
 import { closings, firstNames, lastNames, middles, moodCriteria, moodOf, openings, questionnaireCriteria, replies } from "./content";
 import { createRng, seedFrom, type Rng } from "./rng";
 import { lbiTeam, type TeamMemberSeed } from "./team";
+import { realEstateActivityOf } from "./activities";
 import type { Agency, Collaborator, ImportPlatform, Product, Review, ReviewSource } from "./types";
 import { mainAgencyId } from "./agencies";
 
@@ -146,6 +147,8 @@ export function getAgencyDataset(agency: Agency): AgencyDataset {
       authorName: `${firstName} ${rng.pick(lastNames)}`,
       comment: writeComment(rng, rating, product),
       product,
+      activity: realEstateActivityOf(product),
+      category: product,
       criteria: rng.sample(moodCriteria[mood], rng.int(1, 3)),
       collaboratorId: staff?.id,
       usefulCount: rng.chance(0.3) ? 0 : rng.int(1, 48),

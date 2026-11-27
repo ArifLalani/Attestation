@@ -11,10 +11,11 @@ import { SortSheet } from "@/variants/finale/components/certificate/SortSheet";
 import { ChoiceChip } from "@/variants/finale/components/ui/FilterChip";
 import { CtaButton } from "@/variants/finale/components/ui/CtaButton";
 import { FigmaIcon } from "@/variants/finale/components/ui/FigmaIcon";
-import type { Product, Review } from "@/data/types";
+import type { Review } from "@/data/types";
+import { categoryLabel } from "@/data/activities";
 import { applyFilters, emptyFilters, sortReviews, type ReviewFilters, type ReviewSort } from "@/lib/reviewFilters";
 import { tokens } from "@/theme/theme";
-import { quickProducts } from "./ActiveFilterChips";
+import { useQuickCategories } from "./ActiveFilterChips";
 import { FiltersSheet } from "./FiltersSheet";
 import { ReportSheet } from "./ReportSheet";
 import { ReviewCard } from "./ReviewCard";
@@ -88,7 +89,6 @@ export function ReviewsSection() {
   const t = useTranslations("Reviews");
   const tv = useTranslations("VarianteFinale.reviews");
   const tvf = useTranslations("VarianteFinale.filters");
-  const tp = useTranslations("Products");
   const tf = useTranslations("Filters");
   const { reviews, filters, setFilters, reviewSort, setReviewSort, panel, setPanel, panelAnchor } = useCertificate();
   const [visible, setVisible] = useState(PAGE_SIZE);
@@ -107,7 +107,8 @@ export function ReviewsSection() {
   const list = useMemo(() => sortReviews(applyFilters(reviews, filters), reviewSort), [reviews, filters, reviewSort]);
 
   const update = (patch: Partial<ReviewFilters>) => setFilters({ ...filters, ...patch });
-  const toggleProduct = (product: Product) =>
+  const quickCategories = useQuickCategories();
+  const toggleProduct = (product: string) =>
     update({ products: filters.products.includes(product) ? filters.products.filter((item) => item !== product) : [...filters.products, product] });
 
   // Two sticky lines, plain CSS so they move exactly with the scroll: the search line stops under the header,
@@ -298,11 +299,11 @@ export function ReviewsSection() {
               {tf("periods.year")}
             </ChoiceChip>
           )}
-          {quickProducts
+          {quickCategories
             .filter((product) => !filters.products.includes(product))
             .map((product) => (
               <ChoiceChip key={product} selected={false} onClick={() => toggleProduct(product)}>
-                {tp(product)}
+                {categoryLabel(product)}
               </ChoiceChip>
             ))}
         </Box>

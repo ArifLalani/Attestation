@@ -9,7 +9,7 @@ import Typography from "@mui/material/Typography";
 import useMediaQuery from "@mui/material/useMediaQuery";
 import ArrowBackRounded from "@mui/icons-material/ArrowBackRounded";
 import { useTranslations } from "next-intl";
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { useCertificate } from "@/components/certificate/CertificateContext";
 import { CollaboratorPicker, useCollaboratorChooser } from "@/variants/finale/components/certificate/CollaboratorPicker";
 import { CtaButton } from "@/variants/finale/components/ui/CtaButton";
@@ -18,7 +18,8 @@ import { ChoiceChip, StarLabel } from "@/variants/finale/components/ui/FilterChi
 import { StaffAvatar } from "@/variants/finale/components/ui/StaffAvatar";
 import { HelpButton } from "./ReviewHelp";
 import { DefinitionsSheet } from "@/variants/finale/components/certificate/DefinitionsSheet";
-import type { Criterion, Product } from "@/data/types";
+import type { Criterion } from "@/data/types";
+import { activitiesWithReviews } from "@/data/activities";
 import { formatCount } from "@/lib/format";
 import { applyFilters, emptyFilters, type Period, type ReviewFilters } from "@/lib/reviewFilters";
 import type { StarBucket } from "@/lib/scoring";
@@ -27,13 +28,12 @@ import { tokens } from "@/theme/theme";
 /** Width of the desktop side sheet. */
 const SIDE_SHEET_WIDTH = 440;
 
-const products: Product[] = ["vente", "achat", "location", "gestion_locative", "syndic", "estimation"];
 const criteria: Criterion[] = ["accueil", "conseil", "competence", "reactivite", "suivi", "transparence", "honoraires"];
 const periods: Period[] = ["today", "week", "month", "year"];
 const notes: StarBucket[] = [5, 4, 3, 2, 1];
 
-// Only Type, Source, Produit and Critère have an ⓘ: Collaborateur, Note and Période speak for themselves.
-type HelpKey = "type" | "source" | "product" | "criterion";
+// Only Type, Source, Activité, Catégorie and Critère have an ⓘ: Collaborateur, Note and Période speak for themselves.
+type HelpKey = "type" | "source" | "activity" | "product" | "criterion";
 
 const focusSx = { "&.Mui-focusVisible": { outline: `2px solid ${tokens.bleu600}`, outlineOffset: 2 } } as const;
 
@@ -61,9 +61,10 @@ function Group({ title, onHelp, radio, labelFor, children }: { title: string; on
 export function FiltersSheet() {
   const t = useTranslations("Filters");
   const tv = useTranslations("VarianteFinale.filters");
-  const tp = useTranslations("Products");
   const tc = useTranslations("Criteria");
-  const { reviews, filters, setFilters, panel, setPanel, team } = useCertificate();
+  const { agency, reviews, filters, setFilters, panel, setPanel, team } = useCertificate();
+  // The company’s own activités professionnelles, and each one’s categories, that have reviews (2026-11-27).
+  const offered = useMemo(() => activitiesWithReviews(agency, reviews), [agency, reviews]);
   const desktop = useMediaQuery("(min-width:900px)", { noSsr: true });
   const titleId = useId();
   const open = panel === "filters";
@@ -109,9 +110,19 @@ export function FiltersSheet() {
   const update = (patch: Partial<ReviewFilters>) => setDraft({ ...draft, ...patch });
   const toggle = <K extends keyof ReviewFilters>(key: K, value: ReviewFilters[K]) =>
     update({ [key]: JSON.stringify(draft[key]) === JSON.stringify(value) ? undefined : value } as Partial<ReviewFilters>);
-  const toggleIn = <T extends Product | Criterion>(key: "products" | "criteria", value: T) => {
+  const toggleIn = <T extends string | Criterion>(key: "products" | "criteria", value: T) => {
     const list = draft[key] as T[];
     update({ [key]: list.includes(value) ? list.filter((item) => item !== value) : [...list, value] } as Partial<ReviewFilters>);
+  };
+  // The categories follow the activities: those of the chosen activities, or all of them when the company has only one.
+  // Removing an activity also removes its categories.
+  const chosenActivities = draft.activities ?? [];
+  const shownCategories = (offered.length === 1 ? offered : offered.filter((activity) => chosenActivities.includes(activity.id))).flatMap((activity) => activity.categories);
+  const toggleActivity = (id: string) => {
+    if (chosenActivities.includes(id)) {
+      const dropped = offered.find((activity) => activity.id === id)?.categories.map((item) => item.id) ?? [];
+      update({ activities: chosenActivities.filter((item) => item !== id), products: draft.products.filter((item) => !dropped.includes(item)) });
+    } else update({ activities: [...chosenActivities, id] });
   };
   const noteSelected = (stars: StarBucket) => draft.note?.stars === stars && !draft.note.exact;
   const person = team.find((member) => member.id === draft.collaboratorId);
@@ -206,11 +217,21 @@ export function FiltersSheet() {
               <ChoiceChip key={period} selected={draft.period === period} onClick={() => toggle("period", period)}>{t(`periods.${period}`)}</ChoiceChip>
             ))}
           </Group>
-          <Group title={t("product")} onHelp={openHelp("product")}>
-            {products.map((product) => (
-              <ChoiceChip key={product} selected={draft.products.includes(product)} onClick={() => toggleIn("products", product)}>{tp(product)}</ChoiceChip>
-            ))}
-          </Group>
+          {offered.length > 1 && (
+            <Group title={t("activity")} onHelp={openHelp("activity")}>
+              {offered.map((activity) => (
+                <ChoiceChip key={activity.id} selected={chosenActivities.includes(activity.id)} onClick={() => toggleActivity(activity.id)}>{activity.label}</ChoiceChip>
+              ))}
+            </Group>
+          )}
+          {/* Catégorie appears once an activity is chosen, with that activity’s categories only. */}
+          {shownCategories.length > 0 && (
+            <Group title={t("product")} onHelp={openHelp("product")}>
+              {shownCategories.map((item) => (
+                <ChoiceChip key={item.id} selected={draft.products.includes(item.id)} onClick={() => toggleIn("products", item.id)}>{item.label}</ChoiceChip>
+              ))}
+            </Group>
+          )}
           <Group title={t("criterion")} onHelp={openHelp("criterion")}>
             {criteria.map((criterion) => (
               <ChoiceChip key={criterion} selected={draft.criteria.includes(criterion)} onClick={() => toggleIn("criteria", criterion)}>{tc(criterion)}</ChoiceChip>

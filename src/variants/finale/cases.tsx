@@ -9,6 +9,7 @@
 import { createContext, useContext, useMemo } from "react";
 import { agencies as lbiAgencies, getAgency, mainAgencyId } from "@/data/agencies";
 import { getAgencyDataset, type AgencyDataset } from "@/data/reviews";
+import { assignActivity, companyActivities } from "@/data/activities";
 import type { Agency, Collaborator, Criterion, Review } from "@/data/types";
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -109,7 +110,9 @@ const round1 = (value: number) => Math.round(value * 10) / 10;
  * A smaller dataset cut from La Boîte Immo's: `count` reviews spread over the whole history, their ratings shifted so the
  * average lands on `average`. Reviews that point to someone outside `team` lose that link (and their reply).
  */
-function derive(count: number, average: number, team: Collaborator[], salt = 0): AgencyDataset {
+function derive(count: number, average: number, team: Collaborator[], salt = 0, activities: string[] = []): AgencyDataset {
+  // Outside real estate (2026-11-27), each review moves to one of the company’s own activities and categories.
+  const offered = activities.length ? companyActivities({ activities } as Agency) : [];
   const source = getAgencyDataset(getAgency(mainAgencyId)!).reviews;
   const step = source.length / Math.max(1, count);
   const picked: Review[] = [];
@@ -128,7 +131,8 @@ function derive(count: number, average: number, team: Collaborator[], salt = 0):
     const linked = owner(review.collaboratorId);
     const replier = owner(review.reply?.collaboratorId);
     const reply = review.reply && replier ? { ...review.reply, collaboratorId: replier } : undefined;
-    return { ...review, id: `${review.id}-c${salt}-${index}`, collaboratorId: linked, reply };
+    const moved = { ...review, id: `${review.id}-c${salt}-${index}`, collaboratorId: linked, reply };
+    return offered.length ? assignActivity(moved, offered, index + salt * 1000) : moved;
   });
   for (let pass = 0; pass < 12 && reviews.length; pass++) {
     const mean = reviews.reduce((sum, review) => sum + review.rating, 0) / reviews.length;
@@ -193,6 +197,11 @@ export interface UseCase {
 
 const noPhotos = { coverPhoto: "", photos: [] as string[] };
 
+// Each company’s activités professionnelles (2026-11-27): its own pick from its sector’s catalogue (src/data/activities.ts).
+const babychouActivities = ["garde-enfants", "sortie-ecole", "aide-devoirs"];
+const generaliActivities = ["assurance-auto", "assurance-habitation", "sante-prevoyance", "assurance-emprunteur", "sinistre"];
+const dubardActivities = ["permis-b", "conduite-accompagnee", "code", "permis-moto"];
+
 /** Made-up people for a demo client outside real estate (the portraits are the demo's stock photos). */
 const person = (id: string, name: string, role: string, domain: string, photo: string): Collaborator => ({
   id, name, role, email: `${id.replace("-", ".")}@${domain}`, photo: `/images/team/${photo}`, socials: { linkedin: "https://www.linkedin.com" },
@@ -222,31 +231,31 @@ export function buildCase(slug: string): UseCase | null {
       return {
         slug, title: "Cas 2 · Nom d’entreprise trop long", sector: "services",
         quote: { comment: "Une intervenante adorable et ponctuelle avec nos enfants. L’agence est très réactive quand on a besoin d’un changement.", authorName: "Camille Dumas", productLabel: "Garde d’enfants", daysAgo: 5 },
-        agency: { ...lbi, ...noPhotos, id: "cas2", website: "https://www.opinionsystem.fr/fr-fr/certificate/c/139680", name: "BABYCHOU SERVICES - RELATIONS INTERVENANTS - Babychou Services Avignon", sector: "Services à domicile", city: "Avignon", address: "4 Rue de la République, 84000 Avignon, France", geo: { lat: 43.9476, lng: 4.8055 }, logo: "", sisterAgencyIds: [], memberSince: "septembre 2021" },
-        dataset: derive(32, 4.6, team, 2),
+        agency: { ...lbi, ...noPhotos, id: "cas2", website: "https://www.opinionsystem.fr/fr-fr/certificate/c/139680", name: "BABYCHOU SERVICES - RELATIONS INTERVENANTS - Babychou Services Avignon", sector: "Services à domicile", city: "Avignon", address: "4 Rue de la République, 84000 Avignon, France", geo: { lat: 43.9476, lng: 4.8055 }, logo: "", sisterAgencyIds: [], memberSince: "septembre 2021", activities: babychouActivities },
+        dataset: derive(32, 4.6, team, 2, babychouActivities),
       };
     }
     case "3-sans-avis":
       return {
         slug, title: "Cas 3 · Aucun avis client", sector: "immobilier",
         // No photo either (2026-11-27): the hero's frosted card holds the sector's kicker and tagline, since there is no review to quote.
-        agency: { ...lbi, ...noPhotos, id: "cas3", website: "https://www.opinionsystem.fr/", name: "1894 L'Immobilier", sector: "Agence immobilière", city: "Marseille", address: "27 Rue Paradis, 13001 Marseille, France", geo: { lat: 43.2925, lng: 5.3781 }, logo: "", sisterAgencyIds: [], memberSince: "octobre 2023" },
+        agency: { ...lbi, ...noPhotos, id: "cas3", website: "https://www.opinionsystem.fr/", name: "1894 L'Immobilier", sector: "Agence immobilière", city: "Marseille", address: "27 Rue Paradis, 13001 Marseille, France", geo: { lat: 43.2925, lng: 5.3781 }, logo: "", sisterAgencyIds: [], memberSince: "octobre 2023", activities: ["transaction", "gestion-locative"] },
         dataset: { team: [{ ...lbiTeam()[0], id: "philippe-campos", name: "Philippe Campos", role: "Directeur d’agence", email: "philippe.campos@1894immo.fr", photo: "/images/team/raphael-simon.jpg" }], reviews: [] },
       };
     case "4-assurance":
       return {
         slug, title: "Cas 4 · Client hors immobilier (assurance)", sector: "assurance", criterion: "suivi",
         quote: { comment: "Sinistre dégât des eaux réglé en trois semaines, avec un conseiller qui nous a rappelés à chaque étape. Très rassurant.", authorName: "Delphine Roux", productLabel: "Assurance habitation", daysAgo: 21 },
-        agency: { ...lbi, ...noPhotos, id: "cas4a", website: "https://www.generali.fr/", name: "Assurance Generali – Segui et Paoli", sector: "Agence d’assurance", city: "Menton", address: "15 Av. Félix Faure, 06500 Menton, France", geo: { lat: 43.7753, lng: 7.4975 }, logo: "", sisterAgencyIds: [], memberSince: "juin 2020" },
-        dataset: derive(67, 4.5, insuranceTeam, 4),
+        agency: { ...lbi, ...noPhotos, id: "cas4a", website: "https://www.generali.fr/", name: "Assurance Generali – Segui et Paoli", sector: "Agence d’assurance", city: "Menton", address: "15 Av. Félix Faure, 06500 Menton, France", geo: { lat: 43.7753, lng: 7.4975 }, logo: "", sisterAgencyIds: [], memberSince: "juin 2020", activities: generaliActivities },
+        dataset: derive(67, 4.5, insuranceTeam, 4, generaliActivities),
       };
     case "4-auto-ecole": {
-      const second: Agency = { ...lbi, ...noPhotos, id: "cas4b-2", name: "Auto-école Dubard", sector: "Auto-école", city: "Saint-Pierre", address: "36 Rue Victor Le Vigoureux, 97410 Saint-Pierre, La Réunion", geo: { lat: -21.3393, lng: 55.4781 }, logo: "", sisterAgencyIds: [] };
+      const second: Agency = { ...lbi, ...noPhotos, id: "cas4b-2", name: "Auto-école Dubard", sector: "Auto-école", city: "Saint-Pierre", address: "36 Rue Victor Le Vigoureux, 97410 Saint-Pierre, La Réunion", geo: { lat: -21.3393, lng: 55.4781 }, logo: "", sisterAgencyIds: [], activities: dubardActivities };
       return {
         slug, title: "Cas 4 · Client hors immobilier (auto-école)", sector: "auto-ecole", criterion: "honoraires",
         quote: { comment: "Permis obtenu du premier coup ! Moniteurs patients et pédagogues, planning des leçons très souple.", authorName: "Lucas Morel", productLabel: "Permis B", daysAgo: 9 },
-        agency: { ...lbi, ...noPhotos, id: "cas4b", website: "https://www.opinionsystem.fr/", name: "Auto-école Dubard", sector: "Auto-école", city: "Saint-Denis", address: "12 Rue Jean Chatel, 97400 Saint-Denis, La Réunion", geo: { lat: -20.8789, lng: 55.4481 }, logo: "", sisterAgencyIds: [second.id], memberSince: "février 2019" },
-        dataset: derive(479, 4.8, drivingSchoolTeam, 6),
+        agency: { ...lbi, ...noPhotos, id: "cas4b", website: "https://www.opinionsystem.fr/", name: "Auto-école Dubard", sector: "Auto-école", city: "Saint-Denis", address: "12 Rue Jean Chatel, 97400 Saint-Denis, La Réunion", geo: { lat: -20.8789, lng: 55.4481 }, logo: "", sisterAgencyIds: [second.id], memberSince: "février 2019", activities: dubardActivities },
+        dataset: derive(479, 4.8, drivingSchoolTeam, 6, dubardActivities),
         extraAgencies: [second],
       };
     }
@@ -301,7 +310,7 @@ export function CaseProvider({ value, children }: { value: UseCase | null; child
         if (!extras.has(agency.id)) return getAgencyDataset(agency);
         if (!extraData.has(agency.id)) {
           const index = [...extras.keys()].indexOf(agency.id);
-          extraData.set(agency.id, derive(40 + ((index * 37) % 160), 4.1 + ((index * 3) % 8) / 10, [], 10 + index));
+          extraData.set(agency.id, derive(40 + ((index * 37) % 160), 4.1 + ((index * 3) % 8) / 10, [], 10 + index, agency.activities));
         }
         return extraData.get(agency.id)!;
       },

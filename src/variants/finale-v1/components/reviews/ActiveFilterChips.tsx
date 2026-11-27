@@ -47,8 +47,8 @@ export function ActiveFilterChips({ hideQuick = false, singleLine = false }: { h
     const text = t(`periods.${filters.period}`);
     chips.push({ key: "period", label: text, text, remove: () => update({ period: undefined }) });
   }
-  for (const product of filters.products.filter((item) => !hideQuick || !quickProducts.includes(item))) {
-    const text = tp(product);
+  for (const product of filters.products.filter((item) => !hideQuick || !quickProducts.includes(item as Product))) {
+    const text = tp(product as Product);
     chips.push({ key: `p-${product}`, label: text, text, remove: () => update({ products: filters.products.filter((p) => p !== product) }) });
   }
   for (const criterion of filters.criteria) {

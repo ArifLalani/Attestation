@@ -62,7 +62,7 @@ describe("search", () => {
     expect(matchesQuery(review, `${first} ${second}`)).toBe(true);
     expect(matchesQuery(review, `${first} zzzqqq`)).toBe(false);
     expect(matchesQuery({ ...review, criteria: ["reactivite"] }, "Réactivité")).toBe(true);
-    expect(matchesQuery({ ...review, product: "gestion_locative" }, "gestion locative")).toBe(true);
+    expect(matchesQuery({ ...review, category: "gestion_locative" }, "gestion locative")).toBe(true);
     expect(matchesQuery({ ...review, comment: "Une équipe très réactive." }, "réactif")).toBe(true);
     expect(matchesQuery({ ...review, comment: "Une équipe très réactive." }, "lent")).toBe(false);
   });

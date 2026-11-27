@@ -11,7 +11,7 @@ const review = (rating: number, status: Review["status"] = "controle", collabora
   rating,
   daysAgo: 0,
   authorName: "Test T.",
-  product: "vente",
+  product: "vente", activity: "transaction", category: "vente",
   criteria: [],
   collaboratorId,
   usefulCount: 0,

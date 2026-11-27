@@ -1,4 +1,5 @@
-import type { Criterion, Product, Review, ReviewStatus } from "@/data/types";
+import type { Criterion, Review, ReviewStatus } from "@/data/types";
+import { activityLabel, categoryLabel } from "@/data/activities";
 import { bucketOf, type StarBucket } from "./scoring";
 
 export type Period = "today" | "week" | "month" | "year";
@@ -10,14 +11,17 @@ export interface ReviewFilters {
   /** Filter panel: that bucket and above (">4★"). Réputation star rows: exactly that bucket. */
   note?: { stars: StarBucket; exact: boolean };
   period?: Period;
-  products: Product[];
+  /** Activités professionnelles (ids): a review of any of them. */
+  activities?: string[];
+  /** Categories of those activities (the old « Produit »; ids, e.g. "vente" or "auto-tiers"). */
+  products: string[];
   criteria: Criterion[];
   collaboratorId?: string;
   /** Search box: words looked for in the comment, the author, the reply, the product and the criteria. */
   query?: string;
 }
 
-export const emptyFilters: ReviewFilters = { products: [], criteria: [] };
+export const emptyFilters: ReviewFilters = { activities: [], products: [], criteria: [] };
 
 const periodDays: Record<Period, number> = { today: 1, week: 7, month: 30, year: 365 };
 
@@ -32,7 +36,7 @@ const stem = (word: string) => (word.length >= 6 ? word.slice(0, -1) : word);
 export function matchesQuery(review: Review, query: string | undefined): boolean {
   const words = normalizeSearch(query ?? "").split(" ").filter(Boolean).map(stem);
   if (!words.length) return true;
-  const haystack = normalizeSearch([review.comment, review.authorName, review.reply?.text, review.product, ...review.criteria].filter(Boolean).join(" "));
+  const haystack = normalizeSearch([review.comment, review.authorName, review.reply?.text, categoryLabel(review.category), activityLabel(review.activity), ...review.criteria].filter(Boolean).join(" "));
   return words.every((word) => haystack.includes(word));
 }
 
@@ -47,7 +51,8 @@ export function matchesFilters(review: Review, filters: ReviewFilters): boolean 
     if (filters.note.exact ? bucket !== filters.note.stars : bucket < filters.note.stars) return false;
   }
   if (filters.period && review.daysAgo >= periodDays[filters.period]) return false;
-  if (filters.products.length && !filters.products.includes(review.product)) return false;
+  if (filters.activities?.length && !filters.activities.includes(review.activity)) return false;
+  if (filters.products.length && !filters.products.includes(review.category)) return false;
   if (filters.criteria.length && !review.criteria.some((criterion) => filters.criteria.includes(criterion))) return false;
   if (filters.collaboratorId && review.collaboratorId !== filters.collaboratorId) return false;
   return matchesQuery(review, filters.query);
@@ -59,6 +64,7 @@ export const applyFilters = (reviews: Review[], filters: ReviewFilters) => revie
 export function countActiveFilters(filters: ReviewFilters): number {
   return (
     [filters.type, filters.source, filters.note, filters.period, filters.collaboratorId].filter(Boolean).length +
+    (filters.activities?.length ?? 0) +
     filters.products.length +
     filters.criteria.length
   );
@@ -66,7 +72,7 @@ export function countActiveFilters(filters: ReviewFilters): number {
 
 export function sameFilters(a: ReviewFilters, b: ReviewFilters) {
   const key = (f: ReviewFilters) =>
-    JSON.stringify({ ...f, products: [...f.products].sort(), criteria: [...f.criteria].sort() });
+    JSON.stringify({ ...f, activities: [...(f.activities ?? [])].sort(), products: [...f.products].sort(), criteria: [...f.criteria].sort() });
   return key(a) === key(b);
 }
 

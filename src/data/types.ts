@@ -49,6 +49,10 @@ export interface Review {
   authorName: string;
   comment?: string;
   product: Product;
+  /** The company’s activité professionnelle this review is about (an id of src/data/activities.ts). */
+  activity: string;
+  /** The category of that activity (the old « Produit »). */
+  category: string;
   criteria: Criterion[];
   /** Staff member who sent the survey. Opinion System sources only. */
   collaboratorId?: string;
@@ -106,4 +110,6 @@ export interface Agency {
   /** Minimum reviews before a score (agency or staff) is shown publicly. */
   publicThreshold: number;
   sisterAgencyIds: string[];
+  /** Its activités professionnelles (ids of src/data/activities.ts). Missing = every real-estate activity. */
+  activities?: string[];
 }

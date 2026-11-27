@@ -30,6 +30,7 @@ import { AgencySheet } from "./ActionWidget";
 import { LogoInitials } from "@/variants/finale/components/ui/LogoInitials";
 import { useCaseData, type SectorId } from "@/variants/finale/cases";
 import DirectionsCarOutlined from "@mui/icons-material/DirectionsCarOutlined";
+import { categoryLabel } from "@/data/activities";
 import HandshakeOutlined from "@mui/icons-material/HandshakeOutlined";
 import HomeWorkOutlined from "@mui/icons-material/HomeWorkOutlined";
 import ShieldOutlined from "@mui/icons-material/ShieldOutlined";
@@ -170,7 +171,6 @@ export function BusinessCard() {
   const average = isPublic(summary.count, agency.publicThreshold) ? summary.average : null;
   const visible = average !== null;
   const controlled = scoreView === "controle";
-  const tp = useTranslations("Products");
   const relativeDate = useRelativeDate();
   // No photo (or the presentation's key 3): option 3, « La parole aux clients », a recent 5★ controlled review on the brand navy.
   const noPhoto = useNoPhotoPreview() || !agency.coverPhoto;
@@ -506,7 +506,7 @@ export function BusinessCard() {
               <Typography sx={{ fontSize: { xs: 12, md: 15 }, fontWeight: 600, lineHeight: 1.3 }}>{quoteAuthor}</Typography>
               <Typography sx={{ display: "flex", alignItems: "center", gap: 0.5, fontSize: { xs: 10.5, md: 12.5 }, lineHeight: 1.3, color: "rgba(255,255,255,0.88)" }}>
                 <Verified sx={{ fontSize: { xs: 13, md: 15 }, color: "#7ee0c9" }} />
-                {th("quoteDetails", { product: "productLabel" in quote ? quote.productLabel : tp(quote.product), date: relativeDate(quote.daysAgo) })}
+                {th("quoteDetails", { product: "productLabel" in quote ? quote.productLabel : categoryLabel(quote.category), date: relativeDate(quote.daysAgo) })}
               </Typography>
             </Box>
           </Box>

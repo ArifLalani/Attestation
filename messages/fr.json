@@ -393,7 +393,8 @@
       "month": "Ce mois",
       "year": "Cette année"
     },
-    "product": "Produit",
+    "product": "Catégorie",
+    "activity": "Activité professionnelle",
     "criterion": "Critère",
     "collaborator": "Collaborateur",
     "wholeTeam": "Toute l’équipe",
