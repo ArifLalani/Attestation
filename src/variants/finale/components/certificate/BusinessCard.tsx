@@ -392,11 +392,8 @@ export function BusinessCard() {
         )}
 
         {noReviews && (
-          // Case 3 (2026-11-26): no reviews yet. The score block says so, with the membership date and the label.
+          // Case 3 (2026-11-26): no reviews yet. The score block says so, with the membership date (no label badge, 2026-11-27).
           <Box sx={{ display: "flex", alignItems: "center", gap: 1.5, px: { xs: 2, sm: 2.25 }, py: { xs: 1.5, md: 2 }, borderRadius: "8px", border: "1px solid #b8dacf", background: "linear-gradient(117deg, #fff 6%, #f5fcfa 48%, #ddefe9)", boxShadow: "0 4px 10px rgba(21,44,80,0.09)" }}>
-            <Box sx={{ position: "relative", width: { xs: 44, md: 56 }, height: { xs: 44, md: 56 }, flexShrink: 0 }}>
-              <Image src="/figma/quality-badge.png" alt="" fill sizes="56px" unoptimized style={{ objectFit: "contain" }} />
-            </Box>
             <Box sx={{ minWidth: 0 }}>
               <Typography sx={{ fontSize: { xs: 15, md: 17 }, fontWeight: 700, lineHeight: 1.25, color: tokens.bleuFonce }}>
                 Nouvel adhérent <Box component="span" sx={{ fontWeight: 500, color: "#456379" }}>· premiers avis à venir</Box>
