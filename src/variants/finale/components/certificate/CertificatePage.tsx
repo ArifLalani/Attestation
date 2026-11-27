@@ -43,7 +43,8 @@ export function CertificatePage({ agencyId, caseSlug }: { agencyId: string; case
     return () => observer.disconnect();
   }, []);
   const dataset = useCase?.dataset;
-  const hasTeam = !dataset || dataset.team.length > 0;
+  // Case 5 (no team) and Case 3 (a one-person company, 2026-11-27): no Team section.
+  const hasTeam = !dataset || dataset.team.length > 1;
   const { active, goTo } = useScrollSpy(sectionIds, headerHeight + 16);
   const goToSection = goTo as (id: SectionId) => void;
 
@@ -64,7 +65,7 @@ export function CertificatePage({ agencyId, caseSlug }: { agencyId: string; case
           </Box>
           <Box id="agences" sx={sectionSx}>
             <AgenciesSection />
-            {/* Case 5: no team, no Team section. */}
+            {/* Case 5 (no team) and Case 3 (one person): no Team section. */}
             {hasTeam && <TeamSection />}
           </Box>
           <Box id="qualite" sx={sectionSx}>
