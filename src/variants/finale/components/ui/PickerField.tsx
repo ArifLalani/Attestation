@@ -29,6 +29,7 @@ export function PickerField({
   ref,
   readOnly = false,
   dense = false,
+  opensSide = false,
 }: {
   label: string;
   person?: Pick<Collaborator, "name" | "photo">;
@@ -55,6 +56,8 @@ export function PickerField({
   readOnly?: boolean;
   /** Réputation’s control row (2026-11-27): a little tighter, so two fields fit in half the card. */
   dense?: boolean;
+  /** Opens a side sheet (Réputation, 2026-11-27): a right chevron, whatever is chosen. */
+  opensSide?: boolean;
 }) {
   const value = person?.name ?? valueText ?? emptyText;
   const muted = !person && !valueText && emptyMuted;
@@ -100,7 +103,7 @@ export function PickerField({
           {value}
         </Typography>
       </Box>
-      <FigmaIcon name={person ? "arrows-clockwise" : "expand-more"} alt={person ? changeLabel : ""} />
+      {opensSide ? <FigmaIcon name="chevron-right-navy" /> : <FigmaIcon name={person ? "arrows-clockwise" : "expand-more"} alt={person ? changeLabel : ""} />}
     </ButtonBase>
   );
 }

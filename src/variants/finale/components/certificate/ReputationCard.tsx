@@ -214,11 +214,13 @@ export function ReputationCard() {
             expanded={pickerOpen}
             readOnly={solo}
             dense
+            opensSide
           />
           {offered.length > 1 && (
             <PickerField
               label="Activité professionnelle"
               dense
+              opensSide
               // No icon (2026-11-27): the label says what it is, and the longest activities fit in a quarter of the card.
               avatar={false}
               valueText={activityText}

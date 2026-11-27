@@ -15,6 +15,7 @@ const icons = {
   "check-badge-navy": [17.1429, 17.1429],
   "expand-more": [20, 20],
   "chevron-right": [16, 16],
+  "chevron-right-navy": [20, 20],
   close: [20, 20],
   search: [20, 20],
   group: [24, 24],
