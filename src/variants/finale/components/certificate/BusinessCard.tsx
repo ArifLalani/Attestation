@@ -393,14 +393,19 @@ export function BusinessCard() {
 
         {noReviews && (
           // Case 3 (2026-11-26): no reviews yet. The score block says so, with the membership date (no label badge, 2026-11-27).
-          <Box sx={{ display: "flex", alignItems: "center", gap: 1.5, px: { xs: 2, sm: 2.25 }, py: { xs: 1.5, md: 2 }, borderRadius: "8px", border: "1px solid #b8dacf", background: "linear-gradient(117deg, #fff 6%, #f5fcfa 48%, #ddefe9)", boxShadow: "0 4px 10px rgba(21,44,80,0.09)" }}>
+          // 2026-11-27: a bigger block, « Nouvel adhérent » as its title and « Premiers avis à venir » under it.
+          <Box sx={{ display: "flex", alignItems: "center", px: { xs: 2, md: 2.5 }, py: { xs: 2.25, md: 3 }, borderRadius: "8px", border: "1px solid #b8dacf", background: "linear-gradient(117deg, #fff 6%, #f5fcfa 48%, #ddefe9)", boxShadow: "0 4px 10px rgba(21,44,80,0.09)" }}>
             <Box sx={{ minWidth: 0 }}>
-              <Typography sx={{ fontSize: { xs: 15, md: 17 }, fontWeight: 700, lineHeight: 1.25, color: tokens.bleuFonce }}>
-                Nouvel adhérent <Box component="span" sx={{ fontWeight: 500, color: "#456379" }}>· premiers avis à venir</Box>
+              <Typography component="p" sx={{ fontSize: { xs: 24, md: 30 }, fontWeight: 700, lineHeight: 1.15, letterSpacing: "-0.01em", color: tokens.bleuFonce }}>
+                Nouvel adhérent
               </Typography>
-              <Typography sx={{ display: "flex", alignItems: "center", gap: 0.5, mt: 0.25, fontSize: { xs: 12.5, md: 13.5 }, color: "#456379" }}>
-                <Verified sx={{ fontSize: 16, color: tokens.vertOs }} />
-                Membre Opinion System depuis {agency.memberSince}
+              <Typography sx={{ mt: 0.5, fontSize: { xs: 16, md: 18 }, fontWeight: 500, lineHeight: 1.3, color: "#456379" }}>
+                Premiers avis à venir
+              </Typography>
+              <Typography sx={{ display: "flex", alignItems: "center", gap: 0.5, mt: { xs: 1.5, md: 2 }, fontSize: { xs: 12.5, md: 13.5 }, letterSpacing: "-0.005em", lineHeight: 1.35, color: "#456379" }}>
+                <Verified sx={{ fontSize: 16, color: tokens.vertOs, flexShrink: 0 }} />
+                {/* One line from 430 px; narrower phones wrap before the date, never inside it. */}
+                <Box component="span">Membre Opinion System depuis <Box component="span" sx={{ whiteSpace: "nowrap" }}>{agency.memberSince}</Box></Box>
               </Typography>
             </Box>
           </Box>
