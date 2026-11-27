@@ -272,16 +272,17 @@ export function AskYourAi() {
           listStyle: "none",
           m: 0,
           pl: { xs: 1, sm: 2, md: 4.5 },
-          pr: { xs: 0.25, sm: 3, md: 4.5 },
+          // The same 16 px on the right as the title has on the left (2026-11-27: the tiles were 2 px from the edge on phones).
+          pr: { xs: 2, sm: 3, md: 4.5 },
           pt: { xs: 2.5, sm: 2, md: 0 },
           pb: { xs: 2.5, sm: 0, md: 1.75 },
           display: "flex",
           flexWrap: { xs: "wrap", md: "nowrap" },
           justifyContent: "center",
-          width: { xs: 46 * 3 + 6 * 2 + 8 + 2, sm: 66 * 3 + 8 * 2 + 16 + 24, md: "auto" },
+          width: { xs: 46 * 3 + 6 * 2 + 8 + 16, sm: 66 * 3 + 8 * 2 + 16 + 24, md: "auto" },
           gap: { xs: 0.75, sm: 1, md: 1.25 },
           // Small phones: smaller tiles, so the title keeps room.
-          "@media (max-width:374.95px)": { width: 38 * 3 + 5 * 2 + 8 + 2, gap: "5px", pl: 1, "& li": { width: 38 }, "& .MuiButtonBase-root": { height: 38, borderRadius: "10px" }, "& svg": { fontSize: 18 } },
+          "@media (max-width:374.95px)": { width: 38 * 3 + 5 * 2 + 8 + 12, gap: "5px", pl: 1, pr: "12px", "& li": { width: 38 }, "& .MuiButtonBase-root": { height: 38, borderRadius: "10px" }, "& svg": { fontSize: 18 } },
         }}
       >
         {aiModels.map((model, index) => (
