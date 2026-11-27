@@ -16,6 +16,8 @@ import { displayScore, headingFor, isPublic, reviewsForScore, summarize, type Sc
 import { tokens } from "@/theme/theme";
 import { emptyFilters, useCertificate } from "@/components/certificate/CertificateContext";
 import { CollaboratorPicker } from "./CollaboratorPicker";
+import { ActivityAvatar, ActivityPicker } from "./ActivityPicker";
+import { activitiesWithReviews, activityLabel } from "@/data/activities";
 import { DefinitionsSheet } from "./DefinitionsSheet";
 
 const cardSx = {
@@ -133,20 +135,32 @@ function ScoreNumber({ value, color }: { value: number; color: string }) {
 export function ReputationCard() {
   const t = useTranslations("Reputation");
   const tf = useTranslations("VarianteFinale.reputation");
-  const { agency, team, reviews, scoreView, setScoreView, scoreCollaboratorId, setScoreCollaboratorId, setFilters, goToSection } = useCertificate();
+  const { agency, team, reviews, scoreView, setScoreView, scoreCollaboratorId, setScoreCollaboratorId, filters, setFilters, goToSection } = useCertificate();
   const [pickerOpen, setPickerOpen] = useState(false);
+  const [activityOpen, setActivityOpen] = useState(false);
+  // 2026-11-27: the score also follows the activité professionnelle. It is the filters’ « Activité professionnelle »
+  // (one setting, like the person and Collaborateur): one chosen here, or the ones chosen in the filters.
+  const offered = useMemo(() => activitiesWithReviews(agency, reviews), [agency, reviews]);
+  const activityIds = useMemo(() => filters.activities ?? [], [filters.activities]);
+  const scoreActivityId = activityIds.length === 1 ? activityIds[0] : undefined;
+  const scoped = useMemo(() => (activityIds.length ? reviews.filter((review) => activityIds.includes(review.activity)) : reviews), [reviews, activityIds]);
+  const setScoreActivity = (id: string | undefined) => {
+    const keep = id ? offered.find((activity) => activity.id === id)?.categories.map((item) => item.id) ?? [] : null;
+    setFilters({ ...filters, activities: id ? [id] : [], products: keep ? filters.products.filter((item) => keep.includes(item)) : filters.products });
+  };
+  const activityText = scoreActivityId ? activityLabel(scoreActivityId) : activityIds.length > 1 ? `${activityIds.length} activités` : "Toutes les activités";
   const [learnMoreOpen, setLearnMoreOpen] = useState(false);
 
   const summary = useMemo(
-    () => summarize(reviewsForScore(reviews, scoreView, scoreCollaboratorId)),
-    [reviews, scoreView, scoreCollaboratorId],
+    () => summarize(reviewsForScore(scoped, scoreView, scoreCollaboratorId)),
+    [scoped, scoreView, scoreCollaboratorId],
   );
   const counts = useMemo(
     () => ({
-      global: reviewsForScore(reviews, "global", scoreCollaboratorId).length,
-      controle: reviewsForScore(reviews, "controle", scoreCollaboratorId).length,
+      global: reviewsForScore(scoped, "global", scoreCollaboratorId).length,
+      controle: reviewsForScore(scoped, "controle", scoreCollaboratorId).length,
     }),
-    [reviews, scoreCollaboratorId],
+    [scoped, scoreCollaboratorId],
   );
   // A one-person company (Case 3): the scores are that person’s, shown as chosen, with nothing else to pick.
   const solo = team.length === 1;
@@ -159,6 +173,7 @@ export function ReputationCard() {
   const openBucket = (stars: StarBucket) => {
     setFilters({
       ...emptyFilters,
+      activities: activityIds,
       note: { stars, exact: true },
       type: controle ? "controle" : undefined,
       collaboratorId: scoreCollaboratorId,
@@ -175,20 +190,40 @@ export function ReputationCard() {
         {t("eyebrow")}
       </Typography>
 
-      {/* Phones: one column. Desktop: selector, switch and score on the left, the star rows on the right. */}
-      <Box sx={{ display: "grid", gridTemplateColumns: { xs: "minmax(0, 1fr)", md: "minmax(0, 1fr) 1px minmax(0, 1fr)" }, gap: { xs: 2, md: 3 } }}>
-        <Box sx={{ display: "flex", flexDirection: "column", gap: 1.5, minWidth: 0 }}>
-          <PickerField
-            label={t("scoreFor")}
-            person={person}
-            emptyText={t("wholeTeam")}
-            changeLabel={t("changeCollaborator")}
-            onClick={() => setPickerOpen(true)}
-            expanded={pickerOpen}
-            readOnly={solo}
-          />
+      {/* 2026-11-27: the controls in one row across the top (phones: one under the other): the Tous / Contrôlés tabs first,
+          then the person and the activité professionnelle, each opening its sheet. Under a line, the score and the star rows
+          side by side, so the two columns weigh the same. */}
+      <Box sx={{ display: "grid", gap: 1.5, alignItems: "stretch", gridTemplateColumns: { xs: "minmax(0, 1fr)", md: "minmax(0, 1fr) minmax(0, 1fr)", lg: offered.length > 1 ? "minmax(0, 1.15fr) minmax(0, 1fr) minmax(0, 1fr)" : "minmax(0, 1fr) minmax(0, 1fr)" } }}>
+        {/* The tabs take the fields’ height when they share the row. */}
+        <Box sx={{ gridColumn: { md: offered.length > 1 ? "1 / -1" : "auto", lg: "auto" }, display: "flex", "& > *": { flex: 1 } }}>
           <ViewToggle view={scoreView} counts={counts} onChange={setScoreView} />
+        </Box>
+        <PickerField
+          label="Collaborateur"
+          person={person}
+          emptyText={t("wholeTeam")}
+          changeLabel={t("changeCollaborator")}
+          onClick={() => setPickerOpen(true)}
+          expanded={pickerOpen}
+          readOnly={solo}
+        />
+        {offered.length > 1 && (
+          <PickerField
+            label="Activité professionnelle"
+            leading={<ActivityAvatar />}
+            valueText={activityText}
+            emptyText="Toutes les activités"
+            changeLabel="Changer d’activité"
+            onClick={() => setActivityOpen(true)}
+            expanded={activityOpen}
+          />
+        )}
+      </Box>
 
+      <Box aria-hidden sx={{ height: "1px", bgcolor: tokens.grisMoyen1 }} />
+
+      <Box sx={{ display: "grid", gridTemplateColumns: { xs: "minmax(0, 1fr)", md: "minmax(0, 1fr) 1px minmax(0, 1fr)" }, gap: { xs: 2, md: 3 } }}>
+        <Box sx={{ display: "flex", flexDirection: "column", minWidth: 0 }}>
           {visible ? (
             <Box
               sx={{
@@ -316,6 +351,7 @@ export function ReputationCard() {
         onSelect={setScoreCollaboratorId}
         view={scoreView}
       />
+      <ActivityPicker open={activityOpen} onClose={() => setActivityOpen(false)} selectedId={scoreActivityId} onSelect={setScoreActivity} view={scoreView} collaboratorId={scoreCollaboratorId} />
       <DefinitionsSheet open={learnMoreOpen} onClose={() => setLearnMoreOpen(false)} initial={scoreView} view={scoreView} />
     </Box>
   );

@@ -1,0 +1,99 @@
+"use client";
+
+import Box from "@mui/material/Box";
+import ButtonBase from "@mui/material/ButtonBase";
+import Typography from "@mui/material/Typography";
+import Check from "@mui/icons-material/Check";
+import WorkOutlineRounded from "@mui/icons-material/WorkOutlineRounded";
+import { useMemo } from "react";
+import { activitiesWithReviews } from "@/data/activities";
+import { formatCount } from "@/lib/format";
+import { isPublic, reviewsForScore, summarize, type ScoreView } from "@/lib/scoring";
+import { tokens } from "@/theme/theme";
+import { useCertificate } from "@/components/certificate/CertificateContext";
+import { RatingChip } from "@/variants/finale/components/ui/RatingChip";
+import { ResponsiveSheet } from "@/variants/finale/components/ui/ResponsiveSheet";
+
+/** The case icon in a round tile, the activity's counterpart of the team avatar. */
+export function ActivityAvatar({ size = 40, muted = false }: { size?: number; muted?: boolean }) {
+  return (
+    <Box aria-hidden sx={{ width: size, height: size, borderRadius: "50%", flexShrink: 0, display: "grid", placeItems: "center", bgcolor: muted ? tokens.grisClair2 : tokens.bleu10, color: muted ? tokens.gris : tokens.bleuFonce }}>
+      <WorkOutlineRounded sx={{ fontSize: size * 0.5 }} />
+    </Box>
+  );
+}
+
+const rowSx = (selected: boolean) => ({
+  width: "100%",
+  justifyContent: "flex-start",
+  gap: 1.5,
+  px: 2,
+  py: 1.25,
+  minHeight: 60,
+  textAlign: "left" as const,
+  bgcolor: selected ? tokens.bleu10 : "transparent",
+  "&:hover": { bgcolor: selected ? tokens.bleu10 : tokens.bleu5 },
+  "&.Mui-disabled": { opacity: 1 },
+  "&.Mui-focusVisible": { outline: `2px solid ${tokens.bleuFonce}`, outlineOffset: -2 },
+});
+
+/**
+ * Réputation's « Activité professionnelle » choice (2026-11-27): « Toutes les activités », then each of the company's
+ * activities with its score and count for the chosen person and view. An activity under the publication threshold
+ * stays listed, greyed, « Pas assez d'avis », and can't be chosen. A side sheet on desktop, a bottom sheet on phones.
+ */
+export function ActivityPicker({ open, onClose, selectedId, onSelect, view, collaboratorId }: {
+  open: boolean;
+  onClose: () => void;
+  selectedId?: string;
+  onSelect: (id: string | undefined) => void;
+  view: ScoreView;
+  collaboratorId?: string;
+}) {
+  const { agency, reviews } = useCertificate();
+  const rows = useMemo(() => activitiesWithReviews(agency, reviews).map((activity) => {
+    const summary = summarize(reviewsForScore(reviews.filter((review) => review.activity === activity.id), view, collaboratorId));
+    return { activity, summary, public: summary.average !== null && isPublic(summary.count, agency.publicThreshold) };
+  }), [agency, reviews, view, collaboratorId]);
+  const all = useMemo(() => summarize(reviewsForScore(reviews, view, collaboratorId)), [reviews, view, collaboratorId]);
+  const choose = (id: string | undefined) => {
+    onSelect(id);
+    onClose();
+  };
+
+  return (
+    <ResponsiveSheet open={open} onClose={onClose} title="Choisir une activité" closeLabel="Fermer" side>
+      <Box component="ul" role="listbox" aria-label="Activités professionnelles" sx={{ listStyle: "none", m: 0, py: 1, px: 0 }}>
+        <li>
+          <ButtonBase role="option" aria-selected={!selectedId} onClick={() => choose(undefined)} sx={rowSx(!selectedId)}>
+            <ActivityAvatar />
+            <Box sx={{ flex: 1, minWidth: 0 }}>
+              <Typography sx={{ fontSize: 16, fontWeight: 600, lineHeight: 1.3, color: tokens.bleuFonce }}>Toutes les activités</Typography>
+              <Typography sx={{ fontSize: 13, lineHeight: 1.3, color: tokens.gris }}>{formatCount(all.count)} avis</Typography>
+            </Box>
+            {all.average !== null && <RatingChip value={all.average} />}
+            {!selectedId && <Check sx={{ color: tokens.bleuFonce }} />}
+          </ButtonBase>
+        </li>
+        {rows.map(({ activity, summary, public: shown }) => {
+          const selected = activity.id === selectedId;
+          return (
+            <li key={activity.id}>
+              <ButtonBase role="option" aria-selected={selected} aria-disabled={!shown} disabled={!shown} onClick={() => choose(activity.id)} sx={rowSx(selected)}>
+                <ActivityAvatar muted={!shown} />
+                <Box sx={{ flex: 1, minWidth: 0 }}>
+                  <Typography sx={{ fontSize: 16, fontWeight: 600, lineHeight: 1.3, color: shown ? tokens.bleuFonce : tokens.gris }}>{activity.label}</Typography>
+                  <Typography sx={{ fontSize: 13, lineHeight: 1.3, color: tokens.gris }}>
+                    {shown ? `${formatCount(summary.count)} avis` : "Pas assez d’avis pour une note"}
+                  </Typography>
+                </Box>
+                {shown && <RatingChip value={summary.average!} />}
+                {selected && <Check sx={{ color: tokens.bleuFonce }} />}
+              </ButtonBase>
+            </li>
+          );
+        })}
+      </Box>
+    </ResponsiveSheet>
+  );
+}
