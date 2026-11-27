@@ -28,6 +28,7 @@ export function PickerField({
   id,
   ref,
   readOnly = false,
+  dense = false,
 }: {
   label: string;
   person?: Pick<Collaborator, "name" | "photo">;
@@ -52,15 +53,17 @@ export function PickerField({
   ref?: React.Ref<HTMLButtonElement>;
   /** Nothing to choose (Case 3, a one-person company): the same field, showing the choice, but not a button and no chevron. */
   readOnly?: boolean;
+  /** Réputation’s control row (2026-11-27): a little tighter, so two fields fit in half the card. */
+  dense?: boolean;
 }) {
   const value = person?.name ?? valueText ?? emptyText;
   const muted = !person && !valueText && emptyMuted;
   if (readOnly) return (
-    <Box id={id} sx={{ width: "100%", display: "flex", alignItems: "center", gap: 1.5, pl: avatar ? 1 : 2, pr: 2, minHeight: 56, bgcolor: tokens.grisClair1, border: `1px solid ${tokens.grisMoyen1}`, borderRadius: "12px" }}>
+    <Box id={id} sx={{ width: "100%", display: "flex", alignItems: "center", gap: dense ? 1 : 1.5, pl: avatar ? 1 : 2, pr: dense ? 1.5 : 2, minHeight: 56, bgcolor: tokens.grisClair1, border: `1px solid ${tokens.grisMoyen1}`, borderRadius: "12px" }}>
       {avatar && (leading ?? (person ? <StaffAvatar person={person} size={40} /> : <TeamAvatar size={40} color={tokens.bleuFonce} />))}
       <Box sx={{ flex: 1, minWidth: 0 }}>
-        <Typography component="span" sx={{ display: "block", fontSize: 12, fontWeight: 500, color: tokens.gris, lineHeight: 1.3 }}>{label}</Typography>
-        <Typography component="span" sx={{ display: "block", fontSize: 16, fontWeight: 600, color: tokens.bleuFonce, lineHeight: 1.3 }}>{value}</Typography>
+        <Typography component="span" sx={{ display: "block", fontSize: 12, fontWeight: 500, color: tokens.gris, lineHeight: 1.3, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{label}</Typography>
+        <Typography component="span" sx={{ display: "block", fontSize: dense ? 15 : 16, fontWeight: 600, color: tokens.bleuFonce, lineHeight: 1.3, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{value}</Typography>
       </Box>
     </Box>
   );
@@ -75,9 +78,9 @@ export function PickerField({
       sx={{
         width: "100%",
         justifyContent: "flex-start",
-        gap: 1.5,
+        gap: dense ? 1 : 1.5,
         pl: avatar ? 1 : 2,
-        pr: 2,
+        pr: dense ? 1.5 : 2,
         minHeight: 56,
         bgcolor: tokens.grisClair1,
         border: `1px solid ${error ? tokens.errorMain : tokens.grisMoyen1}`,
@@ -90,10 +93,10 @@ export function PickerField({
     >
       {avatar && (leading ?? (person ? <StaffAvatar person={person} size={40} /> : <TeamAvatar size={40} color={muted ? tokens.gris : tokens.bleuFonce} />))}
       <Box sx={{ flex: 1, minWidth: 0 }}>
-        <Typography component="span" sx={{ display: "block", fontSize: 12, fontWeight: 500, color: error ? tokens.errorMain : tokens.gris, lineHeight: 1.3 }}>
+        <Typography component="span" sx={{ display: "block", fontSize: 12, fontWeight: 500, color: error ? tokens.errorMain : tokens.gris, lineHeight: 1.3, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
           {label}
         </Typography>
-        <Typography component="span" sx={{ display: "block", fontSize: 16, fontWeight: muted ? 500 : 600, color: muted ? tokens.gris : tokens.bleuFonce, lineHeight: 1.3 }}>
+        <Typography component="span" sx={{ display: "block", fontSize: dense ? 15 : 16, fontWeight: muted ? 500 : 600, color: muted ? tokens.gris : tokens.bleuFonce, lineHeight: 1.3, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
           {value}
         </Typography>
       </Box>

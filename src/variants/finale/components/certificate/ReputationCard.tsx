@@ -193,31 +193,42 @@ export function ReputationCard() {
       {/* 2026-11-27: the controls in one row across the top (phones: one under the other): the Tous / Contrôlés tabs first,
           then the person and the activité professionnelle, each opening its sheet. Under a line, the score and the star rows
           side by side, so the two columns weigh the same. */}
-      <Box sx={{ display: "grid", gap: 1.5, alignItems: "stretch", gridTemplateColumns: { xs: "minmax(0, 1fr)", md: "minmax(0, 1fr) minmax(0, 1fr)", lg: offered.length > 1 ? "minmax(0, 1.15fr) minmax(0, 1fr) minmax(0, 1fr)" : "minmax(0, 1fr) minmax(0, 1fr)" } }}>
-        {/* The tabs take the fields’ height when they share the row. */}
-        <Box sx={{ gridColumn: { md: offered.length > 1 ? "1 / -1" : "auto", lg: "auto" }, display: "flex", "& > *": { flex: 1 } }}>
+      {/* Desktop: the same columns as the score and the stars below, so the tabs fill the left half (to the centre line)
+          and the two fields share the right half. All three are 56 px tall. */}
+      {/* 900–1199 px: the tabs on their own row, the two fields under them, one under each half. */}
+      <Box sx={{ display: "grid", rowGap: 1.5, columnGap: { xs: 1.5, md: 3 }, alignItems: "stretch", gridTemplateColumns: { xs: "minmax(0, 1fr)", md: "minmax(0, 1fr) 1px minmax(0, 1fr)" } }}>
+        <Box sx={{ gridColumn: { md: "1 / -1", lg: "auto" }, display: "flex", "& > *": { flex: 1, minHeight: 56, boxSizing: "border-box" } }}>
           <ViewToggle view={scoreView} counts={counts} onChange={setScoreView} />
         </Box>
-        <PickerField
-          label="Collaborateur"
-          person={person}
-          emptyText={t("wholeTeam")}
-          changeLabel={t("changeCollaborator")}
-          onClick={() => setPickerOpen(true)}
-          expanded={pickerOpen}
-          readOnly={solo}
-        />
-        {offered.length > 1 && (
+        <Box aria-hidden sx={{ display: { xs: "none", lg: "block" } }} />
+        <Box sx={{ display: "grid", gap: 1.5, "& > *": { minHeight: 56, height: "100%" },
+          gridTemplateColumns: { xs: "minmax(0, 1fr)", sm: offered.length > 1 ? "minmax(0, 1fr) minmax(0, 1fr)" : "minmax(0, 1fr)", md: "minmax(0, 1fr) 1px minmax(0, 1fr)", lg: offered.length > 1 ? "minmax(0, 1fr) minmax(0, 1fr)" : "minmax(0, 1fr)" },
+          gridColumn: { md: "1 / -1", lg: "auto" }, columnGap: { md: 3, lg: 1.5 },
+          "& > :nth-of-type(2)": { gridColumn: { md: 3, lg: "auto" }, pl: { lg: 2 } } }}>
           <PickerField
-            label="Activité professionnelle"
-            leading={<ActivityAvatar />}
-            valueText={activityText}
-            emptyText="Toutes les activités"
-            changeLabel="Changer d’activité"
-            onClick={() => setActivityOpen(true)}
-            expanded={activityOpen}
+            label="Collaborateur"
+            person={person}
+            emptyText={t("wholeTeam")}
+            changeLabel={t("changeCollaborator")}
+            onClick={() => setPickerOpen(true)}
+            expanded={pickerOpen}
+            readOnly={solo}
+            dense
           />
-        )}
+          {offered.length > 1 && (
+            <PickerField
+              label="Activité"
+              dense
+              // Desktop: no icon, so the longest activities fit in a quarter of the card.
+              leading={<Box sx={{ display: { xs: "block", lg: "none" } }}><ActivityAvatar /></Box>}
+              valueText={activityText}
+              emptyText="Toutes les activités"
+              changeLabel="Changer d’activité"
+              onClick={() => setActivityOpen(true)}
+              expanded={activityOpen}
+            />
+          )}
+        </Box>
       </Box>
 
       <Box aria-hidden sx={{ height: "1px", bgcolor: tokens.grisMoyen1 }} />
