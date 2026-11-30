@@ -58,9 +58,9 @@ export function AllReviewsSheet({ open, onClose, onReport }: { open: boolean; on
   );
 
   return (
-    <ResponsiveSheet open={open} onClose={onClose} title={title} closeLabel="Fermer" header={header} fullHeight under dialogWidth={wide ? 880 : 440} actions={desktop ? (
+    <ResponsiveSheet open={open} onClose={onClose} title={title} closeLabel="Fermer" header={header} fullHeight under dialogWidth={wide ? 880 : 440} leading={desktop ? (
       // Desktop (2026-11-30): widen the sheet to read more at once; the sheets opened from it keep their size.
-      <IconButton onClick={() => setWide(!wide)} aria-label={wide ? "Réduire le panneau" : "Agrandir le panneau"} aria-pressed={wide} sx={{ color: tokens.bleuFonce, borderRadius: "8px", "&:hover": { bgcolor: tokens.bleu10 } }}>
+      <IconButton onClick={() => setWide(!wide)} aria-label={wide ? "Réduire le panneau" : "Agrandir le panneau"} aria-pressed={wide} sx={{ m: -1, mr: 0, color: tokens.bleuFonce, borderRadius: "8px", "&:hover": { bgcolor: tokens.bleu10 } }}>
         {wide ? <CloseFullscreenRounded sx={{ fontSize: 20 }} /> : <OpenInFullRounded sx={{ fontSize: 20 }} />}
       </IconButton>
     ) : undefined}>
