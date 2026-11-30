@@ -7,6 +7,7 @@ import Check from "@mui/icons-material/Check";
 import WorkOutlineRounded from "@mui/icons-material/WorkOutlineRounded";
 import { useMemo } from "react";
 import { activitiesWithReviews } from "@/data/activities";
+import type { Agency, Review } from "@/data/types";
 import { formatCount } from "@/lib/format";
 import { isPublic, reviewsForScore, summarize, type ScoreView } from "@/lib/scoring";
 import { tokens } from "@/theme/theme";
@@ -42,15 +43,20 @@ const rowSx = (selected: boolean) => ({
  * activities with its score and count for the chosen person and view. An activity under the publication threshold
  * stays listed, greyed, « Pas assez d'avis », and can't be chosen. A side sheet on desktop, a bottom sheet on phones.
  */
-export function ActivityPicker({ open, onClose, selectedId, onSelect, view, collaboratorId }: {
+export function ActivityPicker({ open, onClose, selectedId, onSelect, view, collaboratorId, owner, source }: {
   open: boolean;
   onClose: () => void;
   selectedId?: string;
   onSelect: (id: string | undefined) => void;
   view: ScoreView;
   collaboratorId?: string;
+  /** A group's agency chosen in Réputation (Case 10): its activities and reviews instead of the page's. */
+  owner?: Agency;
+  source?: Review[];
 }) {
-  const { agency, reviews } = useCertificate();
+  const page = useCertificate();
+  const agency = owner ?? page.agency;
+  const reviews = source ?? page.reviews;
   const rows = useMemo(() => activitiesWithReviews(agency, reviews).map((activity) => {
     const summary = summarize(reviewsForScore(reviews.filter((review) => review.activity === activity.id), view, collaboratorId));
     return { activity, summary, public: summary.average !== null && isPublic(summary.count, agency.publicThreshold) };
