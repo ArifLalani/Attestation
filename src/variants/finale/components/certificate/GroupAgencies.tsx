@@ -130,8 +130,10 @@ export function GroupAgencies() {
   const found = words.length ? locations.filter((location) => words.every((word) => normalize(`${location.name} ${location.city} ${location.address}`).includes(word))) : locations;
   // A → Z by default, the head office first in a name sort.
   const matches = sortList(found, sort, (location) => location.name, (location) => scores[location.id] ?? null, (location) => location.id === agency.id);
+  // The section: Meilleures notes first (2026-11-30), no sort to choose; the sheet: A → Z by default, with the sort.
+  const best = sortList(found, "best", (location) => location.name, (location) => scores[location.id] ?? null);
   // 4 cards in the section; the sheet shows them all, 20 at a time (a new search or sort starts again at 20).
-  const shown = matches.slice(0, FIRST);
+  const shown = best.slice(0, FIRST);
   const [listCount, moreList] = useContinuousCount(`${allOpen}|${query}|${sort}`);
 
   const open = locations.find((location) => location.id === openId);
@@ -171,7 +173,7 @@ export function GroupAgencies() {
 
       {/* The reviews' search bar with only the sort, and the count in a chip; both stay under the header while the cards scroll. */}
       <StickyListTop>
-        <ListSearchBar value={query} onChange={setQuery} placeholder="Rechercher une ville, une adresse…" label={`Rechercher dans les ${locations.length} agences`} controls="group-agencies" sort={sort} onSort={setSort} />
+        <ListSearchBar value={query} onChange={setQuery} placeholder="Rechercher une ville, une adresse…" label={`Rechercher dans les ${locations.length} agences`} controls="group-agencies" />
         <CountChip>{matches.length} {matches.length > 1 ? "agences" : "agence"}</CountChip>
       </StickyListTop>
 

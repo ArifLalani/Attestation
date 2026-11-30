@@ -173,7 +173,8 @@ export function TeamSection() {
   const sorted = sortList(people, sort, ({ person }) => person.name, ({ summary }) => summary.average);
   const matches = words.length ? sorted.filter(({ person }) => words.every((word) => normalize(`${person.name} ${person.role}`).includes(word))) : sorted;
   // 4 cards in the section; the sheet shows everyone, 20 at a time (a new search or sort starts again at 20).
-  const shown = matches.slice(0, 4);
+  // The section: Meilleures notes first (2026-11-30), no sort to choose; the sheet: A → Z by default, with the sort.
+  const shown = sortList(matches, "best", ({ person }) => person.name, ({ summary }) => summary.average).slice(0, 4);
   const [listCount, moreList] = useContinuousCount(`${allOpen}|${query}|${sort}`);
   // The profile shows both scores with their number of reviews, whichever view the page is on.
   const scores = selected
@@ -199,7 +200,7 @@ export function TeamSection() {
       {/* The reviews' search bar with only the sort, and the count in a chip; both stay under the header while the cards scroll. */}
       {people.length > 4 && (
         <StickyListTop>
-          <ListSearchBar value={query} onChange={setQuery} placeholder={tv("searchPlaceholder")} label={tv("search")} controls="team-grid" sort={sort} onSort={setSort} />
+          <ListSearchBar value={query} onChange={setQuery} placeholder={tv("searchPlaceholder")} label={tv("search")} controls="team-grid" />
           <CountChip>{matches.length} {matches.length > 1 ? "collaborateurs" : "collaborateur"}</CountChip>
         </StickyListTop>
       )}

@@ -51,12 +51,15 @@ export function CertificateProvider({
   agency,
   goToSection,
   dataset,
+  initialSort,
   children,
 }: {
   agency: Agency;
   goToSection: (id: SectionId) => void;
   /** Demo data that replaces the agency's own (the use cases of the version finale). */
   dataset?: AgencyDataset;
+  /** The reviews' first order (the version finale opens on Meilleures notes, 2026-11-30). */
+  initialSort?: ReviewSort;
   children: React.ReactNode;
 }) {
   const { team, reviews } = useMemo(() => dataset ?? getAgencyDataset(agency), [agency, dataset]);
@@ -71,7 +74,7 @@ export function CertificateProvider({
   const setScoreCollaboratorId = useCallback((id: string | undefined) => {
     setFilters((current) => ({ ...current, collaboratorId: id }));
   }, []);
-  const [reviewSort, setReviewSort] = useState<ReviewSort>("recent");
+  const [reviewSort, setReviewSort] = useState<ReviewSort>(initialSort ?? "recent");
   const [panel, setPanelState] = useState<SharedPanel | null>(null);
   const [panelAnchor, setPanelAnchor] = useState<HTMLElement | null>(null);
   const setPanel = useCallback((next: SharedPanel | null) => {

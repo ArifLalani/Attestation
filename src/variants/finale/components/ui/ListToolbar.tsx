@@ -76,8 +76,9 @@ export function ListSearchBar({ value, onChange, placeholder, label, controls, s
   label: string;
   /** The id of the list it searches. */
   controls: string;
-  sort: ListSort;
-  onSort: (sort: ListSort) => void;
+  /** Left out: a search only (the sections, always in Meilleures notes order). */
+  sort?: ListSort;
+  onSort?: (sort: ListSort) => void;
 }) {
   const [sortOpen, setSortOpen] = useState(false);
   return (
@@ -98,13 +99,15 @@ export function ListSearchBar({ value, onChange, placeholder, label, controls, s
             <CloseRounded fontSize="small" />
           </IconButton>
         )}
+        {sort && onSort && <>
         <Box component="span" aria-hidden sx={{ width: "1px", height: 22, bgcolor: tokens.grisMoyen1, flexShrink: 0 }} />
         <ButtonBase onClick={() => setSortOpen(true)} aria-haspopup="dialog" aria-label={`Trier : ${listSortLabels[sort]}`} sx={compact ? { ...inBarButtonSx, px: 0 } : inBarButtonSx}>
           <FigmaIcon name="sort-ascending" />
           <Box component="span" sx={{ display: compact ? "none" : { xs: "none", sm: "inline" } }}>{listSortLabels[sort]}</Box>
         </ButtonBase>
+        </>}
       </Box>
-      <SortSheet<ListSort> side open={sortOpen} onClose={() => setSortOpen(false)} value={sort} onChange={onSort} groups={sortGroups} />
+      {sort && onSort && <SortSheet<ListSort> side open={sortOpen} onClose={() => setSortOpen(false)} value={sort} onChange={onSort} groups={sortGroups} />}
     </>
   );
 }

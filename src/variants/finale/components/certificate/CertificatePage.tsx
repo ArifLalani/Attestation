@@ -71,7 +71,7 @@ export function CertificatePage({ agencyId, caseSlug }: { agencyId: string; case
 
   return (
     <CaseProvider value={useCase}>
-    <CertificateProvider agency={agency} goToSection={goToSection} dataset={useCase?.dataset}>
+    <CertificateProvider agency={agency} goToSection={goToSection} dataset={useCase?.dataset} initialSort="best">
       <OpenFromLink />
       <AppHeader active={active as SectionId} onSelect={goToSection} />
       <Box component="main" sx={{ ...contentColumnSx, px: 1.5, pt: { xs: 2, md: 3 }, pb: 2 }}>
