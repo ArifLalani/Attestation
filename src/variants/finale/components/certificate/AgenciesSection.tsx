@@ -55,8 +55,6 @@ function AgencyLetter({ index, active, size = 28 }: { index: number; active?: bo
   return <Box aria-hidden sx={{ width: size, height: size, display: "grid", placeItems: "center", borderRadius: "50%", bgcolor: active ? tokens.bleuFonce : tokens.bleu10, color: active ? tokens.blanc : tokens.bleuFonce, fontSize: 13, fontWeight: 700, flexShrink: 0 }}>{String.fromCharCode(65 + index)}</Box>;
 }
 
-/** The outline of H's cards (as on the team cards). */
-const cardBorder = "#d6e4f3";
 
 const agencyActionSx = {
   textAlign: "left",
@@ -161,11 +159,11 @@ function LocationAgencies() {
           2026-11-27: the card hugs its content and the map takes the card's height (no 420 px floor, so a card without photos stays short). */}
       {/* From 1200 px the two columns match Démarche Qualité below (two equal halves, 32 px apart), so their edges line up. */}
       <Box sx={{ display: "grid", gridTemplateColumns: { xs: "minmax(0, 1fr)", md: "minmax(0, 1.35fr) minmax(0, 1fr)", lg: "minmax(0, 1fr) minmax(0, 1fr)" }, columnGap: { xs: 2, lg: 4 }, rowGap: 2, alignItems: "stretch" }}>
-        <Box ref={mapContainer} role="region" aria-label={t("mapLabel")} sx={{ height: { xs: 300, sm: 360, md: "auto" }, minHeight: { md: 200 }, borderRadius: { xs: "12px", sm: "16px" }, overflow: "hidden", bgcolor: tokens.grisClair2, border: `1px solid ${tokens.grisMoyen1}` }}>
+        <Box ref={mapContainer} role="region" aria-label={t("mapLabel")} sx={{ height: { xs: 300, sm: 360, md: "auto" }, minHeight: { md: 340 }, borderRadius: { xs: "12px", sm: "16px" }, overflow: "hidden", bgcolor: tokens.grisClair2, border: `1px solid ${tokens.grisMoyen1}` }}>
           {mapVisible ? <AgencyMap agencies={locations} selectedId={selected.id} onSelect={selectAgency} scores={scores} letters={!single} cluster={many} /> : <Box sx={{ height: "100%", display: "grid", placeItems: "center", fontSize: 14, color: tokens.gris }}>{t("mapLoading")}</Box>}
         </Box>
 
-        <Box sx={{ display: "flex", flexDirection: "column", gap: 1.5, minWidth: 0, p: { md: 2.5 }, borderRadius: { md: "16px" }, border: { md: `1px solid ${cardBorder}` }, bgcolor: tokens.blanc }}>
+        <Box sx={{ display: "flex", flexDirection: "column", gap: 1.25, minWidth: 0, bgcolor: tokens.blanc }}>
           <Box sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
             {!single && <AgencyLetter index={selectedIndex} active size={32} />}
             <Typography component="h3" aria-live="polite" sx={{ flex: 1, minWidth: 0, fontSize: 17, fontWeight: 600, lineHeight: 1.25, color: tokens.bleuFonce }}>{selected.name} · {selected.city}</Typography>
