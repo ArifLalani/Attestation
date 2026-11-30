@@ -17,6 +17,8 @@ export interface ReviewFilters {
   products: string[];
   criteria: Criterion[];
   collaboratorId?: string;
+  /** A group's page (Case 10, 2026-11-30): the reviews of one of its agencies. */
+  agencyId?: string;
   /** Search box: words looked for in the comment, the author, the reply, the product and the criteria. */
   query?: string;
 }
@@ -55,6 +57,7 @@ export function matchesFilters(review: Review, filters: ReviewFilters): boolean 
   if (filters.products.length && !filters.products.includes(review.category)) return false;
   if (filters.criteria.length && !review.criteria.some((criterion) => filters.criteria.includes(criterion))) return false;
   if (filters.collaboratorId && review.collaboratorId !== filters.collaboratorId) return false;
+  if (filters.agencyId && review.agencyId !== filters.agencyId) return false;
   return matchesQuery(review, filters.query);
 }
 
@@ -63,7 +66,7 @@ export const applyFilters = (reviews: Review[], filters: ReviewFilters) => revie
 /** One per chip: each single-choice group counts 1, each product or criterion counts 1. The search box is not a chip. */
 export function countActiveFilters(filters: ReviewFilters): number {
   return (
-    [filters.type, filters.source, filters.note, filters.period, filters.collaboratorId].filter(Boolean).length +
+    [filters.type, filters.source, filters.note, filters.period, filters.collaboratorId, filters.agencyId].filter(Boolean).length +
     (filters.activities?.length ?? 0) +
     filters.products.length +
     filters.criteria.length

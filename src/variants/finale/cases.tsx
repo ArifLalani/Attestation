@@ -231,6 +231,8 @@ export interface UseCase {
   datasetOf?: (agency: Agency) => AgencyDataset | undefined;
   /** Where an agency's own page is (Case 10, 2026-11-30), for « Voir la page de l'agence » and its review links. */
   pageOf?: (agency: Agency) => string | undefined;
+  /** A group (Case 10): its reviews from agencies the page doesn't list, under one label. */
+  network?: { id: string; label: string };
 }
 
 const noPhotos = { coverPhoto: "", photos: [] as string[] };
@@ -251,15 +253,40 @@ const nestennPlaces: [string, string, string, string, string, number, number][] 
   ["le-pradet", "Le Pradet", "4 Rue Joseph Lantrua, 83220 Le Pradet, France", "+33 4 94 35 10 10", "lepradet", 43.1057, 6.0225],
   ["la-seyne-sur-mer", "La Seyne-sur-Mer", "107 Avenue Pablo Neruda, 83500 La Seyne-sur-Mer, France", "+33 4 94 14 37 03", "laseyne", 43.096, 5.88],
   ["la-londe-les-maures", "La Londe-les-Maures", "119 Avenue Albert Roux, 83250 La Londe-les-Maures, France", "+33 4 83 69 14 55", "lalonde", 43.1375, 6.2345],
+  // 2026-11-30: the network's other agencies around Toulon (nestenn.com), so the agency filter lists a real network.
+  ["toulon", "Toulon", "64 Rue Victor Clappier, 83000 Toulon, France", "+33 4 94 22 24 40", "toulon", 43.125, 5.929],
+  ["toulon-le-mourillon", "Toulon Le Mourillon", "216 Boulevard Cunéo, 83000 Toulon, France", "+33 4 94 62 44 24", "toulonmourillon", 43.111, 5.944],
+  ["six-fours-les-plages", "Six-Fours-les-Plages", "210 Boulevard des Écoles, 83140 Six-Fours-les-Plages, France", "+33 4 94 90 62 68", "six-fours", 43.094, 5.839],
+  ["hyeres", "Hyères", "51 Avenue Gambetta, 83400 Hyères, France", "+33 4 94 00 34 41", "hyeres", 43.119, 6.129],
+  ["carqueiranne", "Carqueiranne", "39 Avenue Général de Gaulle, 83320 Carqueiranne, France", "+33 4 94 00 19 20", "carqueiranne", 43.095, 6.074],
+  ["bandol", "Bandol", "9 Rue de la République, 83150 Bandol, France", "+33 4 23 14 73 29", "bandol", 43.136, 5.753],
 ];
+/** The group's reviews from agencies not listed on the demo (the network has 400+): one label in the filter and the details. */
+const nestennNetwork = { id: "nestenn-reseau", label: "Autres agences du réseau" };
 
 /** Each Nestenn agency's reviews, the same on the group's page and on the agency's own page (computed once). */
 const nestennData = new Map<string, AgencyDataset>();
 function nestennDataset(agency: Agency): AgencyDataset | undefined {
   const index = nestennPlaces.findIndex(([slug]) => `nestenn-${slug}` === agency.id);
   if (index < 0) return undefined;
-  if (!nestennData.has(agency.id)) nestennData.set(agency.id, derive(40 + ((index * 37) % 160), 4.1 + ((index * 3) % 8) / 10, [], 10 + index, agency.activities));
+  if (!nestennData.has(agency.id)) {
+    const { team, reviews } = derive(40 + ((index * 37) % 160), 4.1 + ((index * 3) % 8) / 10, [], 10 + index, agency.activities);
+    // Each review knows its agency (2026-11-30): the group's agency filter and « Agence » in the review details.
+    nestennData.set(agency.id, { team, reviews: reviews.map((review) => ({ ...review, agencyId: agency.id })) });
+  }
   return nestennData.get(agency.id);
+}
+
+/**
+ * The group's 70 000 reviews (2026-11-30): each listed agency's own reviews (the same as on its page), then the rest of
+ * the network's, rated so the whole lands on the group's average.
+ */
+function nestennGroupDataset(agencies: Agency[], total: number, average: number): AgencyDataset {
+  const own = agencies.flatMap((item) => nestennDataset(item)?.reviews ?? []);
+  const rest = total - own.length;
+  const target = (average * total - own.reduce((sum, review) => sum + review.rating, 0)) / rest;
+  const network = deriveNetwork(rest, target, nestennActivities).reviews.map((review) => ({ ...review, agencyId: nestennNetwork.id }));
+  return { team: [], reviews: [...own, ...network] };
 }
 const nestennPage = (agency: Agency) => (agency.id.startsWith("nestenn-") ? `/fr-fr/variantes/finale/cas/10-${agency.id}` : undefined);
 
@@ -363,7 +390,7 @@ export function buildCase(slug: string): UseCase | null {
       const { agency, agencies } = nestenn();
       return {
         slug, title: "Cas 10 · Nestenn Immobilier (réseau)", sector: "immobilier", agency, extraAgencies: agencies, group: true,
-        dataset: deriveNetwork(70000, 4.6, nestennActivities),
+        dataset: nestennGroupDataset(agencies, 70000, 4.6), network: nestennNetwork,
         rates: { satisfaction: 93.7, recommendation: 93.9 },
         // Their slogan from nestenn.com (user’s choice, 2026-11-30).
         hero: { kicker: "Plus de 400 agences. De vraies expériences.", tagline: "Bien estimer pour mieux décider." },
@@ -399,6 +426,8 @@ interface CaseState {
   sector: SectorProfile;
   agencyById: (id: string) => Agency | undefined;
   datasetFor: (agency: Agency) => AgencyDataset;
+  /** The name of a review's agency on a group's page (an agency, or « Autres agences du réseau »). */
+  agencyName: (id: string | undefined) => string | undefined;
 }
 
 const defaultState: CaseState = {
@@ -406,6 +435,7 @@ const defaultState: CaseState = {
   sector: sectors.immobilier,
   agencyById: getAgency,
   datasetFor: getAgencyDataset,
+  agencyName: (id) => (id ? getAgency(id)?.name : undefined),
 };
 
 const CaseContext = createContext<CaseState>(defaultState);
@@ -420,6 +450,7 @@ export function CaseProvider({ value, children }: { value: UseCase | null; child
       useCase: value,
       sector: { ...sectors[value.sector], ...value.hero, ...(value.group && { tab: `${sectors[value.sector].tab}s` }) },
       agencyById: (id) => (id === value.agency.id ? value.agency : extras.get(id) ?? getAgency(id)),
+      agencyName: (id) => (!id ? undefined : id === value.network?.id ? value.network.label : id === value.agency.id ? value.agency.name : (extras.get(id) ?? getAgency(id))?.name),
       datasetFor: (agency) => {
         if (agency.id === value.agency.id) return value.dataset;
         const own = value.datasetOf?.(agency);

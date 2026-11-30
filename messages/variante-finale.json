@@ -243,6 +243,7 @@
         "levels": "Niveaux de recommandation et de satisfaction",
         "breakdown": "Répartition des notes",
         "collaborator": "Collaborateur en charge",
+        "agency": "Agence",
         "number": "Numéro d’avis",
         "product": "Produit",
         "criterion": "Critère"
@@ -255,6 +256,8 @@
       },
       "questionnaireControle": "Un questionnaire conçu et certifié par Opinion System. C’est ce qui fait d’un avis un avis contrôlé : il compte dans le score Avis Contrôlés et dans le score global.",
       "collaborator": "La personne de l’agence qui a envoyé le questionnaire au client.",
+      "agency": "{group} est un groupe qui réunit plusieurs agences. Chaque avis est rattaché à l’agence du groupe qui a accompagné le client : il compte dans la note de cette agence et dans celle du groupe. Chaque agence a aussi sa propre page, avec ses avis, ses horaires et son adresse.",
+      "agencyNote": "{name} fait partie du groupe {group}.",
       "questionnaireTypes": {
         "controle": "Certifié",
         "simple": "Interne",

@@ -19,6 +19,7 @@ import { StaffAvatar } from "@/variants/finale/components/ui/StaffAvatar";
 import { womenFirstNames } from "@/data/content";
 import type { Review, ReviewSource } from "@/data/types";
 import { activityLabel, categoryLabel } from "@/data/activities";
+import { useCaseData } from "@/variants/finale/cases";
 import { formatCount, formatScore } from "@/lib/format";
 import { tokens } from "@/theme/theme";
 import { useUsefulVote } from "@/components/reviews/useUsefulVotes";
@@ -229,6 +230,9 @@ function ReviewDetails({ review, onHelp }: { review: Review; onHelp: (group: Hel
   const ts = useTranslations("SourceNames");
   const tp = useTranslations("Platforms");
   const { team } = useCertificate();
+  // A group's page (Case 10, 2026-11-30): the agency of the group the review is about.
+  const { agencyName } = useCaseData();
+  const agencyText = agencyName(review.agencyId);
   const survey = review.survey;
   const person = team.find((member) => member.id === review.collaboratorId);
   const sourceName = survey ? ts("os_certified") : review.platform ? tp(review.platform) : ts(review.source);
@@ -305,6 +309,11 @@ function ReviewDetails({ review, onHelp }: { review: Review; onHelp: (group: Hel
           {review.source === "os_certified" && (
             <Fact label={t("activity")} value={activityLabel(review.activity)} onOpen={(anchor) => onHelp("details", anchor, "activity")}>
               {activityLabel(review.activity)}
+            </Fact>
+          )}
+          {agencyText && (
+            <Fact label="Agence" value={agencyText} onOpen={(anchor) => onHelp("details", anchor, "agency")}>
+              {agencyText}
             </Fact>
           )}
           <Fact label={t("number")} value={review.reviewNumber} onOpen={(anchor) => onHelp("details", anchor, "number")}>

@@ -18,11 +18,12 @@ import { tokens } from "@/theme/theme";
 import { OpinionSystemIcon, SourceIcon } from "@/variants/finale/components/reviews/ReviewCard";
 import { FigmaIcon } from "@/variants/finale/components/ui/FigmaIcon";
 import { LearnMoreContent } from "./LearnMoreSheet";
+import { useCaseData } from "@/variants/finale/cases";
 
 /** Every definition of the page, in the order of the list. */
 export const definitionGroups = {
   scores: ["global", "controle"],
-  details: ["source", "type", "questionnaire", "activity", "levels", "breakdown", "collaborator", "number"],
+  details: ["source", "type", "questionnaire", "activity", "levels", "breakdown", "collaborator", "agency", "number"],
   filters: ["product", "criterion"],
 } as const;
 export type DefinitionKey = (typeof definitionGroups)[keyof typeof definitionGroups][number];
@@ -55,7 +56,8 @@ function useReviewValue(review: Review | undefined, key: DefinitionKey): { value
   const ts = useTranslations("SourceNames");
   const tp = useTranslations("Platforms");
   const td = useTranslations("VarianteFinale.definitions");
-  const { team } = useCertificate();
+  const { team, agency } = useCertificate();
+  const { agencyName } = useCaseData();
   if (!review) return null;
   const survey = review.survey;
   const activity = activityLabel(review.activity);
@@ -78,6 +80,10 @@ function useReviewValue(review: Review | undefined, key: DefinitionKey): { value
       return survey ? { value: activity, note: t("criteria", { activity: activity.toLowerCase() }) } : null;
     case "collaborator":
       return person ? { value: person.name, note: t("collaborator", { name: person.name }) } : null;
+    case "agency": {
+      const name = agencyName(review.agencyId);
+      return name ? { value: name, note: td("agencyNote", { name, group: agency.name }) } : null;
+    }
     case "number":
       return { value: review.reviewNumber };
     default:
@@ -144,6 +150,8 @@ function DefinitionBody({ name, view, focus, onGo }: { name: DefinitionKey; view
       return <Items items={[{ label: t("levels.recommendationName"), text: th("recommendation") }, { label: t("levels.satisfactionName"), text: th("satisfaction") }]} />;
     case "collaborator":
       return <Paragraph>{t("collaborator")}</Paragraph>;
+    case "agency":
+      return <AgencyDefinition />;
     case "number":
       return <Paragraph>{th("number")}</Paragraph>;
   }
@@ -203,16 +211,26 @@ function DefinitionPage({ name, review, view, heading, focus, onGo, back }: { na
   );
 }
 
+/** Agence (a group's page, Case 10): the group's name in the text. */
+function AgencyDefinition() {
+  const t = useTranslations("VarianteFinale.definitions");
+  const { agency } = useCertificate();
+  return <Paragraph>{t("agency", { group: agency.name })}</Paragraph>;
+}
+
 /** The list of every definition, in 3 groups; the one last read is highlighted. */
 function DefinitionList({ current, onGo, compact }: { current: DefinitionKey | null; onGo: (key: DefinitionKey) => void; compact: boolean }) {
   const t = useTranslations("VarianteFinale.definitions");
+  // Agence only means something on a group's page.
+  const { useCase } = useCaseData();
+  const shown = (key: DefinitionKey) => key !== "agency" || Boolean(useCase?.group);
   return (
     <Box component="nav" ref={startAtTop} aria-label={t("title")} sx={{ p: compact ? 1.5 : 2, display: "flex", flexDirection: "column", gap: compact ? 2 : 2.5 }}>
       {(Object.keys(definitionGroups) as (keyof typeof definitionGroups)[]).map((group) => (
         <Box key={group}>
           <Typography component="h3" sx={{ px: 1, mb: 0.5, fontSize: 12, fontWeight: 700, letterSpacing: "0.08em", textTransform: "uppercase", color: tokens.vertOs }}>{t(`group.${group}`)}</Typography>
           <Box component="ul" sx={{ listStyle: "none", m: 0, p: 0 }}>
-            {definitionGroups[group].map((key) => {
+            {definitionGroups[group].filter(shown).map((key) => {
               const on = key === current;
               return (
                 <Box component="li" key={key} sx={{ "& + &": { borderTop: compact ? "none" : `1px solid ${tokens.grisClair1}` } }}>
@@ -260,6 +278,7 @@ function DefinitionList({ current, onGo, compact }: { current: DefinitionKey | n
 export function DefinitionsSheet({ open, onClose, initial, review, view = "global", startOnList = false }: { open: boolean; onClose: () => void; initial: DefinitionKey; review?: Review; view?: "global" | "controle"; /** Phones: open on the list of all the definitions (desktop shows it anyway). */ startOnList?: boolean }) {
   const t = useTranslations("VarianteFinale.definitions");
   const desktop = useMediaQuery("(min-width:900px)", { noSsr: true });
+  const groupPage = Boolean(useCaseData().useCase?.group);
   const [current, setCurrent] = useState<DefinitionKey>(initial);
   const [listShown, setListShown] = useState(startOnList);
   // Opened on the list, no line is highlighted until one has been read.
@@ -305,7 +324,7 @@ export function DefinitionsSheet({ open, onClose, initial, review, view = "globa
     setHistory(history.slice(0, -1));
     show(previous.key, previous.focus);
   };
-  const backLabel = previous ? t("backTo", { label: t(`label.${previous.key}`) }) : t("all", { count: allKeys.length });
+  const backLabel = previous ? t("backTo", { label: t(`label.${previous.key}`) }) : t("all", { count: allKeys.length - (groupPage ? 0 : 1) });
 
   if (desktop) {
     return (

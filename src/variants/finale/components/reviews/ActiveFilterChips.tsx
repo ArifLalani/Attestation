@@ -9,6 +9,8 @@ import { StaffAvatar } from "@/variants/finale/components/ui/StaffAvatar";
 import { useMemo } from "react";
 import { activitiesWithReviews, activityLabel, categoryLabel } from "@/data/activities";
 import type { ReviewFilters } from "@/lib/reviewFilters";
+import { useCaseData } from "@/variants/finale/cases";
+import { AgencyAvatar } from "@/variants/finale/components/certificate/AgencyChooser";
 
 /**
  * The quick chips under the search (layout from option E): the company’s four categories with the most reviews
@@ -34,6 +36,7 @@ export function ActiveFilterChips({ hideQuick = false, singleLine = false }: { h
   const tc = useTranslations("Criteria");
   const { filters, setFilters, team } = useCertificate();
   const quickCategories = useQuickCategories();
+  const { agencyById, agencyName } = useCaseData();
 
   const update = (patch: Partial<ReviewFilters>) => setFilters({ ...filters, ...patch });
   const chips: { key: string; label: React.ReactNode; text: string; remove: () => void; avatar?: React.ReactNode }[] = [];
@@ -78,6 +81,13 @@ export function ActiveFilterChips({ hideQuick = false, singleLine = false }: { h
       avatar: <StaffAvatar person={person} size={24} />,
       remove: () => update({ collaboratorId: undefined }),
     });
+  }
+
+  // A group's agency (Case 10, 2026-11-30): its name, with its storefront.
+  if (filters.agencyId) {
+    const name = agencyName(filters.agencyId) ?? filters.agencyId;
+    const place = agencyById(filters.agencyId);
+    chips.push({ key: "agency", label: name, text: name, avatar: <AgencyAvatar agency={place} network={!place} size={24} />, remove: () => update({ agencyId: undefined }) });
   }
 
   if (!chips.length) return null;

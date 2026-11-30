@@ -27,6 +27,8 @@ export function definitionFor(review: Review, request: HelpRequest | null): Defi
       return "questionnaire";
     case "collaborator":
       return "collaborator";
+    case "agency":
+      return "agency";
     case "activity":
       return "activity";
     case "number":

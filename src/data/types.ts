@@ -56,6 +56,8 @@ export interface Review {
   criteria: Criterion[];
   /** Staff member who sent the survey. Opinion System sources only. */
   collaboratorId?: string;
+  /** A group's page (Case 10): the agency of the group the review is about. */
+  agencyId?: string;
   usefulCount: number;
   reviewNumber: string;
   /** Non-ISO imports only. */

@@ -17,6 +17,8 @@ import { FigmaIcon } from "@/variants/finale/components/ui/FigmaIcon";
 import { ChoiceChip, StarLabel } from "@/variants/finale/components/ui/FilterChip";
 import { StaffAvatar } from "@/variants/finale/components/ui/StaffAvatar";
 import { HelpButton } from "./ReviewHelp";
+import { AgencyAvatar, AgencyChooserSheet, useAgencyChooser } from "@/variants/finale/components/certificate/AgencyChooser";
+import { useCaseData } from "@/variants/finale/cases";
 import { DefinitionsSheet } from "@/variants/finale/components/certificate/DefinitionsSheet";
 import type { Criterion } from "@/data/types";
 import { activitiesWithReviews } from "@/data/activities";
@@ -71,8 +73,15 @@ export function FiltersSheet() {
   const [draft, setDraft] = useState(filters);
   const [wasOpen, setWasOpen] = useState(open);
   const [pickerOpen, setPickerOpen] = useState(false);
-  // Desktop: the team list is a second page of the side sheet, sliding in from the right ("← Collaborateur").
-  const [page, setPage] = useState<"filters" | "team">("filters");
+  const [agencyPickerOpen, setAgencyPickerOpen] = useState(false);
+  // A group (Case 10, 2026-11-30): « Nos agences » first, to show the reviews of one of its agencies.
+  const { useCase, agencyById, agencyName } = useCaseData();
+  const group = Boolean(useCase?.group);
+  // Desktop: the team (or agency) list is a second page of the side sheet, sliding in from the right ("← Collaborateur").
+  const [page, setPage] = useState<"filters" | "team" | "agencies">("filters");
+  // The second page keeps its content while it slides back out.
+  const [second, setSecond] = useState<"team" | "agencies">("team");
+  const agencyFieldRef = useRef<HTMLButtonElement>(null);
   const backRef = useRef<HTMLButtonElement>(null);
   const fieldRef = useRef<HTMLButtonElement>(null);
   const shownPage = useRef(page);
@@ -103,7 +112,7 @@ export function FiltersSheet() {
     if (shownPage.current === page) return;
     shownPage.current = page;
     // preventScroll: otherwise the browser scrolls the sliding track sideways to reach the button.
-    (page === "team" ? backRef.current : fieldRef.current)?.focus({ preventScroll: true });
+    (page !== "filters" ? backRef.current : second === "agencies" ? agencyFieldRef.current : fieldRef.current)?.focus({ preventScroll: true });
   }, [page]);
 
   const results = applyFilters(reviews, draft).length;
@@ -138,6 +147,18 @@ export function FiltersSheet() {
       setPage("filters");
     },
   });
+  const agencyChooser = useAgencyChooser({
+    selectedId: draft.agencyId,
+    onChoose: (id) => {
+      update({ agencyId: id });
+      setPage("filters");
+    },
+  });
+  const chosenAgency = draft.agencyId ? agencyById(draft.agencyId) : undefined;
+  const openSecond = (which: "team" | "agencies") => {
+    setSecond(which);
+    setPage(which);
+  };
 
   const body = (
     <Box sx={{ display: "flex", flexDirection: "column", height: desktop ? "100%" : "auto", maxHeight: desktop ? "none" : "92dvh", bgcolor: tokens.blanc, color: tokens.bleuFonce }}>
@@ -167,13 +188,32 @@ export function FiltersSheet() {
 
       <Box sx={{ overflowY: "auto", overscrollBehavior: "contain", flex: 1, minHeight: 0 }}>
         <Box sx={{ p: 2, display: "flex", flexDirection: "column", gap: 2 }}>
+          {/* A group: « Nos agences » first, opening the list of its agencies (search, scroll). */}
+          {group && (
+          <Group title="Nos agences" labelFor="filter-agency">
+            <ButtonBase
+              id="filter-agency"
+              ref={agencyFieldRef}
+              onClick={() => (desktop ? openSecond("agencies") : setAgencyPickerOpen(true))}
+              aria-haspopup={desktop ? undefined : "listbox"}
+              aria-expanded={desktop ? undefined : agencyPickerOpen}
+              sx={{ width: "100%", justifyContent: "flex-start", gap: 1, px: 2, py: draft.agencyId ? 0.5 : 1.5, minHeight: 45, bgcolor: tokens.grisClair1, border: `1px solid ${tokens.grisMoyen1}`, borderRadius: "8px", textAlign: "left", "&:hover": { borderColor: tokens.bleu30 }, ...focusSx }}
+            >
+              {draft.agencyId && <AgencyAvatar agency={chosenAgency} network={!chosenAgency} size={32} />}
+              <Typography component="span" sx={{ flex: 1, minWidth: 0, fontSize: 14, fontWeight: 600, lineHeight: "normal", color: tokens.bleuFonce, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                {draft.agencyId ? agencyName(draft.agencyId) : "Toutes les agences du groupe"}
+              </Typography>
+              <FigmaIcon name="chevron-right-navy" />
+            </ButtonBase>
+          </Group>
+          )}
           {/* Collaborateur first: opens the team picker over the filters. A one-person company (Case 3) has nobody to choose. */}
           {team.length > 1 && (<>
           <Group title={t("collaborator")} labelFor="filter-collaborator">
             <ButtonBase
               id="filter-collaborator"
               ref={fieldRef}
-              onClick={() => (desktop ? setPage("team") : setPickerOpen(true))}
+              onClick={() => (desktop ? openSecond("team") : setPickerOpen(true))}
               aria-haspopup={desktop ? undefined : "listbox"}
               aria-expanded={desktop ? undefined : pickerOpen}
               sx={{
@@ -257,11 +297,11 @@ export function FiltersSheet() {
           <ArrowBackRounded />
         </IconButton>
         <Typography component="h2" sx={{ fontSize: 20, fontWeight: 600, lineHeight: "normal" }}>
-          {t("collaborator")}
+          {second === "agencies" ? "Nos agences" : t("collaborator")}
         </Typography>
       </Box>
-      {chooser.header}
-      <Box sx={{ overflowY: "auto", overscrollBehavior: "contain", flex: 1, minHeight: 0 }}>{chooser.list}</Box>
+      {second === "agencies" ? agencyChooser.header : chooser.header}
+      <Box sx={{ overflowY: "auto", overscrollBehavior: "contain", flex: 1, minHeight: 0 }}>{second === "agencies" ? agencyChooser.list : chooser.list}</Box>
     </Box>
   );
 
@@ -273,16 +313,16 @@ export function FiltersSheet() {
           anchor="right"
           open={open}
           // Échap on the team page goes back to the filters; otherwise it closes (undoing), like the X and the backdrop.
-          onClose={(_event, reason) => (reason === "escapeKeyDown" && page === "team" ? setPage("filters") : cancel())}
+          onClose={(_event, reason) => (reason === "escapeKeyDown" && page !== "filters" ? setPage("filters") : cancel())}
           slotProps={{
             backdrop: { sx: { bgcolor: "rgba(4, 27, 68, 0.18)" } },
             paper: { role: "dialog", "aria-labelledby": titleId, sx: { width: SIDE_SHEET_WIDTH, maxWidth: "100vw", boxShadow: "-12px 0 40px rgba(4, 27, 68, 0.16)", overflow: "hidden" } },
           }}
         >
           <Box sx={{ height: "100%", overflow: "hidden" }}>
-            <Box sx={{ display: "flex", width: "200%", height: "100%", transform: page === "team" ? "translateX(-50%)" : "none", transition: "transform 260ms cubic-bezier(0.2, 0, 0, 1)" }}>
+            <Box sx={{ display: "flex", width: "200%", height: "100%", transform: page !== "filters" ? "translateX(-50%)" : "none", transition: "transform 260ms cubic-bezier(0.2, 0, 0, 1)" }}>
               <Box inert={page !== "filters"} sx={{ flex: "0 0 50%", minWidth: 0, height: "100%" }}>{body}</Box>
-              <Box inert={page !== "team"} sx={{ flex: "0 0 50%", minWidth: 0, height: "100%" }}>{teamPage}</Box>
+              <Box inert={page === "filters"} sx={{ flex: "0 0 50%", minWidth: 0, height: "100%" }}>{teamPage}</Box>
             </Box>
           </Box>
         </Drawer>
@@ -310,6 +350,7 @@ export function FiltersSheet() {
         onSelect={(id) => update({ collaboratorId: id })}
         view={draftView}
       />
+      {group && <AgencyChooserSheet open={agencyPickerOpen && !desktop} onClose={() => setAgencyPickerOpen(false)} selectedId={draft.agencyId} onSelect={(id) => update({ agencyId: id })} />}
     </>
   );
 }
