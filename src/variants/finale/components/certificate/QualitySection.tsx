@@ -57,18 +57,20 @@ export function QualitySection() {
       <Box component="hr" sx={{ gridColumn: 1, m: 0, border: 0, borderTop: `1px solid ${tokens.grisMoyen1}` }} />
       {/* The Opinion System box: an outlined card with the badge, the logo, "Avis contrôlés" in green,
           then "Niveau de Recommandation" with its percentage on the same line and the bar underneath. */}
-      <Box sx={{ gridColumn: 1, display: "grid", gridTemplateColumns: "auto minmax(0, 1fr)", gap: { xs: 1.5, sm: 2 }, alignItems: "center", p: { xs: 1.5, sm: 2 }, borderRadius: "16px", border: "1px solid #d6e4f3", background: "linear-gradient(135deg, #ffffff 45%, rgba(67, 182, 163, 0.1) 100%)" }}>
-        <Box sx={{ width: { xs: 84, sm: 112 }, height: { xs: 84, sm: 112 }, position: "relative", flexShrink: 0 }}>
-          <Image src="/figma/quality-badge.png" alt={t("badgeAlt")} fill sizes="112px" unoptimized style={{ objectFit: "contain" }} />
+      {/* 2026-11-30: the badge sits beside the logo and « Avis contrôlés » only, its top level with the logo’s;
+          the levels run the full width under them (side by side when there are two). */}
+      <Box sx={{ gridColumn: 1, display: "grid", gridTemplateColumns: "auto minmax(0, 1fr)", columnGap: { xs: 1.5, sm: 2 }, rowGap: 2, alignItems: "start", p: { xs: 1.5, sm: 2 }, borderRadius: "16px", border: "1px solid #d6e4f3", background: "linear-gradient(135deg, #ffffff 45%, rgba(67, 182, 163, 0.1) 100%)" }}>
+        <Box sx={{ width: { xs: 64, sm: 76 }, height: { xs: 64, sm: 76 }, position: "relative", flexShrink: 0 }}>
+          <Image src="/figma/quality-badge.png" alt={t("badgeAlt")} fill sizes="76px" unoptimized style={{ objectFit: "contain" }} />
         </Box>
         <Box sx={{ minWidth: 0, display: "flex", flexDirection: "column", gap: 0.75 }}>
           <Image src="/figma/os-logo.png" alt="Opinion System" width={119} height={48} unoptimized />
           <Typography sx={{ fontSize: 13, fontWeight: 600, color: tokens.vertOs, lineHeight: 1.35 }}>{t("verified")}</Typography>
-          {(recommendation !== null || satisfaction !== null) && <Box sx={{ display: "flex", flexDirection: "column", gap: 1.5, mt: 1 }}>
-            {satisfaction !== null && <Rate value={satisfaction} label={t("satisfaction")} />}
-            {recommendation !== null && <Rate value={recommendation} label={t("recommendation")} />}
-          </Box>}
         </Box>
+        {(recommendation !== null || satisfaction !== null) && <Box sx={{ gridColumn: "1 / -1", pt: 2, borderTop: `1px solid ${tokens.grisMoyen1}`, display: "grid", gridTemplateColumns: satisfaction !== null && recommendation !== null ? "repeat(2, minmax(0, 1fr))" : "minmax(0, 1fr)", gap: 2 }}>
+          {satisfaction !== null && <Rate value={satisfaction} label={t("satisfaction")} />}
+          {recommendation !== null && <Rate value={recommendation} label={t("recommendation")} />}
+        </Box>}
       </Box>
       {/* Right column on desktop: the certifications, then "Lire les avis clients" at the bottom, level with the badge. */}
       <Box sx={{ display: "flex", flexDirection: "column", gap: 2, gridColumn: { xs: 1, lg: 2 }, gridRow: { lg: "1 / span 4" }, alignSelf: "stretch" }}>
