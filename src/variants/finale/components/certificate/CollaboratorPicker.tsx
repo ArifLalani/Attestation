@@ -17,7 +17,7 @@ import { tokens } from "@/theme/theme";
 import { appGradientWide } from "@/variants/finale/appGradient";
 import { useCertificate } from "@/components/certificate/CertificateContext";
 
-type StaffSort = "alpha" | "best" | "worst";
+type StaffSort = "alpha" | "za" | "best" | "worst";
 
 const normalize = (text: string) =>
   text.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
@@ -84,6 +84,7 @@ export function useCollaboratorChooser({ selectedId, onChoose, view, allowAll = 
       .filter(({ summary }) => isPublic(summary.count, agency.publicThreshold));
     const byName = (a: (typeof scored)[number], b: (typeof scored)[number]) => a.person.name.localeCompare(b.person.name, "fr");
     if (sort === "alpha") scored.sort(byName);
+    else if (sort === "za") scored.sort((a, b) => byName(b, a));
     else scored.sort((a, b) => (sort === "best" ? 1 : -1) * ((b.summary.average ?? 0) - (a.summary.average ?? 0)) || byName(a, b));
     const needle = normalize(query.trim());
     return needle ? scored.filter(({ person }) => normalize(person.name).includes(needle)) : scored;
@@ -122,7 +123,7 @@ export function useCollaboratorChooser({ selectedId, onChoose, view, allowAll = 
         />
       </Box>
       <Box role="radiogroup" aria-label={t("sort")} sx={{ display: "flex", gap: 1, overflowX: "auto", scrollbarWidth: "none", mx: -2, px: 2 }}>
-        {(["alpha", "best", "worst"] as const).map((key) => (
+        {(["alpha", "za", "best", "worst"] as const).map((key) => (
           <SortChip key={key} selected={sort === key} onClick={() => setSort(key)}>
             {tp(`sort.${key}`)}
           </SortChip>

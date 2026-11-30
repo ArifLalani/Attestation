@@ -72,6 +72,7 @@
     "picker": {
       "sort": {
         "alpha": "A → Z",
+        "za": "Z → A",
         "best": "Meilleures notes",
         "worst": "Notes les plus basses"
       },

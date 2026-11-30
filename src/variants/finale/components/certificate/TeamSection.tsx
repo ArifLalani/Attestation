@@ -6,20 +6,18 @@ import ButtonBase from "@mui/material/ButtonBase";
 import IconButton from "@mui/material/IconButton";
 import Typography from "@mui/material/Typography";
 import useMediaQuery from "@mui/material/useMediaQuery";
-import InputBase from "@mui/material/InputBase";
 import Link from "@mui/material/Link";
 import ChevronRight from "@mui/icons-material/ChevronRight";
 import PlaceOutlined from "@mui/icons-material/PlaceOutlined";
 import WorkOutlineOutlined from "@mui/icons-material/WorkOutlineOutlined";
-import CloseRounded from "@mui/icons-material/CloseRounded";
 import StarRounded from "@mui/icons-material/StarRounded";
 import EmailOutlined from "@mui/icons-material/EmailOutlined";
 import Facebook from "@mui/icons-material/Facebook";
 import Instagram from "@mui/icons-material/Instagram";
 import LinkedIn from "@mui/icons-material/LinkedIn";
-import SearchRounded from "@mui/icons-material/SearchRounded";
 import { useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
+import { CountChip, ListSearchBar, StickyListTop, sortList, type ListSort } from "@/variants/finale/components/ui/ListToolbar";
 import { ReportSheet } from "@/variants/finale/components/reviews/ReportSheet";
 import { ReviewCard, ReviewDetailsContent, ReviewDetailsFooter } from "@/variants/finale/components/reviews/ReviewCard";
 import { CtaButton } from "@/variants/finale/components/ui/CtaButton";
@@ -125,38 +123,6 @@ const personCardSx = {
   "@media (prefers-reduced-motion: reduce)": { "&:hover": { transform: "none" } },
 } as const;
 
-/** Search by name or job, drawn like the search of the Avis card. */
-function TeamSearch({ value, onChange }: { value: string; onChange: (value: string) => void }) {
-  const t = useTranslations("VarianteFinale.team");
-  return (
-    <Box
-      role="search"
-      sx={{ display: "flex", alignItems: "center", gap: 1, minHeight: 48, pl: 2, pr: 0.5, borderRadius: "8px", border: `1px solid ${tokens.grisMoyen1}`, bgcolor: tokens.grisClair1, color: tokens.gris, transition: "border-color 150ms ease", "&:focus-within": { borderColor: tokens.bleuFonce, bgcolor: tokens.blanc } }}
-    >
-      <SearchRounded aria-hidden sx={{ fontSize: 20, flexShrink: 0 }} />
-      <InputBase
-        type="search"
-        value={value}
-        onChange={(event) => onChange(event.target.value)}
-        onKeyDown={(event) => {
-          if (event.key === "Escape" && value) {
-            event.preventDefault();
-            onChange("");
-          }
-        }}
-        placeholder={t("searchPlaceholder")}
-        inputProps={{ "aria-label": t("search"), "aria-controls": "team-grid", enterKeyHint: "search" }}
-        sx={{ flex: 1, minWidth: 0, fontSize: 16, color: tokens.bleuFonce, "& input": { textOverflow: "ellipsis" }, "& input::-webkit-search-cancel-button": { display: "none" }, "& input::placeholder": { opacity: 1, color: tokens.gris } }}
-      />
-      {value && (
-        <IconButton size="small" onClick={() => onChange("")} aria-label={t("searchClear")} sx={{ color: "inherit" }}>
-          <CloseRounded fontSize="small" />
-        </IconButton>
-      )}
-    </Box>
-  );
-}
-
 /** Desktop: the same size and place as Afficher plus d’avis in the Avis card. */
 const teamButtonSx = { width: { md: "auto" }, minWidth: { md: 180 }, px: { md: 2.5 }, alignSelf: { md: "flex-end" } } as const;
 
@@ -172,6 +138,7 @@ export function TeamSection() {
   const { sector } = useCaseData();
   const [expanded, setExpanded] = useState(false);
   const [query, setQuery] = useState("");
+  const [sort, setSort] = useState<ListSort>("az");
   const [selectedId, setSelectedId] = useState<string>();
   const [reporting, setReporting] = useState<Review | null>(null);
   // A review’s details open as the profile’s second page (back arrow), not as a new panel. The review stays set while it slides out.
@@ -183,13 +150,15 @@ export function TeamSection() {
   const people = useMemo(() => team.map((person) => ({
     person, summary: summarize(reviewsForScore(reviews, scoreView, person.id)),
   })).filter(({ summary }) => isPublic(summary.count, agency.publicThreshold))
-    .sort((a, b) => (b.summary.average ?? 0) - (a.summary.average ?? 0) || a.person.name.localeCompare(b.person.name, "fr")),
+,
   [team, reviews, scoreView, agency.publicThreshold]);
   const selected = people.find(({ person }) => person.id === selectedId);
   // While searching, every match shows (no "Voir toute l'équipe"); each word must be in the name or the job, accents ignored.
   const words = normalize(query).split(" ").filter(Boolean);
-  const matches = words.length ? people.filter(({ person }) => words.every((word) => normalize(`${person.name} ${person.role}`).includes(word))) : people;
-  const shown = words.length ? matches : expanded ? people : people.slice(0, 4);
+  // A → Z by default (2026-11-30), or by score, from the sort in the search bar.
+  const sorted = sortList(people, sort, ({ person }) => person.name, ({ summary }) => summary.average);
+  const matches = words.length ? sorted.filter(({ person }) => words.every((word) => normalize(`${person.name} ${person.role}`).includes(word))) : sorted;
+  const shown = words.length ? matches : expanded ? sorted : sorted.slice(0, 4);
   // The profile shows both scores with their number of reviews, whichever view the page is on.
   const scores = selected
     ? (["global", "controle"] as const).map((view) => ({ view, ...summarize(reviewsForScore(reviews, view, selected.person.id)) }))
@@ -211,7 +180,13 @@ export function TeamSection() {
     <Box component="section" aria-labelledby="team-title" sx={{ bgcolor: tokens.blanc, borderRadius: "20px", boxShadow: tokens.shadowCard, px: 1.5, py: { xs: 1.5, md: 2 }, display: "flex", flexDirection: "column", gap: 2 }}>
       {/* Case 4: the team as the trade calls it (Nos négociateurs, Nos conseillers, Nos moniteurs, L’équipe). */}
       <CardTitle id="team-title" eyebrow={sector.team === "Équipe" ? "L’équipe" : `Nos ${sector.team.toLowerCase()}`} heading={t("heading", { name: agency.name })} />
-      {people.length > 4 && <TeamSearch value={query} onChange={setQuery} />}
+      {/* The reviews' search bar with only the sort, and the count in a chip; both stay under the header while the cards scroll. */}
+      {people.length > 4 && (
+        <StickyListTop>
+          <ListSearchBar value={query} onChange={setQuery} placeholder={tv("searchPlaceholder")} label={tv("search")} controls="team-grid" sort={sort} onSort={setSort} />
+          <CountChip>{matches.length} {matches.length > 1 ? "collaborateurs" : "collaborateur"}</CountChip>
+        </StickyListTop>
+      )}
       <Box id="team-grid" component="ul" sx={{ listStyle: "none", m: 0, p: 0, display: "grid", gridTemplateColumns: { xs: "repeat(2, minmax(0, 1fr))", md: "repeat(4, minmax(0, 1fr))" }, gap: { xs: 1, md: 2 } }}>
         {shown.map(({ person, summary }) => (
           <li key={person.id}>

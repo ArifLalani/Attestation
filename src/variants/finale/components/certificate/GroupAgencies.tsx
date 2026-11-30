@@ -2,17 +2,13 @@
 
 import Box from "@mui/material/Box";
 import ButtonBase from "@mui/material/ButtonBase";
-import IconButton from "@mui/material/IconButton";
-import InputBase from "@mui/material/InputBase";
 import Link from "@mui/material/Link";
 import Rating from "@mui/material/Rating";
 import Typography from "@mui/material/Typography";
 import ChevronRight from "@mui/icons-material/ChevronRight";
-import CloseRounded from "@mui/icons-material/CloseRounded";
 import DirectionsOutlined from "@mui/icons-material/DirectionsOutlined";
 import PhoneOutlined from "@mui/icons-material/PhoneOutlined";
 import PlaceOutlined from "@mui/icons-material/PlaceOutlined";
-import SearchRounded from "@mui/icons-material/SearchRounded";
 import StarRounded from "@mui/icons-material/StarRounded";
 import dynamic from "next/dynamic";
 import Image from "next/image";
@@ -31,6 +27,7 @@ import { CtaButton } from "@/variants/finale/components/ui/CtaButton";
 import { FigmaIcon } from "@/variants/finale/components/ui/FigmaIcon";
 import { ResponsiveSheet } from "@/variants/finale/components/ui/ResponsiveSheet";
 import { HoursSheet } from "./HoursSheet";
+import { CountChip, ListSearchBar, StickyListTop, sortList, type ListSort } from "@/variants/finale/components/ui/ListToolbar";
 import { OpenStatus, StatusClock } from "./OpenStatus";
 import { CardTitle } from "./ReputationCard";
 
@@ -85,25 +82,6 @@ function HeadOfficeTag() {
   return <Box component="span" sx={{ display: "inline-block", px: 0.75, py: 0.25, borderRadius: "6px", bgcolor: tokens.bleuFonce, color: tokens.blanc, fontSize: 11, fontWeight: 700, letterSpacing: "0.04em", textTransform: "uppercase", lineHeight: 1.4 }}>Siège</Box>;
 }
 
-/** Search by name, city or address, drawn like the team's search. */
-function AgencySearch({ value, onChange, count }: { value: string; onChange: (value: string) => void; count: number }) {
-  return (
-    <Box role="search" sx={{ display: "flex", alignItems: "center", gap: 1, minHeight: 48, pl: 2, pr: 0.5, borderRadius: "8px", border: `1px solid ${tokens.grisMoyen1}`, bgcolor: tokens.grisClair1, color: tokens.gris, "&:focus-within": { borderColor: tokens.bleuFonce, bgcolor: tokens.blanc } }}>
-      <SearchRounded aria-hidden sx={{ fontSize: 20, flexShrink: 0 }} />
-      <InputBase
-        type="search"
-        value={value}
-        onChange={(event) => onChange(event.target.value)}
-        onKeyDown={(event) => { if (event.key === "Escape" && value) { event.preventDefault(); onChange(""); } }}
-        placeholder="Rechercher une ville, une adresse…"
-        inputProps={{ "aria-label": `Rechercher dans les ${count} agences`, "aria-controls": "group-agencies", enterKeyHint: "search" }}
-        sx={{ flex: 1, minWidth: 0, fontSize: 16, color: tokens.bleuFonce, "& input::-webkit-search-cancel-button": { display: "none" }, "& input::placeholder": { opacity: 1, color: tokens.gris } }}
-      />
-      {value && <IconButton size="small" onClick={() => onChange("")} aria-label="Effacer la recherche" sx={{ color: "inherit" }}><CloseRounded fontSize="small" /></IconButton>}
-    </Box>
-  );
-}
-
 /** A line of the sheet: an outlined button with an icon, its text, and an arrow. */
 const sheetActionSx = { textAlign: "left", justifyContent: "flex-start", "&:focus-visible": { outline: `2px solid ${tokens.bleu600}`, outlineOffset: -2 } } as const;
 const sheetIconSx = { fontSize: 20, flexShrink: 0, color: tokens.bleuFonce } as const;
@@ -121,6 +99,7 @@ export function GroupAgencies() {
   const { sector, agencyById, datasetFor, useCase } = useCaseData();
   const [query, setQuery] = useState("");
   const [limit, setLimit] = useState(FIRST);
+  const [sort, setSort] = useState<ListSort>("az");
   const [openId, setOpenId] = useState<string>();
   const [hoursOpen, setHoursOpen] = useState(false);
   const [reporting, setReporting] = useState<Review | null>(null);
@@ -134,7 +113,9 @@ export function GroupAgencies() {
     return [location.id, isPublic(stats.count, location.publicThreshold) ? stats.average : null];
   })), [locations, summaries]);
   const words = normalize(query).split(" ").filter(Boolean);
-  const matches = words.length ? locations.filter((location) => words.every((word) => normalize(`${location.name} ${location.city} ${location.address}`).includes(word))) : locations;
+  const found = words.length ? locations.filter((location) => words.every((word) => normalize(`${location.name} ${location.city} ${location.address}`).includes(word))) : locations;
+  // A → Z by default, the head office first in a name sort.
+  const matches = sortList(found, sort, (location) => location.name, (location) => scores[location.id] ?? null, (location) => location.id === agency.id);
   // 4 cards, then « Afficher plus d'agences » adds 4 more (2026-11-30). A new search starts again at 4.
   const shown = matches.slice(0, limit);
   const search = (value: string) => { setQuery(value); setLimit(FIRST); };
@@ -174,10 +155,11 @@ export function GroupAgencies() {
           : <Box sx={{ height: "100%", display: "grid", placeItems: "center", fontSize: 14, color: tokens.gris }}>Chargement de la carte…</Box>}
       </Box>
 
-      <Box sx={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: 1.5 }}>
-        <Box sx={{ flex: "1 1 280px", maxWidth: { md: 480 } }}><AgencySearch value={query} onChange={search}count={locations.length} /></Box>
-        <Typography role="status" sx={{ fontSize: 13, color: tokens.gris }}>{words.length ? `${matches.length} sur ${locations.length} agences` : `${locations.length} agences`}</Typography>
-      </Box>
+      {/* The reviews' search bar with only the sort, and the count in a chip; both stay under the header while the cards scroll. */}
+      <StickyListTop>
+        <ListSearchBar value={query} onChange={search} placeholder="Rechercher une ville, une adresse…" label={`Rechercher dans les ${locations.length} agences`} controls="group-agencies" sort={sort} onSort={(next) => { setSort(next); setLimit(FIRST); }} />
+        <CountChip>{matches.length} {matches.length > 1 ? "agences" : "agence"}</CountChip>
+      </StickyListTop>
 
       <Box id="group-agencies" component="ul" sx={{ listStyle: "none", m: 0, p: 0, display: "grid", gridTemplateColumns: { xs: "repeat(2, minmax(0, 1fr))", md: "repeat(4, minmax(0, 1fr))" }, gap: { xs: 1, md: 2 } }}>
         {shown.map((location) => {
