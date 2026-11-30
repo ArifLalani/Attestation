@@ -145,8 +145,8 @@ function LocationAgencies() {
 
   return (
     <Box component="section" id="nos-agences" aria-labelledby="agencies-title" sx={{ scrollMarginTop: `calc(var(--certificate-header-height, ${tokens.headerHeight}px) + 16px)`, bgcolor: tokens.blanc, borderRadius: "20px", boxShadow: tokens.shadowCard, px: { xs: 1.5, md: 2 }, py: { xs: 1.5, md: 2 }, display: "flex", flexDirection: "column", gap: 2 }}>
-      {/* Case 6: « Notre agence » (or « Notre établissement ») for a single location; the sector's word otherwise (Case 4). */}
-      <CardTitle id="agencies-title" eyebrow={single ? sector.ourPlace : sector.ourPlaces} heading={t("heading")} />
+      {/* An agency's page (2026-11-30): « Notre agence » (« Notre établissement »…), even with other agencies in its network. */}
+      <CardTitle id="agencies-title" eyebrow={sector.ourPlace} heading={t("heading")} />
       <Typography sx={{ fontSize: 14, color: tokens.gris }}>
         {single
           ? "Retrouvez l’adresse, les horaires et l’itinéraire."
