@@ -19,6 +19,12 @@ import { tokens } from "@/theme/theme";
 import { OpinionSystemIcon, SourceIcon } from "@/variants/finale/components/reviews/ReviewCard";
 import { FigmaIcon } from "@/variants/finale/components/ui/FigmaIcon";
 import { LearnMoreContent } from "./LearnMoreSheet";
+import { AgencyAvatar } from "./AgencyChooser";
+import { StaffAvatar } from "@/variants/finale/components/ui/StaffAvatar";
+import WorkOutlineOutlined from "@mui/icons-material/WorkOutlineOutlined";
+import TrendingUpRounded from "@mui/icons-material/TrendingUpRounded";
+import BarChartRounded from "@mui/icons-material/BarChartRounded";
+import TagRounded from "@mui/icons-material/TagRounded";
 import { useCaseData } from "@/variants/finale/cases";
 
 /** Every definition of the page, in the order of the list. */
@@ -51,7 +57,7 @@ function startAtTop(node: HTMLElement | null) {
 const focusSx = { "&.Mui-focusVisible": { outline: `2px solid ${tokens.bleu600}`, outlineOffset: -2 } } as const;
 
 /** This review's value for a definition (« Pour cet avis »), when the sheet was opened from a review. */
-function useReviewValue(review: Review | undefined, key: DefinitionKey): { value: string; note?: React.ReactNode; rows?: { label: string; value: string }[] } | null {
+function useReviewValue(review: Review | undefined, key: DefinitionKey): { value: string; note?: React.ReactNode; rows?: { label: string; value: string }[]; /** Before the value (2026-11-30): the definition's icon, or the agency's storefront, the person's portrait. */ icon?: React.ReactNode; green?: boolean } | null {
   const t = useTranslations("VarianteFinale.help");
   const tr = useTranslations("Reviews");
   const ts = useTranslations("SourceNames");
@@ -74,28 +80,29 @@ function useReviewValue(review: Review | undefined, key: DefinitionKey): { value
   const person = team.find((member) => member.id === review.collaboratorId);
   switch (key) {
     case "type":
-      return { value: tr(review.status === "controle" ? "controle" : "nonControle"), note: t(`status.${review.source}`) };
+      return { value: tr(review.status === "controle" ? "controle" : "nonControle"), note: t(`status.${review.source}`), icon: <FigmaIcon name={review.status === "controle" ? "rv-controle" : "rv-non-controle"} size={16} />, green: review.status === "controle" };
     case "source":
-      return { value: survey ? ts("os_certified") : sourceName, note: imported ? t(`source.${review.source}`, { source: sourceName }) : t("source.os") };
+      return { value: survey ? ts("os_certified") : sourceName, note: imported ? t(`source.${review.source}`, { source: sourceName }) : t("source.os"), icon: survey ? <OpinionSystemIcon size={16} /> : <SourceIcon review={review} size={16} /> };
     case "questionnaire":
       if (!survey) return null;
-      return { value: td(`questionnaireTypes.${survey.questionnaire}`), note: t(`questionnaire.${survey.questionnaire}`) };
+      return { value: td(`questionnaireTypes.${survey.questionnaire}`), note: t(`questionnaire.${survey.questionnaire}`), icon: <SourceIcon review={review} size={16} /> };
     case "activity":
-      return review.source === "os_certified" ? { value: activity } : null;
+      return review.source === "os_certified" ? { value: activity, icon: <WorkOutlineOutlined sx={{ fontSize: 16 }} /> } : null;
     case "levels":
-      return survey ? { value: "", rows: [{ label: td("levels.recommendationLabel"), value: `${survey.recommendation} %` }, { label: td("levels.satisfactionLabel"), value: `${survey.satisfaction} %` }] } : null;
+      return survey ? { value: "", icon: <TrendingUpRounded sx={{ fontSize: 16 }} />, rows: [{ label: td("levels.recommendationLabel"), value: `${survey.recommendation} %` }, { label: td("levels.satisfactionLabel"), value: `${survey.satisfaction} %` }] } : null;
     case "breakdown":
-      return survey ? { value: activity, note: t("criteria", { activity: activity.toLowerCase() }) } : null;
+      return survey ? { value: activity, note: t("criteria", { activity: activity.toLowerCase() }), icon: <BarChartRounded sx={{ fontSize: 16 }} /> } : null;
     case "collaborator":
-      return person ? { value: person.name, note: t("collaborator", { name: person.name }) } : null;
+      return person ? { value: person.name, note: t("collaborator", { name: person.name }), icon: <StaffAvatar person={person} size={28} /> } : null;
     case "agency": {
       const name = agencyName(review.agencyId);
       if (!name) return null;
       // Its name opens the agency's sheet (2026-11-30); on that agency's own page it is just text.
-      return { value: name, note: review.agencyId === agency.id ? td("agencyNote", { name, group: agency.name }) : td.rich("agencyNoteLink", { name, group: agency.name, link: (chunks) => <Link component="button" onClick={() => openAgency(review.agencyId!)} sx={{ font: "inherit", fontWeight: 600, color: tokens.bleu600, verticalAlign: "baseline", textAlign: "left" }}>{chunks}</Link> }) };
+      const place = agencyById(review.agencyId!);
+      return { value: name, icon: <AgencyAvatar agency={place} size={28} />, note: review.agencyId === agency.id ? td("agencyNote", { name, group: agency.name }) : td.rich("agencyNoteLink", { name, group: agency.name, link: (chunks) => <Link component="button" onClick={() => openAgency(review.agencyId!)} sx={{ font: "inherit", fontWeight: 600, color: tokens.bleu600, verticalAlign: "baseline", textAlign: "left" }}>{chunks}</Link> }) };
     }
     case "number":
-      return { value: review.reviewNumber };
+      return { value: review.reviewNumber, icon: <TagRounded sx={{ fontSize: 16 }} /> };
     default:
       return null;
   }
@@ -184,19 +191,26 @@ function DefinitionPage({ name, review, view, heading, focus, onGo, back }: { na
           <Typography component="h3" sx={{ fontSize: 20, fontWeight: 600, lineHeight: 1.3, color: tokens.bleuFonce }}>{t(`label.${name}`)}</Typography>
         </Box>
       )}
+      {/* « Pour cet avis » (2026-11-30, option 5): a small icon, the field over its value at full width (long names wrap
+          from the left), then the explanation under a thin line. */}
       {own && (
         <Box sx={{ p: 1.5, borderRadius: "12px", bgcolor: tokens.bleu5, border: `1px solid ${tokens.bleu20}` }}>
-          <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 1.5 }}>
-            <Typography sx={{ fontSize: 13, fontWeight: 600, color: tokens.gris }}>{t("forReview")}</Typography>
-            {own.value && <Typography sx={{ fontSize: 15, fontWeight: 700, color: tokens.bleuFonce, textAlign: "right" }}>{own.value}</Typography>}
+          <Box sx={{ display: "grid", gridTemplateColumns: "28px minmax(0, 1fr)", columnGap: 1.25, alignItems: "center" }}>
+            <Box aria-hidden sx={{ width: 28, height: 28, borderRadius: "50%", display: "grid", placeItems: "center", overflow: "hidden", bgcolor: tokens.blanc, border: `1px solid ${tokens.bleu20}`, color: tokens.bleuFonce }}>
+              {own.icon}
+            </Box>
+            <Box sx={{ minWidth: 0 }}>
+              <Typography sx={{ fontSize: 12, fontWeight: 600, lineHeight: 1.3, color: tokens.gris }}>{t("forReview")} · {t(`label.${name}`)}</Typography>
+              {own.value && <Typography sx={{ fontSize: 15, fontWeight: 700, lineHeight: 1.3, color: own.green ? tokens.vertOs : tokens.bleuFonce, overflowWrap: "anywhere" }}>{own.value}</Typography>}
+            </Box>
           </Box>
           {own.rows?.map((row) => (
-            <Box key={row.label} sx={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 1.5, mt: 0.5 }}>
+            <Box key={row.label} sx={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 1.5, mt: 0.75 }}>
               <Typography sx={{ fontSize: 14, color: tokens.bleuFonce }}>{row.label}</Typography>
               <Typography sx={{ fontSize: 15, fontWeight: 700, color: tokens.bleuFonce }}>{row.value}</Typography>
             </Box>
           ))}
-          {own.note && <Typography sx={{ mt: 0.75, fontSize: 14, lineHeight: 1.5, color: tokens.bleuFonce }}>{own.note}</Typography>}
+          {own.note && <Typography sx={{ mt: 1.25, pt: 1.25, borderTop: `1px solid ${tokens.bleu20}`, fontSize: 14, lineHeight: 1.5, color: tokens.bleuFonce }}>{own.note}</Typography>}
         </Box>
       )}
       <DefinitionBody name={name} view={view} focus={focus} onGo={onGo} />
