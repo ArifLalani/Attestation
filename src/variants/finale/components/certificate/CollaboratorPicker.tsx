@@ -14,7 +14,7 @@ import { StaffAvatar, TeamAvatar } from "@/variants/finale/components/ui/StaffAv
 import { formatCount } from "@/lib/format";
 import { isPublic, reviewsForScore, summarize, type ScoreView } from "@/lib/scoring";
 import { tokens } from "@/theme/theme";
-import { appGradientWide } from "@/variants/finale/appGradient";
+import { ChoiceChip } from "@/variants/finale/components/ui/FilterChip";
 import { useCertificate } from "@/components/certificate/CertificateContext";
 
 type StaffSort = "alpha" | "za" | "best" | "worst";
@@ -35,36 +35,6 @@ const rowSx = (selected: boolean) => ({
   "&.Mui-focusVisible": { outline: `2px solid ${tokens.bleuFonce}`, outlineOffset: -2 },
 });
 
-/** Sort choice as a chip (layout from option C): navy when chosen, with a check. */
-function SortChip({ selected, onClick, children }: { selected: boolean; onClick: () => void; children: React.ReactNode }) {
-  return (
-    <ButtonBase
-      role="radio"
-      aria-checked={selected}
-      onClick={onClick}
-      sx={{
-        flexShrink: 0,
-        gap: 0.5,
-        height: 36,
-        px: 1.5,
-        borderRadius: "8px",
-        background: selected ? appGradientWide : tokens.grisClair2,
-        border: `1px solid ${selected ? tokens.bleuFonce : tokens.grisMoyen1}`,
-        color: selected ? tokens.blanc : tokens.bleuFonce,
-        fontFamily: "inherit",
-        fontSize: 14,
-        fontWeight: selected ? 600 : 500,
-        whiteSpace: "nowrap",
-        transition: "background-color 150ms ease, color 150ms ease",
-        "&:hover": { bgcolor: selected ? tokens.bleuFonce : tokens.grisMoyen1 },
-        "&.Mui-focusVisible": { outline: `2px solid ${tokens.bleuFonce}`, outlineOffset: 2 },
-      }}
-    >
-      {selected && <Check sx={{ fontSize: 18 }} />}
-      {children}
-    </ButtonBase>
-  );
-}
 
 /** How many people can be chosen (2026-11-30): those with enough reviews for a score, shown as « Toute l’équipe (20) ». */
 export function useTeamCount(view: ScoreView) {
@@ -131,9 +101,10 @@ export function useCollaboratorChooser({ selectedId, onChoose, view, allowAll = 
       </Box>
       <Box role="radiogroup" aria-label={t("sort")} sx={{ display: "flex", gap: 1, overflowX: "auto", scrollbarWidth: "none", mx: -2, px: 2 }}>
         {(["alpha", "za", "best", "worst"] as const).map((key) => (
-          <SortChip key={key} selected={sort === key} onClick={() => setSort(key)}>
+          // Like the chips of the page (2026-11-30): light grey, light blue with a check once chosen.
+          <ChoiceChip key={key} radio selected={sort === key} onClick={() => setSort(key)}>
             {tp(`sort.${key}`)}
-          </SortChip>
+          </ChoiceChip>
         ))}
       </Box>
     </Box>
