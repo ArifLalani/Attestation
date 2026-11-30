@@ -267,7 +267,7 @@ export function BusinessCard() {
       {/* Desktop (2026-11-30, option 4): the photo starts at the card’s right edge (24 px padding + 440 px card), so the card never hides it. */}
       {/* The photo (2026-11-30): at most the area right of the card, pinned right, and dissolving into the gradient
           (from the left on desktop, at the bottom on phones), so there is no line between the two. */}
-      {!noPhoto && <Box sx={{ position: "absolute", zIndex: -1, inset: { xs: "-70px 0 auto 0", sm: "0 0 auto 0", md: "0 0 0 464px" }, height: { xs: "max(330px, var(--hero-photo-height, 330px))", sm: 470, md: "auto" }, maskImage: { xs: "linear-gradient(#000 55%, transparent 100%)", md: "linear-gradient(to right, transparent 0%, rgba(0,0,0,0.35) 14%, rgba(0,0,0,0.8) 30%, #000 44%)" }, WebkitMaskImage: { xs: "linear-gradient(#000 55%, transparent 100%)", md: "linear-gradient(to right, transparent 0%, rgba(0,0,0,0.35) 14%, rgba(0,0,0,0.8) 30%, #000 44%)" }, "& img": { objectPosition: { xs: "50% center", sm: "70% center", md: "100% center" } } }}>
+      {!noPhoto && <Box sx={{ position: "absolute", zIndex: -1, inset: { xs: "-70px 0 auto 0", sm: "0 0 auto 0", md: "0 0 0 464px" }, height: { xs: "max(330px, var(--hero-photo-height, 330px))", sm: 470, md: "auto" }, maskImage: { xs: "linear-gradient(#000 55%, transparent 100%)", md: "linear-gradient(to right, transparent 0%, rgba(0,0,0,0.45) 12%, rgba(0,0,0,0.85) 26%, #000 38%)" }, WebkitMaskImage: { xs: "linear-gradient(#000 55%, transparent 100%)", md: "linear-gradient(to right, transparent 0%, rgba(0,0,0,0.45) 12%, rgba(0,0,0,0.85) 26%, #000 38%)" }, "& img": { objectPosition: { xs: "50% center", sm: "70% center", md: "100% center" } } }}>
         {agency.coverPhotoMobile ? (
           <>
             <Box sx={{ position: "absolute", inset: 0, display: { xs: "block", sm: "none" } }}>
@@ -280,7 +280,7 @@ export function BusinessCard() {
         ) : (
           <Image src={agency.coverPhoto} alt={t("coverAlt", { name: agency.name })} fill priority sizes="(min-width: 1200px) 1100px, 100vw" style={{ objectFit: "cover" }} />
         )}
-        <Box aria-hidden sx={{ position: "absolute", inset: { xs: "72px 0 0 0", sm: 0 }, background: { xs: "linear-gradient(rgba(4,27,68,0.1) 0%, rgba(4,27,68,0.18) 30%, rgba(4,27,68,0.62) 55%, rgba(4,27,68,0.85) 80%)", md: "linear-gradient(rgba(4,27,68,0) 30%, rgba(4,27,68,0.45) 65%, rgba(4,27,68,0.8) 100%)" } }} />
+        <Box aria-hidden sx={{ position: "absolute", inset: { xs: "72px 0 0 0", sm: 0 }, background: { xs: "linear-gradient(rgba(4,27,68,0.1) 0%, rgba(4,27,68,0.18) 30%, rgba(4,27,68,0.62) 55%, rgba(4,27,68,0.85) 80%)", md: "linear-gradient(rgba(4,27,68,0) 40%, rgba(4,27,68,0.3) 70%, rgba(4,27,68,0.65) 100%)" } }} />
       </Box>}
 
       <Box
