@@ -155,8 +155,8 @@
     },
     "reviews": {
       "title": "Avis clients",
-      "showMore": "Afficher plus d’avis",
-      "showLess": "Afficher moins",
+      "showMore": "Voir plus",
+      "showLess": "Voir moins",
       "sortShort": {
         "recent": "Plus récents",
         "oldest": "Plus anciens",

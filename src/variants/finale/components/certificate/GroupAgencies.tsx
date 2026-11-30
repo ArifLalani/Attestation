@@ -201,12 +201,12 @@ export function GroupAgencies() {
         <Box sx={{ display: "flex", flexDirection: { xs: "column-reverse", sm: "row" }, justifyContent: "flex-end", gap: { xs: 1, sm: 1.5 } }}>
           {limit > FIRST && (
             <CtaButton variant="secondary" iconUp aria-controls="group-agencies" onClick={showLess} sx={moreButtonSx}>
-              Afficher moins
+              Voir moins
             </CtaButton>
           )}
           {matches.length > shown.length && (
             <CtaButton variant="secondary" aria-controls="group-agencies" onClick={() => setLimit((value) => value + FIRST)} sx={moreButtonSx}>
-              Afficher plus d’agences
+              Voir plus
             </CtaButton>
           )}
         </Box>
