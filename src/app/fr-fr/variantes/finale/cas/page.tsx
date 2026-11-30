@@ -11,6 +11,7 @@ const cases: [string, string, string][] = [
   ["4-auto-ecole", "Cas 4 · Auto-école", "Auto-école Dubard, La Réunion : « élèves », « Établissement », 2 établissements."],
   ["5-sans-equipe", "Cas 5 · Pas d’équipe", "La section Équipe est masquée."],
   ["6-une-agence", "Cas 6 · Pas d’autres agences", "« Notre agence », un seul repère."],
+  ["7-sans-avis", "Cas 7 · Aucun avis client, pas de photo", "1894 L'Immobilier, Marseille : nouvel adhérent, premiers avis à venir, sans photo."],
   ["8-sans-photo", "Cas 8 · Pas de photo", "Hero « Aurore », pas de bande de photos."],
   ["9-plus-de-5", "Cas 9 · Plus de 5 agences", "19 agences : repères regroupés et liste avec recherche."],
   ["10-nestenn", "Cas 10 · Nestenn Immobilier", "Un vrai réseau (nestenn.com) : siège à La Garde, 70 000 avis, 7 activités, 93,7 % de satisfaction et 93,9 % de recommandation, pas d’équipe, 5 agences autour de Toulon."],

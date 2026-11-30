@@ -15,6 +15,8 @@ import { AgenciesSection } from "./AgenciesSection";
 import { QualitySection } from "./QualitySection";
 import { BusinessPitch } from "./BusinessPitch";
 import { AskYourAi } from "./AskYourAi";
+import { NoReviewsCard } from "./NoReviewsCard";
+import { CaseShortcuts } from "./CaseShortcuts";
 import { CertificateFooter } from "./CertificateFooter";
 import { CertificateActions } from "./CertificateActions";
 import { buildCase, CaseProvider } from "@/variants/finale/cases";
@@ -66,22 +68,25 @@ export function CertificatePage({ agencyId, caseSlug }: { agencyId: string; case
   const dataset = useCase?.dataset;
   // Case 5 (no team) and Case 3 (a one-person company, 2026-11-27): no Team section.
   const hasTeam = !dataset || dataset.team.length > 1;
+  const hasReviews = !dataset || dataset.reviews.length > 0;
   const { active, goTo } = useScrollSpy(sectionIds, headerHeight + 16);
   const goToSection = goTo as (id: SectionId) => void;
 
   return (
     <CaseProvider value={useCase}>
     <CertificateProvider agency={agency} goToSection={goToSection} dataset={useCase?.dataset} initialSort="best">
+      <CaseShortcuts />
       <OpenFromLink />
       <AppHeader active={active as SectionId} onSelect={goToSection} />
       <Box component="main" sx={{ ...contentColumnSx, px: 1.5, pt: { xs: 2, md: 3 }, pb: 2 }}>
         <Box sx={{ display: "flex", flexDirection: "column", gap: { xs: 2, md: 3 }, minWidth: 0 }}>
           <Box id="synthese" sx={sectionSx}>
             <BusinessCard />
-            <ReputationCard />
+            {/* No reviews yet (Case 7): one card explains the label instead of Réputation and the reviews. */}
+            {hasReviews ? <ReputationCard /> : <NoReviewsCard />}
           </Box>
           <Box id="avis" sx={sectionSx}>
-            <ReviewsSection />
+            {hasReviews && <ReviewsSection />}
             {/* Under the reviews: ask an AI about this agency. */}
             <AskYourAi />
           </Box>

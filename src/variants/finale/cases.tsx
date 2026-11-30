@@ -408,6 +408,13 @@ export function buildCase(slug: string): UseCase | null {
       return { slug, title: "Cas 5 · Pas d’équipe", sector: "immobilier", agency: { ...lbi, id: "cas5" }, dataset: { team: [], reviews: getAgencyDataset(lbi).reviews.map((review) => ({ ...review, collaboratorId: undefined, reply: undefined })) } };
     case "6-une-agence":
       return { slug, title: "Cas 6 · Pas d’autres agences", sector: "immobilier", agency: { ...lbi, id: "cas6", sisterAgencyIds: [] }, dataset: getAgencyDataset(lbi) };
+    case "7-sans-avis":
+      // Restored 2026-11-30: a new member with no reviews yet and no photo; the hero's frosted card holds the sector's kicker and tagline.
+      return {
+        slug, title: "Cas 7 · Aucun avis client, pas de photo", sector: "immobilier",
+        agency: { ...lbi, ...noPhotos, id: "cas7", website: "https://www.opinionsystem.fr/", name: "1894 L'Immobilier", sector: "Agence immobilière", city: "Marseille", address: "27 Rue Paradis, 13001 Marseille, France", geo: { lat: 43.2925, lng: 5.3781 }, logo: "", sisterAgencyIds: [], memberSince: "octobre 2023", activities: ["transaction", "gestion-locative"] },
+        dataset: { team: [{ ...lbiTeam()[0], id: "philippe-campos", name: "Philippe Campos", role: "Directeur d’agence", email: "philippe.campos@1894immo.fr", photo: "/images/team/raphael-simon.jpg" }], reviews: [] },
+      };
     case "8-sans-photo":
       return { slug, title: "Cas 8 · Pas de photo", sector: "immobilier", agency: { ...lbi, ...noPhotos, id: "cas8" }, dataset: getAgencyDataset(lbi) };
     case "9-plus-de-5": {

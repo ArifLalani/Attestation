@@ -122,6 +122,8 @@ export function BusinessCard() {
   const tr = useTranslations("Reputation.views");
   const { agency, reviews, scoreView, scoreCollaboratorId, setPanel, goToSection } = useCertificate();
   const { sector, useCase } = useCaseData();
+  // No reviews yet (Case 7): « Nouvel adhérent » instead of the score.
+  const noReviews = reviews.length === 0;
   const Glyph = sectorGlyph[sector.id];
   const [copied, setCopied] = useState(false);
   const [nameOpen, setNameOpen] = useState(false);
@@ -405,6 +407,31 @@ export function BusinessCard() {
           </ButtonBase>
         )}
 
+        {noReviews && (
+          // No reviews yet (Case 7, restored 2026-11-30). The score block says so, with the membership date (no label badge, 2026-11-27).
+          // 2026-11-27: a bigger block, « Nouvel adhérent » as its title and « Premiers avis à venir » under it.
+          <Box sx={{ display: "flex", alignItems: "center", px: { xs: 2, md: 2.5 }, py: { xs: 2.25, md: 3 }, borderRadius: "8px", border: "1px solid #b8dacf", background: "linear-gradient(117deg, #fff 6%, #f5fcfa 48%, #ddefe9)", boxShadow: "0 4px 10px rgba(21,44,80,0.09)" }}>
+            <Box sx={{ minWidth: 0 }}>
+              <Typography component="p" sx={{ fontSize: { xs: 21, md: 26 }, fontWeight: 700, lineHeight: 1.15, letterSpacing: "-0.01em", color: tokens.bleuFonce }}>
+                Nouvel adhérent
+              </Typography>
+              {/* Five empty stars beside it (2026-11-27): the score to come, drawn like the empty stars of the score box. */}
+              <Box sx={{ mt: 0.5, display: "flex", alignItems: "center", flexWrap: "wrap", columnGap: 1, rowGap: 0.25 }}>
+                <Typography sx={{ fontSize: { xs: 16, md: 18 }, fontWeight: 500, lineHeight: 1.3, color: "#456379" }}>
+                  Premiers avis à venir
+                </Typography>
+                <Rating value={0} readOnly aria-hidden emptyIcon={<StarRounded fontSize="inherit" />}
+                  sx={{ fontSize: { xs: 20, md: 22 }, "& .MuiRating-iconEmpty": { color: "#8ea6ba", opacity: 0.6 } }} />
+              </Box>
+              <Typography sx={{ display: "flex", alignItems: "center", gap: 0.5, mt: { xs: 1.5, md: 2 }, fontSize: { xs: 12.5, md: 13.5 }, letterSpacing: "-0.005em", lineHeight: 1.35, color: "#456379" }}>
+                <Verified sx={{ fontSize: 16, color: tokens.vertOs, flexShrink: 0 }} />
+                {/* One line from 430 px; narrower phones wrap before the date, never inside it. */}
+                <Box component="span">Membre Opinion System depuis <Box component="span" sx={{ whiteSpace: "nowrap" }}>{agency.memberSince}</Box></Box>
+              </Typography>
+            </Box>
+          </Box>
+        )}
+
         {/* Phones: the status, the address, then the website and the directions side by side.
             Desktop: one line each, with a thin divider and a chevron, straight on the glass (no panel). */}
         <Box sx={{ display: "flex", flexDirection: "column", alignItems: { xs: "flex-start", md: "stretch" }, gap: { xs: 1, md: 0 }, ...infoLinesSx }}>
@@ -472,7 +499,7 @@ export function BusinessCard() {
         {/* At the foot of the card (2026-11-25). Side by side on every width, sharing the card width on phones and desktop; on phones the text is 13 px and the padding tighter so both fit on one line. */}
         <Box sx={{ display: "flex", gap: { xs: 1, sm: 1.5 }, "& > .MuiButton-root": { width: "auto", minWidth: 0, flex: { xs: "1 1 0", sm: "0 0 auto", md: "1 1 0" }, px: { xs: 1.25, sm: 3 }, fontSize: { xs: 13, sm: 14 }, whiteSpace: { xs: "nowrap", sm: "normal" } } }}>
           <CtaButton onClick={() => setPanel("contact")}>{th("talkShort")}</CtaButton>
-          <CtaButton variant="secondary" icon="icon-right-arrow" onClick={() => goToSection("avis")}>{th("read")}</CtaButton>
+          {!noReviews && <CtaButton variant="secondary" icon="icon-right-arrow" onClick={() => goToSection("avis")}>{th("read")}</CtaButton>}
         </Box>
       </Box>
 
