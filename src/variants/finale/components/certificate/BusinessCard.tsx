@@ -22,7 +22,7 @@ import { formatCount, formatScore } from "@/lib/format";
 import { displayScore, isPublic, reviewsForScore, summarize } from "@/lib/scoring";
 import { tokens } from "@/theme/theme";
 import { useCertificate } from "@/components/certificate/CertificateContext";
-import { appGradientTall } from "@/variants/finale/appGradient";
+import { appGradientTall, appGradientWide } from "@/variants/finale/appGradient";
 import { OpenStatus } from "./OpenStatus";
 import { useRelativeDate } from "@/variants/finale/components/reviews/ReviewCard";
 import { useNoPhotoPreview } from "@/variants/presentation";
@@ -251,7 +251,8 @@ export function BusinessCard() {
         ...{ "@media (max-width: 599.95px)": { minHeight: "var(--hero-fold-min, 0px)", gridTemplateRows: "1fr auto" } },
         p: { xs: 1.5, sm: 2, md: 3 },
         columnGap: 4,
-        background: noPhoto ? auroraBackground : { xs: appGradientTall, md: "linear-gradient(147.875deg, rgb(143,178,219) 0%, rgb(201,219,240) 71.429%)" },
+        // Desktop (2026-11-30, option 4): the card sits on the app’s navy gradient, the photo starts at its right edge.
+        background: noPhoto ? auroraBackground : { xs: appGradientTall, md: appGradientWide },
       }}
     >
       {/* No photo (option C2, « Aurore », 2026-11-25): soft teal, blue and mint lights over the blue → green gradient, with a fine sparkle grain. */}
@@ -263,7 +264,8 @@ export function BusinessCard() {
         </Box>
       )}
       {/* The team photo runs behind the whole hero on desktop; on phones and tablets it fills the top and fades into navy under the sign. */}
-      {!noPhoto && <Box sx={{ position: "absolute", zIndex: -1, inset: { xs: "-70px 0 auto 0", sm: "0 0 auto 0", md: 0 }, height: { xs: "max(330px, var(--hero-photo-height, 330px))", sm: 470, md: "auto" }, maskImage: { xs: "linear-gradient(#000 70%, transparent 100%)", md: "none" }, "& img": { objectPosition: { xs: "50% center", sm: "70% center" } } }}>
+      {/* Desktop (2026-11-30, option 4): the photo starts at the card’s right edge (24 px padding + 440 px card), so the card never hides it. */}
+      {!noPhoto && <Box sx={{ position: "absolute", zIndex: -1, inset: { xs: "-70px 0 auto 0", sm: "0 0 auto 0", md: "0 0 0 464px" }, height: { xs: "max(330px, var(--hero-photo-height, 330px))", sm: 470, md: "auto" }, maskImage: { xs: "linear-gradient(#000 70%, transparent 100%)", md: "none" }, "& img": { objectPosition: { xs: "50% center", sm: "70% center", md: "50% center" } } }}>
         {agency.coverPhotoMobile ? (
           <>
             <Box sx={{ position: "absolute", inset: 0, display: { xs: "block", sm: "none" } }}>
@@ -296,7 +298,8 @@ export function BusinessCard() {
           p: { xs: 2, sm: 3, lg: 3.5 },
           minWidth: 0,
           borderRadius: "16px",
-          bgcolor: "rgba(231, 238, 246, 0.84)",
+          // Desktop: on the gradient, not over the photo, so nearly solid (2026-11-30).
+          bgcolor: { xs: "rgba(231, 238, 246, 0.84)", md: noPhoto ? "rgba(231, 238, 246, 0.84)" : "rgba(231, 238, 246, 0.96)" },
           backdropFilter: "blur(12px)",
           WebkitBackdropFilter: "blur(12px)",
           boxShadow: "0 32px 64px -16px rgba(4,27,68,0.45), 0 12px 24px -8px rgba(4,27,68,0.25)",

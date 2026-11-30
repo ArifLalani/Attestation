@@ -264,9 +264,8 @@ function nestenn(): { agency: Agency; agencies: Agency[] } {
     // Not on the site: the head office’s own phone and email. La Garde agency’s stand in (user’s choice, 2026-11-30).
     phone: "+33 4 94 31 45 01", email: "lagarde@nestenn.com",
     // The hero: their sign, from nestenn.com’s « ouvrir une agence » page (user’s choice, 2026-11-30).
-    coverPhoto: "/images/nestenn/enseigne.jpg",
-    // Phones (2026-11-30): the sign with room above and below, so the whole word shows.
-    coverPhotoMobile: "/images/nestenn/enseigne-mobile.jpg", officePhoto: "/images/nestenn/enseigne.jpg",
+    // The sign with room above and below (2026-11-30), so the whole word shows on phones and beside the card on desktop.
+    coverPhoto: "/images/nestenn/enseigne-mobile.jpg", officePhoto: "/images/nestenn/enseigne.jpg",
     photos: ["/images/nestenn/agence-la-garde.jpg", "/images/nestenn/groupe.jpg", "/images/nestenn/expertise.jpg", "/images/nestenn/carrousel.jpg", "/images/nestenn/assistantes.jpg", "/images/nestenn/agence-la-crau.jpg"],
     memberSince: "janvier 2017", sisterAgencyIds: agencies.map((item) => item.id), activities: nestennActivities,
   };
