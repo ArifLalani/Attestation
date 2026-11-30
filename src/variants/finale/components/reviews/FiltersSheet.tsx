@@ -12,7 +12,7 @@ import { useSheetStack } from "@/variants/finale/components/ui/sheetStack";
 import { useTranslations } from "next-intl";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { useCertificate } from "@/components/certificate/CertificateContext";
-import { CollaboratorPicker, useCollaboratorChooser } from "@/variants/finale/components/certificate/CollaboratorPicker";
+import { CollaboratorPicker, useCollaboratorChooser, useTeamCount } from "@/variants/finale/components/certificate/CollaboratorPicker";
 import { CtaButton } from "@/variants/finale/components/ui/CtaButton";
 import { FigmaIcon } from "@/variants/finale/components/ui/FigmaIcon";
 import { ChoiceChip, StarLabel } from "@/variants/finale/components/ui/FilterChip";
@@ -110,6 +110,7 @@ export function FiltersSheet() {
   const { stacked, layer } = useSheetStack(open, cancel);
   // The team scores in the picker follow the type chosen in the draft.
   const draftView = draft.type === "controle" ? ("controle" as const) : ("global" as const);
+  const teamCount = useTeamCount(draftView);
 
   // Focus follows the page: the back arrow on the team page, the Collaborateur field when coming back.
   useEffect(() => {
@@ -244,7 +245,7 @@ export function FiltersSheet() {
             >
               {person && <StaffAvatar person={person} />}
               <Typography component="span" sx={{ flex: 1, fontSize: 14, fontWeight: 600, lineHeight: "normal", color: tokens.bleuFonce }}>
-                {person ? person.name : t("wholeTeam")}
+                {person ? person.name : `${t("wholeTeam")} (${teamCount})`}
               </Typography>
               <FigmaIcon name={person ? "arrows-clockwise" : "expand-more"} />
             </ButtonBase>

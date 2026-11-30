@@ -15,7 +15,7 @@ import { useCountUp } from "@/lib/hooks";
 import { displayScore, headingFor, isPublic, reviewsForScore, summarize, type ScoreView, type StarBucket } from "@/lib/scoring";
 import { tokens } from "@/theme/theme";
 import { emptyFilters, useCertificate } from "@/components/certificate/CertificateContext";
-import { CollaboratorPicker } from "./CollaboratorPicker";
+import { CollaboratorPicker, useTeamCount } from "./CollaboratorPicker";
 import { ActivityPicker } from "./ActivityPicker";
 import { activitiesWithReviews, activityLabel } from "@/data/activities";
 import { DefinitionsSheet } from "./DefinitionsSheet";
@@ -136,6 +136,7 @@ export function ReputationCard() {
   const t = useTranslations("Reputation");
   const tf = useTranslations("VarianteFinale.reputation");
   const { agency, team, reviews, scoreView, setScoreView, scoreCollaboratorId, setScoreCollaboratorId, filters, setFilters, goToSection } = useCertificate();
+  const teamCount = useTeamCount(scoreView);
   const [pickerOpen, setPickerOpen] = useState(false);
   const [activityOpen, setActivityOpen] = useState(false);
   // 2026-11-27: the score also follows the activité professionnelle. It is the filters’ « Activité professionnelle »
@@ -214,7 +215,7 @@ export function ReputationCard() {
           {showPerson && <PickerField
             label="Collaborateur"
             person={person}
-            emptyText={t("wholeTeam")}
+            emptyText={`${t("wholeTeam")} (${teamCount})`}
             changeLabel={t("changeCollaborator")}
             onClick={() => setPickerOpen(true)}
             expanded={pickerOpen}

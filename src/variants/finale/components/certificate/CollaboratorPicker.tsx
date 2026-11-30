@@ -66,6 +66,12 @@ function SortChip({ selected, onClick, children }: { selected: boolean; onClick:
   );
 }
 
+/** How many people can be chosen (2026-11-30): those with enough reviews for a score, shown as « Toute l’équipe (20) ». */
+export function useTeamCount(view: ScoreView) {
+  const { team, reviews, agency } = useCertificate();
+  return useMemo(() => team.filter((person) => isPublic(summarize(reviewsForScore(reviews, view, person.id)).count, agency.publicThreshold)).length, [team, reviews, view, agency.publicThreshold]);
+}
+
 /**
  * The team list shared by every place that picks a collaborator: the search field and the sort chips (`header`, pinned),
  * then "Toute l'équipe" and the staff above the publication threshold (`list`, scrolls).
@@ -77,6 +83,7 @@ export function useCollaboratorChooser({ selectedId, onChoose, view, allowAll = 
   const { team, reviews, agency } = useCertificate();
   const [query, setQuery] = useState("");
   const [sort, setSort] = useState<StaffSort>("alpha");
+  const teamCount = useTeamCount(view);
 
   const people = useMemo(() => {
     const scored = team
@@ -138,7 +145,7 @@ export function useCollaboratorChooser({ selectedId, onChoose, view, allowAll = 
         <li>
           <ButtonBase role="option" aria-selected={!selectedId} onClick={() => choose(undefined)} sx={rowSx(!selectedId)}>
             <TeamAvatar size={40} color={tokens.bleuFonce} />
-            <Typography sx={{ flex: 1, fontSize: 16, fontWeight: 600, color: tokens.bleuFonce }}>{t("all")}</Typography>
+            <Typography sx={{ flex: 1, fontSize: 16, fontWeight: 600, color: tokens.bleuFonce }}>{t("all")} ({teamCount})</Typography>
             {!selectedId && <Check sx={{ color: tokens.bleuFonce }} />}
           </ButtonBase>
         </li>
