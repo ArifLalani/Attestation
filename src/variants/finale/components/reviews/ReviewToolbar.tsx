@@ -136,17 +136,6 @@ export function ReviewFilterSummary({ showSort = false }: { /** The current sort
       >
         <span aria-live="polite">{t("count", { count: formatCount(count) })}</span>
       </ButtonBase>
-      {showSort && (
-        <ButtonBase
-          onClick={() => openPanel("sort")}
-          aria-haspopup="dialog"
-          aria-label={`${t("sort")} : ${tv(`sortShort.${reviewSort}`)}`}
-          sx={{ flexShrink: 0, gap: 0.5, height: 28, px: 1, borderRadius: "6px", border: `1px solid ${tokens.grisMoyen1}`, bgcolor: tokens.blanc, fontFamily: "inherit", fontSize: 14, fontWeight: 600, color: tokens.bleuFonce, whiteSpace: "nowrap", "&:hover": { bgcolor: tokens.bleu10 }, "& img, & svg": { width: 16, height: 16 }, ...focusSx }}
-        >
-          <FigmaIcon name="sort-ascending" size={16} />
-          {tv(`sortShort.${reviewSort}`)}
-        </ButtonBase>
-      )}
       <Box
         ref={scrollerRef}
         sx={{
@@ -163,7 +152,21 @@ export function ReviewFilterSummary({ showSort = false }: { /** The current sort
           WebkitMaskImage: mask,
         }}
       >
-        <ActiveFilterChips singleLine />
+        {/* The sort chip (Tous les avis) scrolls sideways with the active filters. */}
+        <Box sx={{ display: "flex", alignItems: "center", gap: 1, width: "max-content", minWidth: "100%" }}>
+          {showSort && (
+            <ButtonBase
+              onClick={() => openPanel("sort")}
+              aria-haspopup="dialog"
+              aria-label={`${t("sort")} : ${tv(`sortShort.${reviewSort}`)}`}
+              sx={{ flexShrink: 0, gap: 0.5, height: 28, px: 1, borderRadius: "6px", border: `1px solid ${tokens.grisMoyen1}`, bgcolor: tokens.blanc, fontFamily: "inherit", fontSize: 14, fontWeight: 600, color: tokens.bleuFonce, whiteSpace: "nowrap", "&:hover": { bgcolor: tokens.bleu10 }, "& img, & svg": { width: 16, height: 16 }, ...focusSx }}
+            >
+              <FigmaIcon name="sort-ascending" size={16} />
+              {tv(`sortShort.${reviewSort}`)}
+            </ButtonBase>
+          )}
+          <ActiveFilterChips singleLine />
+        </Box>
       </Box>
     </Box>
   );

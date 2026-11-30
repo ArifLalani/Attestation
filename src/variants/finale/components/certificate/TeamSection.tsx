@@ -17,7 +17,7 @@ import Instagram from "@mui/icons-material/Instagram";
 import LinkedIn from "@mui/icons-material/LinkedIn";
 import { useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
-import { CountChip, ListSearchBar, LoadMore, StickyListTop, sortList, useContinuousCount, type ListSort } from "@/variants/finale/components/ui/ListToolbar";
+import { ChipRow, CountChip, ListSearchBar, ListSortChip, LoadMore, StickyListTop, sortList, useContinuousCount, type ListSort } from "@/variants/finale/components/ui/ListToolbar";
 import { ReportSheet } from "@/variants/finale/components/reviews/ReportSheet";
 import { ReviewCard, ReviewDetailsContent, ReviewDetailsFooter } from "@/variants/finale/components/reviews/ReviewCard";
 import { CtaButton } from "@/variants/finale/components/ui/CtaButton";
@@ -233,8 +233,11 @@ export function TeamSection() {
 
       <ResponsiveSheet side open={allOpen} onClose={() => setAllOpen(false)} title={t("heading", { name: agency.name })} closeLabel={t("close")} fullHeight under header={
         <Box sx={{ px: 2, pt: 1.5, pb: 1, display: "flex", flexDirection: "column", gap: 1, borderBottom: `1px solid ${tokens.grisMoyen1}`, flexShrink: 0 }}>
-          <ListSearchBar value={query} onChange={setQuery} placeholder={tv("searchPlaceholder")} label={tv("search")} controls="all-team" sort={sort} onSort={setSort} />
-          <CountChip>{matches.length} {matches.length > 1 ? "collaborateurs" : "collaborateur"}</CountChip>
+          <ListSearchBar value={query} onChange={setQuery} placeholder={tv("searchPlaceholder")} label={tv("search")} controls="all-team" sort={sort} onSort={setSort} compact />
+          <ChipRow>
+            <CountChip>{matches.length} {matches.length > 1 ? "collaborateurs" : "collaborateur"}</CountChip>
+            <ListSortChip sort={sort} onSort={setSort} />
+          </ChipRow>
         </Box>
       }>
         <Box id="all-team" component="ul" sx={{ listStyle: "none", m: 0, p: 0 }}>

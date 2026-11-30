@@ -67,7 +67,9 @@ const inBarButtonSx = {
 } as const;
 
 /** The search with the sort, drawn like the reviews' search bar. */
-export function ListSearchBar({ value, onChange, placeholder, label, controls, sort, onSort }: {
+export function ListSearchBar({ value, onChange, placeholder, label, controls, sort, onSort, compact = false }: {
+  /** The sort as an icon only (the « Tous les … » sheets: the sort is a chip under the bar). */
+  compact?: boolean;
   value: string;
   onChange: (value: string) => void;
   placeholder: string;
@@ -97,13 +99,38 @@ export function ListSearchBar({ value, onChange, placeholder, label, controls, s
           </IconButton>
         )}
         <Box component="span" aria-hidden sx={{ width: "1px", height: 22, bgcolor: tokens.grisMoyen1, flexShrink: 0 }} />
-        <ButtonBase onClick={() => setSortOpen(true)} aria-haspopup="dialog" aria-label={`Trier : ${listSortLabels[sort]}`} sx={inBarButtonSx}>
+        <ButtonBase onClick={() => setSortOpen(true)} aria-haspopup="dialog" aria-label={`Trier : ${listSortLabels[sort]}`} sx={compact ? { ...inBarButtonSx, px: 0 } : inBarButtonSx}>
           <FigmaIcon name="sort-ascending" />
-          <Box component="span" sx={{ display: { xs: "none", sm: "inline" } }}>{listSortLabels[sort]}</Box>
+          <Box component="span" sx={{ display: compact ? "none" : { xs: "none", sm: "inline" } }}>{listSortLabels[sort]}</Box>
         </ButtonBase>
       </Box>
       <SortSheet<ListSort> side open={sortOpen} onClose={() => setSortOpen(false)} value={sort} onChange={onSort} groups={sortGroups} />
     </>
+  );
+}
+
+/** The current sort as a chip (« ⇅ A → Z »); a tap opens Trier par. */
+export function ListSortChip({ sort, onSort }: { sort: ListSort; onSort: (sort: ListSort) => void }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <ButtonBase onClick={() => setOpen(true)} aria-haspopup="dialog" aria-label={`Trier : ${listSortLabels[sort]}`} sx={sortChipSx}>
+        <FigmaIcon name="sort-ascending" size={16} />
+        {listSortLabels[sort]}
+      </ButtonBase>
+      <SortSheet<ListSort> side open={open} onClose={() => setOpen(false)} value={sort} onChange={onSort} groups={sortGroups} />
+    </>
+  );
+}
+
+export const sortChipSx = { flexShrink: 0, gap: 0.5, height: 28, px: 1, borderRadius: "6px", border: `1px solid ${tokens.grisMoyen1}`, bgcolor: tokens.blanc, fontFamily: "inherit", fontSize: 14, fontWeight: 600, color: tokens.bleuFonce, whiteSpace: "nowrap", "&:hover": { bgcolor: tokens.bleu10 }, ...focusSx } as const;
+
+/** A line of chips that scrolls sideways (no scrollbar) when it is wider than the sheet. */
+export function ChipRow({ children }: { children: React.ReactNode }) {
+  return (
+    <Box sx={{ display: "flex", alignItems: "center", gap: 1, overflowX: "auto", overscrollBehaviorX: "contain", scrollbarWidth: "none", "&::-webkit-scrollbar": { display: "none" }, mx: -2, px: 2, py: "3px", my: "-3px", "& > *": { flexShrink: 0 } }}>
+      {children}
+    </Box>
   );
 }
 
