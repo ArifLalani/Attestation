@@ -39,7 +39,7 @@ const AgencyMap = dynamic(() => import("./AgencyMap"), { ssr: false });
 const focusSx = { "&.Mui-focusVisible": { outline: `2px solid ${tokens.bleu600}`, outlineOffset: 2 } } as const;
 const cardBorder = "#d6e4f3";
 /** Two rows on desktop before « Voir toutes les agences ». */
-const FIRST = 8;
+const FIRST = 4;
 
 /** The card of an agency: like a team card, its storefront on top instead of a portrait. Lifts on hover. */
 const agencyCardSx = {
@@ -120,7 +120,7 @@ export function GroupAgencies() {
   const { agency, goToSection, setFilters } = useCertificate();
   const { sector, agencyById, datasetFor, useCase } = useCaseData();
   const [query, setQuery] = useState("");
-  const [expanded, setExpanded] = useState(false);
+  const [limit, setLimit] = useState(FIRST);
   const [openId, setOpenId] = useState<string>();
   const [hoursOpen, setHoursOpen] = useState(false);
   const [reporting, setReporting] = useState<Review | null>(null);
@@ -135,7 +135,9 @@ export function GroupAgencies() {
   })), [locations, summaries]);
   const words = normalize(query).split(" ").filter(Boolean);
   const matches = words.length ? locations.filter((location) => words.every((word) => normalize(`${location.name} ${location.city} ${location.address}`).includes(word))) : locations;
-  const shown = words.length || expanded ? matches : matches.slice(0, FIRST);
+  // 4 cards, then « Afficher plus d'agences » adds 4 more (2026-11-30). A new search starts again at 4.
+  const shown = matches.slice(0, limit);
+  const search = (value: string) => { setQuery(value); setLimit(FIRST); };
 
   const open = locations.find((location) => location.id === openId);
   const isHeadOffice = open?.id === agency.id;
@@ -173,7 +175,7 @@ export function GroupAgencies() {
       </Box>
 
       <Box sx={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: 1.5 }}>
-        <Box sx={{ flex: "1 1 280px", maxWidth: { md: 480 } }}><AgencySearch value={query} onChange={setQuery} count={locations.length} /></Box>
+        <Box sx={{ flex: "1 1 280px", maxWidth: { md: 480 } }}><AgencySearch value={query} onChange={search}count={locations.length} /></Box>
         <Typography role="status" sx={{ fontSize: 13, color: tokens.gris }}>{words.length ? `${matches.length} sur ${locations.length} agences` : `${locations.length} agences`}</Typography>
       </Box>
 
@@ -191,10 +193,6 @@ export function GroupAgencies() {
                 <Box sx={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 0.5, p: { xs: 1.25, md: 1.5 } }}>
                   <Typography component="h3" sx={{ fontSize: { xs: 14, md: 15 }, fontWeight: 600, lineHeight: 1.25, color: tokens.bleuFonce }}>{headOffice ? `${location.name} · Siège` : location.name}</Typography>
                   <Typography sx={{ fontSize: 12.5, lineHeight: 1.35, color: tokens.gris, display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden" }}>{location.address.replace(/, France$/, "")}</Typography>
-                  {/* Its own hours (2026-11-30): a group's hero has no status, each agency shows it here. */}
-                  <Box sx={{ minWidth: 0, maxWidth: "100%", "& [role=status]": { flexWrap: "nowrap !important", alignItems: "flex-start !important" }, "& [role=status] > :not(svg)": { minWidth: 0 }, "& [role=status], & [role=status] *": { fontSize: "13px !important", whiteSpace: "normal !important" }, "& [role=status] svg": { fontSize: "16px !important", mt: "2px" } }}>
-                    <OpenStatus hours={location.hours} />
-                  </Box>
                   <Box sx={{ mt: "auto", pt: 0.5 }}><ScoreChip average={scores[location.id] ?? null} count={stats.count} /></Box>
                 </Box>
               </ButtonBase>
@@ -208,9 +206,9 @@ export function GroupAgencies() {
           <Link component="button" onClick={() => setQuery("")} sx={{ fontSize: 14, fontWeight: 600, color: tokens.bleu600 }}>Effacer la recherche</Link>
         </Box>
       )}
-      {!words.length && matches.length > FIRST && (
-        <CtaButton variant="secondary" aria-expanded={expanded} aria-controls="group-agencies" onClick={() => setExpanded((value) => !value)} sx={{ width: { md: "auto" }, minWidth: { md: 180 }, px: { md: 2.5 }, alignSelf: { md: "flex-end" }, "& img": { transform: expanded ? "rotate(180deg)" : "none" } }}>
-          {expanded ? "Voir moins d’agences" : `Voir les ${matches.length} agences`}
+      {matches.length > shown.length && (
+        <CtaButton variant="secondary" aria-controls="group-agencies" onClick={() => setLimit((value) => value + FIRST)} sx={{ width: { md: "auto" }, minWidth: { md: 180 }, px: { md: 2.5 }, alignSelf: { md: "center" } }}>
+          Afficher plus d’agences
         </CtaButton>
       )}
 
