@@ -221,7 +221,7 @@ function LocationAgencies() {
               <FigmaIcon name="rv-all" size={20} />
               <Box component="span" sx={{ ...agencyActionLabelSx, display: "flex", alignItems: "center", flexWrap: "wrap", gap: 0.75 }}>
                 {isPublic(globalSummary.count, selected.publicThreshold) && globalSummary.average !== null && (
-                  <Box component="span" sx={{ display: "inline-flex", alignItems: "center", gap: 0.25, px: 0.75, border: `1px solid ${tokens.grisMoyen1}`, borderRadius: "6px" }}>
+                  <Box component="span" sx={{ display: "inline-flex", alignItems: "center", gap: 0.25 }}>
                     {formatScore(globalSummary.average)}
                     <FigmaIcon name="star-small" />
                   </Box>
