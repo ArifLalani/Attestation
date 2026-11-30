@@ -8,7 +8,7 @@ import { useScrollSpy } from "@/lib/hooks";
 import { tokens } from "@/theme/theme";
 import { AppHeader, contentColumnSx } from "./AppHeader";
 import { BusinessCard } from "./BusinessCard";
-import { CertificateProvider, sectionIds, type SectionId } from "@/components/certificate/CertificateContext";
+import { CertificateProvider, emptyFilters, sectionIds, useCertificate, type SectionId } from "@/components/certificate/CertificateContext";
 import { ReputationCard } from "./ReputationCard";
 import { TeamSection } from "./TeamSection";
 import { AgenciesSection } from "./AgenciesSection";
@@ -27,6 +27,27 @@ const sectionSx = {
   // 16 px under the pinned bar, whatever its height (96 px on phones, 64 px on desktop).
   scrollMarginTop: `calc(var(--certificate-header-height, ${tokens.headerHeight}px) + 16px)`,
 } as const;
+
+/**
+ * Opened from a link to its reviews (2026-11-30, a group's agency sheet): #avis lands on the reviews;
+ * #avis-controles lands on them with the controlled reviews only and the Avis Contrôlés score.
+ */
+function OpenFromLink() {
+  const { setFilters, setScoreView, goToSection } = useCertificate();
+  useEffect(() => {
+    const hash = window.location.hash;
+    if (hash !== "#avis" && hash !== "#avis-controles") return;
+    if (hash === "#avis-controles") {
+      setFilters({ ...emptyFilters, type: "controle" });
+      setScoreView("controle");
+    }
+    const timer = window.setTimeout(() => goToSection("avis"), 300);
+    return () => window.clearTimeout(timer);
+    // Once, on arrival.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  return null;
+}
 
 export function CertificatePage({ agencyId, caseSlug }: { agencyId: string; caseSlug?: string }) {
   // A use case (/finale/cas/<slug>) swaps in its demo client and data.
@@ -51,6 +72,7 @@ export function CertificatePage({ agencyId, caseSlug }: { agencyId: string; case
   return (
     <CaseProvider value={useCase}>
     <CertificateProvider agency={agency} goToSection={goToSection} dataset={useCase?.dataset}>
+      <OpenFromLink />
       <AppHeader active={active as SectionId} onSelect={goToSection} />
       <Box component="main" sx={{ ...contentColumnSx, px: 1.5, pt: { xs: 2, md: 3 }, pb: 2 }}>
         <Box sx={{ display: "flex", flexDirection: "column", gap: { xs: 2, md: 3 }, minWidth: 0 }}>

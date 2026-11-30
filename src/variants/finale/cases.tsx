@@ -227,6 +227,10 @@ export interface UseCase {
   /** A group (Case 10, 2026-11-30): a head office and its agencies. The hero shows no city, the tab reads « Agences »,
    *  and « Voici où nous trouver » lists the agencies right away, each opening its summary. */
   group?: boolean;
+  /** The client's own data for its other agencies (Case 10), instead of the small made-up sets. */
+  datasetOf?: (agency: Agency) => AgencyDataset | undefined;
+  /** Where an agency's own page is (Case 10, 2026-11-30), for « Voir la page de l'agence » and its review links. */
+  pageOf?: (agency: Agency) => string | undefined;
 }
 
 const noPhotos = { coverPhoto: "", photos: [] as string[] };
@@ -249,9 +253,19 @@ const nestennPlaces: [string, string, string, string, string, number, number][] 
   ["la-londe-les-maures", "La Londe-les-Maures", "119 Avenue Albert Roux, 83250 La Londe-les-Maures, France", "+33 4 83 69 14 55", "lalonde", 43.1375, 6.2345],
 ];
 
+/** Each Nestenn agency's reviews, the same on the group's page and on the agency's own page (computed once). */
+const nestennData = new Map<string, AgencyDataset>();
+function nestennDataset(agency: Agency): AgencyDataset | undefined {
+  const index = nestennPlaces.findIndex(([slug]) => `nestenn-${slug}` === agency.id);
+  if (index < 0) return undefined;
+  if (!nestennData.has(agency.id)) nestennData.set(agency.id, derive(40 + ((index * 37) % 160), 4.1 + ((index * 3) % 8) / 10, [], 10 + index, agency.activities));
+  return nestennData.get(agency.id);
+}
+const nestennPage = (agency: Agency) => (agency.id.startsWith("nestenn-") ? `/fr-fr/variantes/finale/cas/10-${agency.id}` : undefined);
+
 function nestenn(): { agency: Agency; agencies: Agency[] } {
   const common = {
-    sector: "Agence immobilière", website: "https://nestenn.com/", logo: "/images/nestenn/logo-square.png", hours: nestennHours, publicThreshold: 5,
+    sector: "Agence immobilière", website: "https://nestenn.com/", logo: "/images/nestenn/logo-blanc.png", hours: nestennHours, publicThreshold: 5,
     socials: { linkedin: "https://fr.linkedin.com/company/nestennimmobilier", facebook: "https://www.facebook.com/137899622911242", instagram: "https://www.instagram.com/nestenn_france/" },
   };
   const agencies: Agency[] = nestennPlaces.map(([slug, city, address, phone, mailbox, lat, lng]) => ({
@@ -353,10 +367,25 @@ export function buildCase(slug: string): UseCase | null {
         rates: { satisfaction: 93.7, recommendation: 93.9 },
         // Their slogan from nestenn.com (user’s choice, 2026-11-30).
         hero: { kicker: "Plus de 400 agences. De vraies expériences.", tagline: "BIEN Estimer pour mieux décider." },
+        datasetOf: nestennDataset, pageOf: nestennPage,
       };
     }
-    default:
-      return null;
+    default: {
+      // Each Nestenn agency's own page (2026-11-30), opened from the group's page: its reviews, its storefront,
+      // the group's other agencies around it.
+      const place = slug.startsWith("10-nestenn-") ? slug.slice("10-".length) : null;
+      const { agencies } = nestenn();
+      const own = agencies.find((item) => item.id === place);
+      if (!own) return null;
+      const others = agencies.filter((item) => item !== own);
+      return {
+        slug, title: `Cas 10 · ${own.name} (agence du groupe)`, sector: "immobilier",
+        agency: { ...own, sisterAgencyIds: others.map((item) => item.id) }, extraAgencies: others,
+        dataset: nestennDataset(own)!,
+        hero: { kicker: "Plus de 400 agences. De vraies expériences.", tagline: "BIEN Estimer pour mieux décider." },
+        datasetOf: nestennDataset, pageOf: nestennPage,
+      };
+    }
   }
 }
 
@@ -393,6 +422,8 @@ export function CaseProvider({ value, children }: { value: UseCase | null; child
       agencyById: (id) => (id === value.agency.id ? value.agency : extras.get(id) ?? getAgency(id)),
       datasetFor: (agency) => {
         if (agency.id === value.agency.id) return value.dataset;
+        const own = value.datasetOf?.(agency);
+        if (own) return own;
         if (!extras.has(agency.id)) return getAgencyDataset(agency);
         if (!extraData.has(agency.id)) {
           const index = [...extras.keys()].indexOf(agency.id);

@@ -82,7 +82,7 @@ function LocationAgencies() {
   const t = useTranslations("Agencies");
   const tv = useTranslations("VarianteFinale.agencies");
   const { agency, goToSection, setFilters } = useCertificate();
-  const { sector, agencyById, datasetFor } = useCaseData();
+  const { sector, agencyById, datasetFor, useCase } = useCaseData();
   const [query, setQuery] = useState("");
   const [page, setPage] = useState(1);
   const [selectedId, setSelectedId] = useState(agency.id);
@@ -112,9 +112,9 @@ function LocationAgencies() {
   const globalSummary = useMemo(() => summarize(datasetFor(selected).reviews), [selected, datasetFor]);
   const isCurrent = selected.id === agency.id;
   const reviewLink = isCurrent ? undefined : {
-    href: `/fr-fr/variantes/finale/${selected.id}#avis`,
-    target: "_blank",
-    rel: "noopener",
+    // A Nestenn agency (Case 10) has its own page; the demo agencies use the normal one.
+    href: `${useCase?.pageOf?.(selected) ?? `/fr-fr/variantes/finale/${selected.id}`}#avis`,
+    ...(!useCase?.pageOf?.(selected) && { target: "_blank", rel: "noopener" }),
   };
 
   const selectAgency = (id: string) => {

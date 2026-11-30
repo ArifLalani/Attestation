@@ -10,7 +10,6 @@ import Typography from "@mui/material/Typography";
 import ChevronRight from "@mui/icons-material/ChevronRight";
 import CloseRounded from "@mui/icons-material/CloseRounded";
 import DirectionsOutlined from "@mui/icons-material/DirectionsOutlined";
-import OpenInNewRounded from "@mui/icons-material/OpenInNewRounded";
 import PhoneOutlined from "@mui/icons-material/PhoneOutlined";
 import PlaceOutlined from "@mui/icons-material/PlaceOutlined";
 import SearchRounded from "@mui/icons-material/SearchRounded";
@@ -119,7 +118,7 @@ export function GroupAgencies() {
   const th = useTranslations("Hours");
   const tr = useTranslations("Reputation");
   const { agency, goToSection, setFilters } = useCertificate();
-  const { sector, agencyById, datasetFor } = useCaseData();
+  const { sector, agencyById, datasetFor, useCase } = useCaseData();
   const [query, setQuery] = useState("");
   const [expanded, setExpanded] = useState(false);
   const [openId, setOpenId] = useState<string>();
@@ -143,8 +142,10 @@ export function GroupAgencies() {
   const openReviews = open ? datasetFor(open).reviews : [];
   const openScores = open ? (["global", "controle"] as const).map((view) => ({ view, ...summarize(reviewsForScore(openReviews, view)) })) : [];
   const recent = open ? openReviews.slice().sort((a, b) => a.daysAgo - b.daysAgo).slice(0, 3) : [];
+  // An agency's own page (2026-11-30): « Voir la page » opens it at the top, the scores open it on its reviews.
+  const page = open && !isHeadOffice ? useCase?.pageOf?.(open) : undefined;
 
-  // Head office: its reviews are this page's. An agency: its own page, not built yet (placeholder, 2026-11-30).
+  // Head office: its reviews are this page's. An agency: its own page (the score rows are links there).
   const seeReviews = (view: "global" | "controle") => {
     if (!isHeadOffice) return;
     setFilters({ ...emptyFilters, type: view === "controle" ? "controle" : undefined });
@@ -230,8 +231,8 @@ export function GroupAgencies() {
                     return (
                       <Box key={view} sx={{ position: "relative", display: "flex", flexDirection: "column-reverse", py: 1, px: 1, pr: 3, borderRadius: "10px", "&:hover .stat-chevron": { transform: "translateX(2px)" } }}>
                         <ButtonBase
-                          onClick={() => seeReviews(view)}
-                          aria-label={isHeadOffice ? `Voir les ${tr(`views.${view}`)} (${formatCount(count)})` : `${tr(`views.${view}`)} de ${open.name} : sur sa page (bientôt)`}
+                          {...(page ? { component: "a", href: `${page}#${view === "controle" ? "avis-controles" : "avis"}` } : { onClick: () => seeReviews(view) })}
+                          aria-label={`Voir les ${tr(`views.${view}`)} (${formatCount(count)}) de ${open.name}`}
                           sx={{ position: "absolute", inset: 0, borderRadius: "8px", "&:hover": { bgcolor: "rgba(44, 149, 255, 0.06)" }, ...focusSx }}
                         />
                         <ChevronRight aria-hidden className="stat-chevron" sx={{ position: "absolute", right: 2, top: "50%", mt: "-10px", fontSize: 20, color: tokens.bleuFonce, pointerEvents: "none", transition: "transform 150ms ease" }} />
@@ -247,12 +248,7 @@ export function GroupAgencies() {
             </Box>
 
             {/* Its own page (placeholder until the agency pages exist); the head office is this page. */}
-            {!isHeadOffice && (
-              <CtaButton icon={null} onClick={() => undefined} aria-describedby="agency-page-soon" sx={{ gap: 1 }}>
-                Voir la page de l’agence
-                <OpenInNewRounded aria-hidden sx={{ fontSize: 18 }} />
-              </CtaButton>
-            )}
+            {page && <CtaButton href={page}>Voir la page de l’agence</CtaButton>}
 
             <Box sx={{ display: "flex", flexDirection: "column", gap: 1 }}>
               <CtaButton variant="secondary" icon="icon-right-arrow" href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(open.address)}`} target="_blank" rel="noopener" sx={sheetActionSx}>
@@ -276,13 +272,12 @@ export function GroupAgencies() {
             <Box sx={{ borderTop: `1px solid ${tokens.grisMoyen1}` }} />
             <Typography component="h3" sx={{ fontSize: 18, fontWeight: 600, color: tokens.bleuFonce }}>Avis récents</Typography>
             {recent.map((review) => <ReviewCard key={review.id} review={review} onReport={setReporting} outlined />)}
-            {!isHeadOffice && (
-              <CtaButton variant="secondary" icon={null} onClick={() => undefined} sx={{ gap: 1 }}>
+            {page && (
+              <CtaButton variant="secondary" icon={null} href={`${page}#avis`} sx={{ gap: 1 }}>
                 <FigmaIcon name="rv-all" size={20} />
                 Tous les avis de l’agence ({formatCount(openReviews.length)})
               </CtaButton>
             )}
-            {!isHeadOffice && <Typography id="agency-page-soon" sx={{ fontSize: 12.5, color: tokens.gris, textAlign: "center" }}>La page de chaque agence arrive bientôt.</Typography>}
           </Box>
         )}
       </ResponsiveSheet>
