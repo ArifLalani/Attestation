@@ -165,6 +165,14 @@ export function getAgencyDataset(agency: Agency): AgencyDataset {
         text: rng.pick(replies[mood]).replace("{name}", firstName),
       };
     }
+    // An answer always answers something (2026-11-30): a review with a reply gets a comment. Drawn from the review's number,
+    // not from the generator, so every other review of the demo stays the same.
+    if (review.reply && !review.comment) {
+      const seed = Number(review.reviewNumber.slice(-6));
+      const at = <T,>(list: T[], salt: number) => list[(seed + salt * 7919) % list.length];
+      const closing = at(closings[mood], 3);
+      review.comment = [at(openings[mood], 1), at(middles[mood][product], 2), closing].filter(Boolean).join(" ");
+    }
     if (source === "import_other") review.platform = platformOf(id);
     reviews.push(review);
   };
