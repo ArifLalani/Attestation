@@ -253,6 +253,8 @@ function CardContent({ onDone, titleId, onLearnMore }: { onDone: () => void; tit
           </Box>
         </ButtonBase>
 
+        {/* A group (2026-11-30): its page has no hours of its own (each agency shows its own), so no hours here. */}
+        {!useCase?.group && (
         <ButtonBase
           onClick={showHours}
           aria-label={t("hoursAria")}
@@ -264,6 +266,7 @@ function CardContent({ onDone, titleId, onLearnMore }: { onDone: () => void; tit
             <ChevronRightRounded sx={{ fontSize: 20 }} />
           </Box>
         </ButtonBase>
+        )}
 
         <Box sx={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 1 }}>
           <ActionBox icon={<RateReviewOutlined />} label={ta("leaveReview")} onClick={() => { onDone(); setPanel("reviewRequest"); }} />
