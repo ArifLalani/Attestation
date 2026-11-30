@@ -190,7 +190,7 @@ export function GroupAgencies() {
                   <Image src={location.officePhoto} alt="" fill sizes="(min-width: 900px) 260px, 50vw" style={{ objectFit: "cover" }} />
                   {/* Phones: the score takes the top, so « Siège » goes to the bottom left. */}
                   {headOffice && <Box sx={{ position: "absolute", left: 8, top: { xs: "auto", md: 8 }, bottom: { xs: 8, md: "auto" } }}><HeadOfficeTag /></Box>}
-                  <Box sx={{ position: "absolute", right: 8, top: 8, borderRadius: "8px", boxShadow: "0 2px 8px rgba(0, 0, 0, 0.18)", "& > div": { bgcolor: tokens.blanc, borderColor: "transparent" } }}><ScoreChip average={scores[location.id] ?? null} count={stats.count} /></Box>
+                  <Box sx={{ position: "absolute", right: 8, top: 8, borderRadius: "8px", boxShadow: "0 2px 8px rgba(0, 0, 0, 0.18)", "& > div": { bgcolor: "rgba(255, 255, 255, 0.7)", backdropFilter: "blur(8px)", WebkitBackdropFilter: "blur(8px)", borderColor: "rgba(255, 255, 255, 0.5)" } }}><ScoreChip average={scores[location.id] ?? null} count={stats.count} /></Box>
                 </Box>
                 <Box sx={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 0.5, p: { xs: 1.25, md: 1.5 } }}>
                   <Typography component="h3" sx={{ fontSize: { xs: 14, md: 15 }, fontWeight: 600, lineHeight: 1.25, color: tokens.bleuFonce }}>{headOffice ? `${location.name} · Siège` : location.name}</Typography>
