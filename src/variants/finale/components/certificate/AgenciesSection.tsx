@@ -12,7 +12,7 @@ import { useTranslations } from "next-intl";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { normalize } from "@/lib/assistant";
 import { ResponsiveSheet } from "@/variants/finale/components/ui/ResponsiveSheet";
-import { ChipRow, CountChip, ListSearchBar, ListSortChip, LoadMore, sortList, useContinuousCount, type ListSort } from "@/variants/finale/components/ui/ListToolbar";
+import { ChipRow, CountChip, ListSearchBar, ListSortChip, LoadMore, SheetTitle, sortList, useContinuousCount, type ListSort } from "@/variants/finale/components/ui/ListToolbar";
 import { CtaButton } from "@/variants/finale/components/ui/CtaButton";
 import { FigmaIcon } from "@/variants/finale/components/ui/FigmaIcon";
 import { getAgency } from "@/data/agencies";
@@ -243,7 +243,7 @@ function LocationAgencies() {
         </Box>
       </Box>
 
-      <ResponsiveSheet side open={allOpen} onClose={() => setAllOpen(false)} title={`Nos ${sector.places}`} closeLabel="Fermer" fullHeight under header={
+      <ResponsiveSheet side open={allOpen} onClose={() => setAllOpen(false)} title={<SheetTitle title={`Les ${sector.places}`} of={agency.name} />} closeLabel="Fermer" fullHeight under header={
         <Box sx={{ px: 2, pt: 1.5, pb: 1, display: "flex", flexDirection: "column", gap: 1, borderBottom: `1px solid ${tokens.grisMoyen1}`, flexShrink: 0 }}>
           <ListSearchBar compact value={query} onChange={setQuery} placeholder="Rechercher une ville, une adresse…" label={`Rechercher dans les ${locations.length} ${sector.places}`} controls="all-locations" sort={sort} onSort={setSort} />
           <ChipRow>

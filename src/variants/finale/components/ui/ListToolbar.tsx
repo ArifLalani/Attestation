@@ -273,3 +273,13 @@ export function LoadMore({ onMore, shown, total, noun, allLabel }: { onMore: () 
     </Box>
   );
 }
+
+/** A sheet's title with whose list it is under it (2026-11-30): « Les agences » / « de La Boîte Immo ». */
+export function SheetTitle({ title, of }: { title: string; of: string }) {
+  return (
+    <Box component="span" sx={{ display: "flex", flexDirection: "column", minWidth: 0 }}>
+      <span>{title}</span>
+      <Box component="span" sx={{ fontSize: 13, fontWeight: 500, lineHeight: 1.35, color: tokens.gris, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>de {of}</Box>
+    </Box>
+  );
+}
