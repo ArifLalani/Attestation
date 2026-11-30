@@ -176,11 +176,20 @@ function BlockTitle({ title, onHelp }: { title: string; onHelp: (anchor: HTMLEle
 }
 
 /** A section of the review details: a thin rule above, its title with the ⓘ, then its content. */
-function DetailSection({ title, onHelp, children }: { title: string; onHelp: (anchor: HTMLElement) => void; children: React.ReactNode }) {
+function DetailSection({ title, onHelp, tappable = false, children }: { title: string; onHelp: (anchor: HTMLElement) => void; /** The whole content opens the explanation, like its ⓘ (Niveaux, Répartition, 2026-11-30). */ tappable?: boolean; children: React.ReactNode }) {
   return (
     <Box component="section" sx={{ borderTop: `1px solid ${tokens.grisMoyen1}`, pt: 2, mt: 2 }}>
       <BlockTitle title={title} onHelp={onHelp} />
-      {children}
+      {tappable ? (
+        <ButtonBase
+          onClick={(event) => onHelp(event.currentTarget)}
+          aria-haspopup="dialog"
+          aria-label={`Comprendre : ${title}`}
+          sx={{ display: "block", width: "calc(100% + 12px)", m: -0.75, p: 0.75, textAlign: "left", borderRadius: "8px", fontFamily: "inherit", "&:hover": { bgcolor: tokens.grisClair1 }, ...focusSx }}
+        >
+          {children}
+        </ButtonBase>
+      ) : children}
     </Box>
   );
 }
@@ -243,7 +252,7 @@ function ReviewDetails({ review, onHelp }: { review: Review; onHelp: (group: Hel
   return (
     <>
       {survey && (
-        <DetailSection title={tv("levels")} onHelp={(anchor) => onHelp("levels", anchor)}>
+        <DetailSection tappable title={tv("levels")} onHelp={(anchor) => onHelp("levels", anchor)}>
           {/* Two plain figures side by side, short labels under them. */}
           <Box sx={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr) minmax(0, 1fr)" }}>
             {[
@@ -266,7 +275,7 @@ function ReviewDetails({ review, onHelp }: { review: Review; onHelp: (group: Hel
         </DetailSection>
       )}
       {survey && (
-        <DetailSection title={t("breakdown")} onHelp={(anchor) => onHelp("breakdown", anchor)}>
+        <DetailSection tappable title={t("breakdown")} onHelp={(anchor) => onHelp("breakdown", anchor)}>
           <Box sx={{ display: "flex", flexDirection: "column", gap: 1.5 }}>
             {survey.scores.map((score) => (
               <Box key={score.label}>
