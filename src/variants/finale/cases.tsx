@@ -366,7 +366,7 @@ export function buildCase(slug: string): UseCase | null {
         dataset: deriveNetwork(70000, 4.6, nestennActivities),
         rates: { satisfaction: 93.7, recommendation: 93.9 },
         // Their slogan from nestenn.com (user’s choice, 2026-11-30).
-        hero: { kicker: "Plus de 400 agences. De vraies expériences.", tagline: "BIEN Estimer pour mieux décider." },
+        hero: { kicker: "Plus de 400 agences. De vraies expériences.", tagline: "Bien estimer pour mieux décider." },
         datasetOf: nestennDataset, pageOf: nestennPage,
       };
     }
@@ -382,7 +382,7 @@ export function buildCase(slug: string): UseCase | null {
         slug, title: `Cas 10 · ${own.name} (agence du groupe)`, sector: "immobilier",
         agency: { ...own, sisterAgencyIds: others.map((item) => item.id) }, extraAgencies: others,
         dataset: nestennDataset(own)!,
-        hero: { kicker: "Plus de 400 agences. De vraies expériences.", tagline: "BIEN Estimer pour mieux décider." },
+        hero: { kicker: "Plus de 400 agences. De vraies expériences.", tagline: "Bien estimer pour mieux décider." },
         datasetOf: nestennDataset, pageOf: nestennPage,
       };
     }
