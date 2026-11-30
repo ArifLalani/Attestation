@@ -392,12 +392,13 @@ function ReviewActions({ review, onReport, children }: { review: Review; onRepor
     <Box sx={{ display: "flex", alignItems: "center", gap: 0.5, mx: -1, minWidth: 0 }}>
       <ButtonBase onClick={toggle} aria-pressed={voted} aria-label={t("usefulAria", { count: formatCount(usefulCount) })} sx={{ ...quietActionSx, color: voted ? tokens.bleu600 : tokens.bleuFonce }}>
         {voted ? <ThumbUp /> : <ThumbUpOutlined />}
-        {t("useful")}
+        {/* Phones (2026-11-30): the icons and the number only; the words from 600 px (the buttons keep their spoken names). */}
+        <Box component="span" sx={{ display: { xs: "none", sm: "inline" } }}>{t("useful")}</Box>
         <Box component="span" sx={{ fontVariantNumeric: "tabular-nums" }}>{formatCount(usefulCount)}</Box>
       </ButtonBase>
       <ButtonBase onClick={() => onReport(review)} aria-label={t("report")} sx={quietActionSx}>
         <FlagOutlined />
-        <Box component="span" className="report-label">{t("report")}</Box>
+        <Box component="span" className="report-label" sx={{ display: { xs: "none", sm: "inline" } }}>{t("report")}</Box>
       </ButtonBase>
       {children}
     </Box>
