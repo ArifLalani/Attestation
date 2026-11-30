@@ -37,7 +37,7 @@ const focusSx = { "&.Mui-focusVisible": { outline: `2px solid ${tokens.bleu600}`
 const cardBorder = "#d6e4f3";
 /** Two rows on desktop before « Voir toutes les agences ». */
 const FIRST = 4;
-const moreButtonSx = { width: { xs: "100%", sm: "auto" }, minWidth: { sm: 180 }, px: 2.5 } as const;
+const moreButtonSx = { width: { xs: "100%", sm: "auto" }, minWidth: { sm: 180 }, px: 2.5, bgcolor: tokens.blanc } as const;
 
 /** The card of an agency: like a team card, its storefront on top instead of a portrait. Lifts on hover. */
 const agencyCardSx = {
@@ -120,12 +120,11 @@ export function GroupAgencies() {
   // 4 cards, then « Afficher plus d'agences » adds 4 more (2026-11-30). A new search starts again at 4.
   const shown = matches.slice(0, limit);
   const search = (value: string) => { setQuery(value); setLimit(FIRST); };
-  // Back to the first 4, and up to the cards if their top has scrolled away.
+  // Back to the first 4, and up to the section if its top has scrolled away (as Afficher moins in the reviews).
   const showLess = () => {
     setLimit(FIRST);
-    const list = document.getElementById("group-agencies");
-    const header = document.querySelector("header")?.getBoundingClientRect().bottom ?? 0;
-    if (list && list.getBoundingClientRect().top < header) window.scrollBy({ top: list.getBoundingClientRect().top - header - 140, behavior: "smooth" });
+    const section = document.getElementById("nos-agences");
+    if (section && section.getBoundingClientRect().top < 0) section.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
   const open = locations.find((location) => location.id === openId);
@@ -202,7 +201,7 @@ export function GroupAgencies() {
         <Box sx={{ display: "flex", flexDirection: { xs: "column-reverse", sm: "row" }, justifyContent: "flex-end", gap: { xs: 1, sm: 1.5 } }}>
           {limit > FIRST && (
             <CtaButton variant="secondary" iconUp aria-controls="group-agencies" onClick={showLess} sx={moreButtonSx}>
-              Afficher moins d’agences
+              Afficher moins
             </CtaButton>
           )}
           {matches.length > shown.length && (
