@@ -66,11 +66,11 @@ export function ResponsiveSheet({ open, onClose, title, closeLabel, actions, hea
   // Desktop: everything that used to be a centred window opens as a side sheet.
   const sideSheet = desktop && (side || !anchorEl);
   const dropdown = desktop && !side && Boolean(anchorEl);
-  // Over another sheet (2026-11-30): a back arrow (closes just this one) and the X (closes them all).
-  const { stacked: onTop, closeAll, layer } = useSheetStack(open, onClose);
+  // Over another sheet (2026-11-30): only a back arrow, to the sheet under it; the X is on that first sheet.
+  const { stacked: onTop, layer } = useSheetStack(open, onClose);
   const back = onBack ?? (onTop && !dropdown ? onClose : undefined);
-  const showClose = !hideClose || (onTop && !dropdown);
-  const close = onTop && !dropdown ? closeAll : onClose;
+  const showClose = !hideClose && !(onTop && !dropdown);
+  const close = onClose;
   // A dropdown may use the space between its button and the bottom of the window.
   const sub = sideSheet ? subPage : undefined;
   const subOpen = Boolean(sub?.open);
@@ -110,7 +110,7 @@ export function ResponsiveSheet({ open, onClose, title, closeLabel, actions, hea
         </Typography>
         {actions}
         {showClose && (
-          <IconButton onClick={close} aria-label={onTop && !dropdown ? "Tout fermer" : closeLabel} sx={{ p: 1.5, m: -1.5, ml: 0 }}>
+          <IconButton onClick={close} aria-label={closeLabel} sx={{ p: 1.5, m: -1.5, ml: 0 }}>
             <FigmaIcon name="close" />
           </IconButton>
         )}

@@ -106,8 +106,8 @@ export function FiltersSheet() {
     setPanel(null);
   };
   const cancel = () => setPanel(null);
-  // Over Tous les avis (2026-11-30): a back arrow to it, and the X closes both.
-  const { stacked, closeAll, layer } = useSheetStack(open, cancel);
+  // Over Tous les avis (2026-11-30): only a back arrow to it; the X is on Tous les avis.
+  const { stacked, layer } = useSheetStack(open, cancel);
   // The team scores in the picker follow the type chosen in the draft.
   const draftView = draft.type === "controle" ? ("controle" as const) : ("global" as const);
 
@@ -190,9 +190,11 @@ export function FiltersSheet() {
           </Box>
           {t("reset")}
         </ButtonBase>
-        <IconButton onClick={stacked ? closeAll : cancel} aria-label={stacked ? "Tout fermer" : t("close")} sx={{ p: 1.5, m: -1, ...focusSx }}>
-          <FigmaIcon name="close" />
-        </IconButton>
+        {!stacked && (
+          <IconButton onClick={cancel} aria-label={t("close")} sx={{ p: 1.5, m: -1, ...focusSx }}>
+            <FigmaIcon name="close" />
+          </IconButton>
+        )}
       </Box>
 
       <Box sx={{ overflowY: "auto", overscrollBehavior: "contain", flex: 1, minHeight: 0 }}>
