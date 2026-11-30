@@ -3,7 +3,6 @@
 import ButtonBase from "@mui/material/ButtonBase";
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
-import ChevronRightRounded from "@mui/icons-material/ChevronRightRounded";
 import EmailOutlined from "@mui/icons-material/EmailOutlined";
 import Facebook from "@mui/icons-material/Facebook";
 import Instagram from "@mui/icons-material/Instagram";
@@ -16,6 +15,7 @@ import { useId } from "react";
 import { ResponsiveSheet } from "@/variants/finale/components/ui/ResponsiveSheet";
 import type { Agency } from "@/data/types";
 import { tokens } from "@/theme/theme";
+import { Chevron } from "@/variants/finale/components/ui/Chevron";
 
 interface ContactOption {
   icon: React.ReactNode;
@@ -67,7 +67,7 @@ function OptionList({ options, onClose }: { options: ContactOption[]; onClose: (
               <Typography sx={{ fontSize: 16, fontWeight: 600, lineHeight: 1.3 }}>{option.label}</Typography>
               <Typography sx={{ fontSize: 14, lineHeight: 1.3, color: tokens.gris, overflowWrap: "anywhere" }}>{option.detail}</Typography>
             </Box>
-            <ChevronRightRounded sx={{ color: tokens.gris }} />
+            <Chevron />
           </ButtonBase>
         </li>
       ))}

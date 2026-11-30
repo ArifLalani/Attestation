@@ -7,7 +7,6 @@ import IconButton from "@mui/material/IconButton";
 import Typography from "@mui/material/Typography";
 import useMediaQuery from "@mui/material/useMediaQuery";
 import Link from "@mui/material/Link";
-import ChevronRight from "@mui/icons-material/ChevronRight";
 import PlaceOutlined from "@mui/icons-material/PlaceOutlined";
 import WorkOutlineOutlined from "@mui/icons-material/WorkOutlineOutlined";
 import StarRounded from "@mui/icons-material/StarRounded";
@@ -32,6 +31,7 @@ import { tokens } from "@/theme/theme";
 import { useCaseData } from "@/variants/finale/cases";
 import { emptyFilters, useCertificate } from "@/components/certificate/CertificateContext";
 import { CardTitle } from "./ReputationCard";
+import { Chevron } from "@/variants/finale/components/ui/Chevron";
 
 const networks = [
   { key: "instagram", icon: <Instagram /> },
@@ -251,7 +251,7 @@ export function TeamSection() {
                   <Typography sx={{ fontSize: 12.5, lineHeight: 1.35, color: tokens.gris }}>{person.role}</Typography>
                   <Box sx={{ "& > *": { mt: 0.5, alignSelf: "flex-start", height: 26 } }}><PersonScore average={summary.average} count={summary.count} controlled={scoreView === "controle"} /></Box>
                 </Box>
-                <ChevronRight aria-hidden sx={{ color: tokens.bleuFonce, flexShrink: 0 }} />
+                <Chevron />
               </ButtonBase>
             </li>
           ))}
@@ -320,7 +320,7 @@ export function TeamSection() {
                     borderRadius: current ? "10px" : 0, border: "1px solid transparent", borderTopColor: lineAbove ? tokens.grisMoyen1 : "transparent",
                     ...(current && { bgcolor: stat.key === "controle" ? tokens.successLight2 : tokens.bleu10, borderColor: stat.key === "controle" ? "#b8e6d3" : "rgba(44, 149, 255, 0.25)" }),
                     transition: "background-color 200ms ease, border-color 200ms ease",
-                    "&:hover .stat-chevron": { transform: "translateX(2px)" },
+                    "&:hover .chevron": { transform: "translateX(2px)" },
                   }}>
                     {/* The two scores open these reviews on the page: the whole row is the button. */}
                     {stat.view && (
@@ -330,7 +330,7 @@ export function TeamSection() {
                           aria-label={t("seeViewReviews", { view: tr(`views.${stat.view}`), count: formatCount(stat.count), name: selected.person.name })}
                           sx={{ position: "absolute", inset: 0, borderRadius: "8px", "&:hover": { bgcolor: "rgba(44, 149, 255, 0.06)" }, ...focusSx }}
                         />
-                        <ChevronRight aria-hidden className="stat-chevron" sx={{ position: "absolute", right: 2, top: "50%", mt: "-10px", fontSize: 20, color: tokens.bleuFonce, pointerEvents: "none", transition: "transform 150ms ease" }} />
+                        <Chevron sx={{ position: "absolute", right: 2, top: "50%", mt: "-10px", pointerEvents: "none", transition: "transform 150ms ease" }} />
                       </>
                     )}
                     <Typography component="dt" sx={{ pointerEvents: "none", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", fontSize: 12, fontWeight: 600, color: stat.color ?? tokens.gris }}>

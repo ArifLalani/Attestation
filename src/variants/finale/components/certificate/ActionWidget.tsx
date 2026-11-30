@@ -13,7 +13,6 @@ import SwipeableDrawer from "@mui/material/SwipeableDrawer";
 import Typography from "@mui/material/Typography";
 import useMediaQuery from "@mui/material/useMediaQuery";
 import AutoAwesome from "@mui/icons-material/AutoAwesome";
-import ChevronRightRounded from "@mui/icons-material/ChevronRightRounded";
 import CloseRounded from "@mui/icons-material/CloseRounded";
 import DirectionsOutlined from "@mui/icons-material/DirectionsOutlined";
 import ExpandLessRounded from "@mui/icons-material/ExpandLessRounded";
@@ -41,6 +40,7 @@ import { DefinitionsSheet } from "./DefinitionsSheet";
 import { appGradientWide } from "@/variants/finale/appGradient";
 import { OpenStatus } from "./OpenStatus";
 import { useCaseData } from "@/variants/finale/cases";
+import { Chevron } from "@/variants/finale/components/ui/Chevron";
 
 const focusSx = { "&.Mui-focusVisible": { outline: `2px solid ${tokens.bleu600}`, outlineOffset: 2 } } as const;
 const ease = "300ms cubic-bezier(0.2, 0, 0, 1)";
@@ -249,7 +249,7 @@ function CardContent({ onDone, titleId, onLearnMore }: { onDone: () => void; tit
           <Box component="span" sx={{ flex: 1, textAlign: "left", fontSize: 14, fontWeight: 500, color: tokens.bleuFonce, whiteSpace: "nowrap" }}>{t("learnTitle")}</Box>
           <Box component="span" sx={{ display: "inline-flex", alignItems: "center", fontSize: 14, fontWeight: 600, color: tokens.bleu600 }}>
             {t("learnMore")}
-            <ChevronRightRounded sx={{ fontSize: 20 }} />
+            <Chevron />
           </Box>
         </ButtonBase>
 
@@ -263,7 +263,7 @@ function CardContent({ onDone, titleId, onLearnMore }: { onDone: () => void; tit
           <OpenStatus hours={agency.hours} />
           <Box component="span" sx={{ display: "inline-flex", alignItems: "center", fontSize: 14, fontWeight: 600, color: tokens.bleu600 }}>
             {t("hours")}
-            <ChevronRightRounded sx={{ fontSize: 20 }} />
+            <Chevron />
           </Box>
         </ButtonBase>
         )}

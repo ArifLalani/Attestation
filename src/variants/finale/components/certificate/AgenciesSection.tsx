@@ -3,7 +3,6 @@
 import Box from "@mui/material/Box";
 import ButtonBase from "@mui/material/ButtonBase";
 import Link from "@mui/material/Link";
-import ChevronRight from "@mui/icons-material/ChevronRight";
 import Typography from "@mui/material/Typography";
 import PhoneOutlined from "@mui/icons-material/PhoneOutlined";
 import PlaceOutlined from "@mui/icons-material/PlaceOutlined";
@@ -30,6 +29,7 @@ import { CardTitle } from "./ReputationCard";
 import { useCaseData } from "@/variants/finale/cases";
 import { GroupAgencies } from "./GroupAgencies";
 import DirectionsOutlined from "@mui/icons-material/DirectionsOutlined";
+import { Chevron } from "@/variants/finale/components/ui/Chevron";
 
 /** A line of the « Nos agences » sheet; the agency shown on the map has a light blue background. */
 const locationRowSx = (active: boolean) => ({
@@ -285,7 +285,7 @@ function LocationAgencies() {
                     </Box>
                     {active && <Typography sx={{ fontSize: 12.5, fontWeight: 600, color: tokens.bleu600 }}>{tv("selected")}</Typography>}
                   </Box>
-                  <ChevronRight aria-hidden sx={{ color: tokens.bleuFonce, flexShrink: 0 }} />
+                  <Chevron />
                 </ButtonBase>
               </li>
             );

@@ -27,6 +27,7 @@ import { formatCount } from "@/lib/format";
 import { applyFilters, emptyFilters, type Period, type ReviewFilters } from "@/lib/reviewFilters";
 import type { StarBucket } from "@/lib/scoring";
 import { tokens } from "@/theme/theme";
+import { Chevron } from "@/variants/finale/components/ui/Chevron";
 
 /** Width of the desktop side sheet. */
 const SIDE_SHEET_WIDTH = 440;
@@ -211,7 +212,7 @@ export function FiltersSheet() {
               <Typography component="span" sx={{ flex: 1, minWidth: 0, fontSize: 14, fontWeight: 600, lineHeight: "normal", color: tokens.bleuFonce, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
                 {draft.agencyId ? agencyName(draft.agencyId) : "Toutes les agences du groupe"}
               </Typography>
-              <FigmaIcon name="chevron-right-navy" />
+              <Chevron />
             </ButtonBase>
           </Group>
           )}

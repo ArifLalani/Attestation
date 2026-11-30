@@ -2,7 +2,6 @@
 
 import Box from "@mui/material/Box";
 import ButtonBase from "@mui/material/ButtonBase";
-import ChevronRight from "@mui/icons-material/ChevronRight";
 import Typography from "@mui/material/Typography";
 import { useTranslations } from "next-intl";
 import { useMemo } from "react";
@@ -13,6 +12,7 @@ import type { ScoreView } from "@/lib/scoring";
 import { tokens } from "@/theme/theme";
 import { useCertificate } from "@/components/certificate/CertificateContext";
 import { SourceIcon } from "@/variants/finale/components/reviews/ReviewCard";
+import { Chevron } from "@/variants/finale/components/ui/Chevron";
 
 const globalSources: ReviewSource[] = ["os_certified", "import_iso", "os_simple", "import_other"];
 const controleSources: ReviewSource[] = ["os_certified", "import_iso"];
@@ -82,7 +82,7 @@ export function LearnMoreContent({ view, inline = false, onSource }: { view: Sco
                     )}
                   </Box>
                   <Typography sx={{ fontSize: 14, fontWeight: 600, lineHeight: 1.5, whiteSpace: "nowrap" }}>{t("count", { count: formatCount(count) })}</Typography>
-                  {onSource && <ChevronRight aria-hidden sx={{ fontSize: 18, color: tokens.gris, mr: -0.5 }} />}
+                  {onSource && <Chevron sx={{ mr: -0.5 }} />}
                 </Box>
                 <Box sx={{ height: 6, borderRadius: "3px", bgcolor: tokens.grisClair1, overflow: "hidden" }}>
                   <Box sx={{ height: "100%", width: `${(count / largest) * 100}%`, bgcolor: verified ? tokens.vertOs : tokens.bleu400, borderRadius: "3px" }} />

@@ -4,7 +4,6 @@ import Box from "@mui/material/Box";
 import ButtonBase from "@mui/material/ButtonBase";
 import Rating from "@mui/material/Rating";
 import Typography from "@mui/material/Typography";
-import ChevronRight from "@mui/icons-material/ChevronRight";
 import FlagOutlined from "@mui/icons-material/FlagOutlined";
 import Star from "@mui/icons-material/Star";
 import ThumbUp from "@mui/icons-material/ThumbUp";
@@ -25,6 +24,7 @@ import { tokens } from "@/theme/theme";
 import { useUsefulVote } from "@/components/reviews/useUsefulVotes";
 import { DefinitionsSheet } from "@/variants/finale/components/certificate/DefinitionsSheet";
 import { HelpButton, definitionFor, type HelpGroup, type HelpRequest } from "./ReviewHelp";
+import { Chevron } from "@/variants/finale/components/ui/Chevron";
 
 /*
  * Spacing between an icon and its text, the same everywhere:
@@ -556,7 +556,7 @@ export function ReviewCard({ review, onReport, framed = true, outlined = false, 
             sx={{ ...quietActionSx, ml: "auto", gap: 0.25, pr: 0.5, color: tokens.bleu600, "&:hover": { bgcolor: tokens.bleu5 } }}
           >
             {t("details")}
-            <ChevronRight sx={{ fontSize: "20px !important" }} />
+            <Chevron />
           </ButtonBase>
         </ReviewActions>
       </Box>

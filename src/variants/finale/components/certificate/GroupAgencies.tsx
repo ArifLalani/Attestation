@@ -5,7 +5,6 @@ import ButtonBase from "@mui/material/ButtonBase";
 import Link from "@mui/material/Link";
 import Rating from "@mui/material/Rating";
 import Typography from "@mui/material/Typography";
-import ChevronRight from "@mui/icons-material/ChevronRight";
 import DirectionsOutlined from "@mui/icons-material/DirectionsOutlined";
 import PhoneOutlined from "@mui/icons-material/PhoneOutlined";
 import PlaceOutlined from "@mui/icons-material/PlaceOutlined";
@@ -30,6 +29,7 @@ import { HoursSheet } from "./HoursSheet";
 import { ChipRow, CountChip, ListSearchBar, ListSortChip, LoadMore, StickyListTop, sortList, useContinuousCount, type ListSort } from "@/variants/finale/components/ui/ListToolbar";
 import { OpenStatus, StatusClock } from "./OpenStatus";
 import { CardTitle } from "./ReputationCard";
+import { Chevron } from "@/variants/finale/components/ui/Chevron";
 
 const AgencyMap = dynamic(() => import("./AgencyMap"), { ssr: false });
 
@@ -252,7 +252,7 @@ export function GroupAgencies() {
                     <Typography sx={{ fontSize: 12.5, lineHeight: 1.35, color: tokens.gris, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", maxWidth: "100%" }}>{location.address.replace(/, France$/, "")}</Typography>
                     <ScoreChip average={scores[location.id] ?? null} count={stats.count} />
                   </Box>
-                  <ChevronRight aria-hidden sx={{ color: tokens.bleuFonce, flexShrink: 0 }} />
+                  <Chevron />
                 </ButtonBase>
               </li>
             );
@@ -286,13 +286,13 @@ export function GroupAgencies() {
                   {openScores.map(({ view, average, count }) => {
                     const color = view === "controle" ? tokens.vertOs : tokens.bleuFonce;
                     return (
-                      <Box key={view} sx={{ position: "relative", display: "flex", flexDirection: "column-reverse", py: 1, px: 1, pr: 3, borderRadius: "10px", "&:hover .stat-chevron": { transform: "translateX(2px)" } }}>
+                      <Box key={view} sx={{ position: "relative", display: "flex", flexDirection: "column-reverse", py: 1, px: 1, pr: 3, borderRadius: "10px", "&:hover .chevron": { transform: "translateX(2px)" } }}>
                         <ButtonBase
                           {...(page ? { component: "a", href: `${page}#${view === "controle" ? "avis-controles" : "avis"}` } : { onClick: () => seeReviews(view) })}
                           aria-label={`Voir les ${tr(`views.${view}`)} (${formatCount(count)}) de ${open.name}`}
                           sx={{ position: "absolute", inset: 0, borderRadius: "8px", "&:hover": { bgcolor: "rgba(44, 149, 255, 0.06)" }, ...focusSx }}
                         />
-                        <ChevronRight aria-hidden className="stat-chevron" sx={{ position: "absolute", right: 2, top: "50%", mt: "-10px", fontSize: 20, color: tokens.bleuFonce, pointerEvents: "none", transition: "transform 150ms ease" }} />
+                        <Chevron sx={{ position: "absolute", right: 2, top: "50%", mt: "-10px", pointerEvents: "none", transition: "transform 150ms ease" }} />
                         <Typography component="dt" sx={{ pointerEvents: "none", whiteSpace: "nowrap", fontSize: 12, fontWeight: 600, color: view === "controle" ? tokens.vertOs : tokens.gris }}>{`${tr(`views.${view}`)} (${formatCount(count)})`}</Typography>
                         <Box component="dd" sx={{ pointerEvents: "none", m: 0, display: "flex", alignItems: "center", gap: 0.25, fontSize: 20, fontWeight: 700, lineHeight: 1.2, color }}>
                           {average !== null ? <>{formatScore(average)}<Rating value={displayScore(average)} precision={0.1} readOnly aria-hidden icon={<StarRounded fontSize="inherit" />} emptyIcon={<StarRounded fontSize="inherit" />} sx={{ ml: 0.5, fontSize: 16, "& .MuiRating-iconFilled": { color: tokens.rating }, "& .MuiRating-iconEmpty": { color: "#8ea6ba", opacity: 0.48 } }} /></> : "—"}

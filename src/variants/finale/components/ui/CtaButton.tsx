@@ -2,13 +2,14 @@ import Button, { type ButtonProps } from "@mui/material/Button";
 import type { AnchorHTMLAttributes } from "react";
 import { tokens } from "@/theme/theme";
 import { FigmaIcon, type FigmaIconName } from "./FigmaIcon";
+import { Chevron } from "./Chevron";
 
 type Variant = "primary" | "secondary";
 
 /** Figma "CTA" (1395:12701): yellow primary, outlined secondary, grey when disabled. */
 export function CtaButton({
   variant = "primary",
-  icon = variant === "primary" ? "icon-right-arrow" : "icon-right-more",
+  icon = "icon-right-arrow",
   iconUp = false,
   children,
   disabled,
@@ -42,7 +43,7 @@ export function CtaButton({
       {iconName && (
         // Figma "Masked Icon": a 16 × 20 slot holding a 20 × 20 icon.
         <span style={{ width: 16, height: 20, display: "inline-flex", justifyContent: "center", overflow: "visible", transform: iconUp ? "rotate(180deg)" : undefined }}>
-          <FigmaIcon name={iconName} />
+          {variant === "secondary" && iconName === "icon-right-arrow" ? <Chevron /> : <FigmaIcon name={iconName} />}
         </span>
       )}
     </Button>
