@@ -3,3 +3,6 @@ export const caseSlugs = ["1-sans-logo", "2-nom-long", "3-entreprise-solo", "4-a
   // Each Nestenn agency's own page (2026-11-30).
   "10-nestenn-la-garde", "10-nestenn-la-crau", "10-nestenn-le-pradet", "10-nestenn-la-seyne-sur-mer", "10-nestenn-la-londe-les-maures",
   "10-nestenn-toulon", "10-nestenn-toulon-le-mourillon", "10-nestenn-six-fours-les-plages", "10-nestenn-hyeres", "10-nestenn-carqueiranne", "10-nestenn-bandol"] as const;
+
+/** A case's page: a listed slug, or one of the demo network's made-up agencies (2026-11-30), drawn on demand. */
+export const isCaseSlug = (slug: string) => (caseSlugs as readonly string[]).includes(slug) || /^10-nestenn-demo-[a-z0-9-]+$/.test(slug);

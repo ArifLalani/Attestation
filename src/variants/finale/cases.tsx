@@ -261,14 +261,52 @@ const nestennPlaces: [string, string, string, string, string, number, number][] 
   ["carqueiranne", "Carqueiranne", "39 Avenue Général de Gaulle, 83320 Carqueiranne, France", "+33 4 94 00 19 20", "carqueiranne", 43.095, 6.074],
   ["bandol", "Bandol", "9 Rue de la République, 83150 Bandol, France", "+33 4 23 14 73 29", "bandol", 43.136, 5.753],
 ];
+/**
+ * A bigger network for the demo (2026-11-30, « pretend the group has over 250 agencies »): 4 made-up agencies in each of
+ * 60 French towns, with the real agencies' storefronts. Only on the group's page; each has a page of its own.
+ */
+const demoTowns: [string, string, number, number][] = [
+  ["Paris", "75001", 48.8566, 2.3522], ["Marseille", "13001", 43.2965, 5.3698], ["Lyon", "69001", 45.764, 4.8357], ["Toulouse", "31000", 43.6047, 1.4442],
+  ["Nice", "06000", 43.7102, 7.262], ["Nantes", "44000", 47.2184, -1.5536], ["Montpellier", "34000", 43.6108, 3.8767], ["Strasbourg", "67000", 48.5734, 7.7521],
+  ["Bordeaux", "33000", 44.8378, -0.5792], ["Lille", "59000", 50.6292, 3.0573], ["Rennes", "35000", 48.1173, -1.6778], ["Reims", "51100", 49.2583, 4.0317],
+  ["Saint-Étienne", "42000", 45.4397, 4.3872], ["Le Havre", "76600", 49.4944, 0.1079], ["Grenoble", "38000", 45.1885, 5.7245], ["Dijon", "21000", 47.322, 5.0415],
+  ["Angers", "49000", 47.4784, -0.5632], ["Nîmes", "30000", 43.8367, 4.3601], ["Villeurbanne", "69100", 45.7719, 4.8902], ["Clermont-Ferrand", "63000", 45.7772, 3.087],
+  ["Le Mans", "72000", 48.0061, 0.1996], ["Aix-en-Provence", "13100", 43.5297, 5.4474], ["Brest", "29200", 48.3904, -4.4861], ["Tours", "37000", 47.3941, 0.6848],
+  ["Amiens", "80000", 49.8941, 2.2958], ["Limoges", "87000", 45.8336, 1.2611], ["Annecy", "74000", 45.8992, 6.1294], ["Perpignan", "66000", 42.6887, 2.8948],
+  ["Metz", "57000", 49.1193, 6.1757], ["Besançon", "25000", 47.2378, 6.0241], ["Orléans", "45000", 47.9029, 1.9093], ["Rouen", "76000", 49.4432, 1.0999],
+  ["Mulhouse", "68100", 47.7508, 7.3359], ["Caen", "14000", 49.1829, -0.3707], ["Nancy", "54000", 48.6921, 6.1844], ["Avignon", "84000", 43.9493, 4.8055],
+  ["Cannes", "06400", 43.5528, 7.0174], ["Antibes", "06600", 43.5808, 7.1251], ["Fréjus", "83600", 43.4331, 6.7369], ["Saint-Raphaël", "83700", 43.4252, 6.7684],
+  ["Draguignan", "83300", 43.5366, 6.4646], ["Brignoles", "83170", 43.4058, 6.0614], ["Sanary-sur-Mer", "83110", 43.1192, 5.8007], ["Ollioules", "83190", 43.1394, 5.8476],
+  ["La Valette-du-Var", "83160", 43.1376, 5.9831], ["Sainte-Maxime", "83120", 43.3089, 6.6358], ["Saint-Tropez", "83990", 43.2727, 6.6406], ["Aubagne", "13400", 43.2927, 5.5708],
+  ["La Ciotat", "13600", 43.1748, 5.6046], ["Martigues", "13500", 43.4045, 5.0476], ["Arles", "13200", 43.6768, 4.6303], ["Salon-de-Provence", "13300", 43.6404, 5.0973],
+  ["Pau", "64000", 43.2951, -0.3708], ["Bayonne", "64100", 43.4929, -1.4748], ["La Rochelle", "17000", 46.1603, -1.1511], ["Poitiers", "86000", 46.5802, 0.3404],
+  ["Ajaccio", "20000", 41.9192, 8.7386], ["Bastia", "20200", 42.6977, 9.4508], ["Valence", "26000", 44.9334, 4.8924], ["Chambéry", "73000", 45.5646, 5.9178],
+];
+const demoQuarters = ["Centre", "Gare", "Nord", "Sud"];
+const demoStreets = ["Rue de la République", "Avenue Jean Jaurès", "Boulevard Gambetta", "Rue Victor Hugo", "Avenue de la Libération", "Rue Pasteur", "Cours Lafayette", "Place de la Mairie"];
+const slugify = (text: string) => text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+const pair = (n: number) => String(10 + (n % 89)).padStart(2, "0");
+/** [slug, place name, address, phone, mailbox, lat, lng, photo slug] of the made-up agencies. */
+const nestennDemoPlaces: [string, string, string, string, string, number, number, string][] = demoTowns.flatMap(([town, postcode, lat, lng], t) =>
+  demoQuarters.map((quarter, q): [string, string, string, string, string, number, number, string] => {
+    const n = t * 4 + q;
+    const slug = `demo-${slugify(town)}-${slugify(quarter)}`;
+    const offset = [[0, 0], [0.012, 0.016], [0.022, -0.01], [-0.018, 0.008]][q];
+    return [slug, `${town} ${quarter}`, `${3 + ((n * 17) % 180)} ${demoStreets[n % demoStreets.length]}, ${postcode} ${town}, France`,
+      `+33 ${[1, 4, 5, 2, 3][n % 5]} ${pair(n * 7)} ${pair(n * 13)} ${pair(n * 29)} ${pair(n * 31)}`,
+      slug.replace(/^demo-/, "").replace(/-/g, ""), lat + offset[0], lng + offset[1], nestennPlaces[n % nestennPlaces.length][0]];
+  }));
+
 /** The group's reviews from agencies not listed on the demo (the network has 400+): one label in the filter and the details. */
 const nestennNetwork = { id: "nestenn-reseau", label: "Autres agences du réseau" };
 
 /** Each Nestenn agency's reviews, the same on the group's page and on the agency's own page (computed once). */
 const nestennData = new Map<string, AgencyDataset>();
 function nestennDataset(agency: Agency): AgencyDataset | undefined {
-  const index = nestennPlaces.findIndex(([slug]) => `nestenn-${slug}` === agency.id);
-  if (index < 0) return undefined;
+  const real = nestennPlaces.findIndex(([slug]) => `nestenn-${slug}` === agency.id);
+  const demo = real < 0 ? nestennDemoPlaces.findIndex(([slug]) => `nestenn-${slug}` === agency.id) : -1;
+  if (real < 0 && demo < 0) return undefined;
+  const index = real >= 0 ? real : nestennPlaces.length + demo;
   if (!nestennData.has(agency.id)) {
     const { team, reviews } = derive(40 + ((index * 37) % 160), 4.1 + ((index * 3) % 8) / 10, [], 10 + index, agency.activities);
     // Each review knows its agency (2026-11-30): the group's agency filter and « Agence » in the review details.
@@ -290,7 +328,7 @@ function nestennGroupDataset(agencies: Agency[], total: number, average: number)
 }
 const nestennPage = (agency: Agency) => (agency.id.startsWith("nestenn-") ? `/fr-fr/variantes/finale/cas/10-${agency.id}` : undefined);
 
-function nestenn(): { agency: Agency; agencies: Agency[] } {
+function nestenn(): { agency: Agency; agencies: Agency[]; demo: Agency[] } {
   const common = {
     sector: "Agence immobilière", website: "https://nestenn.com/", logo: "/images/nestenn/logo-blanc.png", hours: nestennHours, publicThreshold: 5,
     socials: { linkedin: "https://fr.linkedin.com/company/nestennimmobilier", facebook: "https://www.facebook.com/137899622911242", instagram: "https://www.instagram.com/nestenn_france/" },
@@ -298,6 +336,11 @@ function nestenn(): { agency: Agency; agencies: Agency[] } {
   const agencies: Agency[] = nestennPlaces.map(([slug, city, address, phone, mailbox, lat, lng]) => ({
     ...lbi, ...common, id: `nestenn-${slug}`, name: `Nestenn Immobilier ${city}`, city, address, phone, email: `${mailbox}@nestenn.com`, geo: { lat, lng },
     coverPhoto: `/images/nestenn/agence-${slug}.jpg`, officePhoto: `/images/nestenn/agence-${slug}.jpg`, photos: [`/images/nestenn/agence-${slug}.jpg`],
+    memberSince: "janvier 2017", sisterAgencyIds: [], activities: coreRealEstate,
+  }));
+  const demo: Agency[] = nestennDemoPlaces.map(([slug, place, address, phone, mailbox, lat, lng, photo]) => ({
+    ...lbi, ...common, id: `nestenn-${slug}`, name: `Nestenn Immobilier ${place}`, city: place.replace(/ (Centre|Gare|Nord|Sud)$/, ""), address, phone, email: `${mailbox}@nestenn.com`, geo: { lat, lng },
+    coverPhoto: `/images/nestenn/agence-${photo}.jpg`, officePhoto: `/images/nestenn/agence-${photo}.jpg`, photos: [`/images/nestenn/agence-${photo}.jpg`],
     memberSince: "janvier 2017", sisterAgencyIds: [], activities: coreRealEstate,
   }));
   const agency: Agency = {
@@ -308,9 +351,9 @@ function nestenn(): { agency: Agency; agencies: Agency[] } {
     // The sign with room above and below (2026-11-30), so the whole word shows on phones and beside the card on desktop.
     coverPhoto: "/images/nestenn/enseigne-mobile.jpg", officePhoto: "/images/nestenn/enseigne.jpg",
     photos: ["/images/nestenn/agence-la-garde.jpg", "/images/nestenn/groupe.jpg", "/images/nestenn/expertise.jpg", "/images/nestenn/carrousel.jpg", "/images/nestenn/assistantes.jpg", "/images/nestenn/agence-la-crau.jpg"],
-    memberSince: "janvier 2017", sisterAgencyIds: agencies.map((item) => item.id), activities: nestennActivities,
+    memberSince: "janvier 2017", sisterAgencyIds: [...agencies, ...demo].map((item) => item.id), activities: nestennActivities,
   };
-  return { agency, agencies };
+  return { agency, agencies, demo };
 }
 
 /** Made-up people for a demo client outside real estate (the portraits are the demo's stock photos). */
@@ -387,10 +430,10 @@ export function buildCase(slug: string): UseCase | null {
       return { slug, title: "Cas 9 · Plus de 5 agences", sector: "immobilier", agency: { ...lbi, id: "cas9", sisterAgencyIds: [...lbi.sisterAgencyIds, ...more.map((item) => item.id)] }, dataset: getAgencyDataset(lbi), extraAgencies: more };
     }
     case "10-nestenn": {
-      const { agency, agencies } = nestenn();
+      const { agency, agencies, demo } = nestenn();
       return {
-        slug, title: "Cas 10 · Nestenn Immobilier (réseau)", sector: "immobilier", agency, extraAgencies: agencies, group: true,
-        dataset: nestennGroupDataset(agencies, 70000, 4.6), network: nestennNetwork,
+        slug, title: "Cas 10 · Nestenn Immobilier (réseau)", sector: "immobilier", agency, extraAgencies: [...agencies, ...demo], group: true,
+        dataset: nestennGroupDataset([...agencies, ...demo], 70000, 4.6), network: nestennNetwork,
         rates: { satisfaction: 93.7, recommendation: 93.9 },
         // Their slogan from nestenn.com (user’s choice, 2026-11-30).
         hero: { kicker: "Plus de 400 agences. De vraies expériences.", tagline: "Bien estimer pour mieux décider." },
@@ -401,8 +444,9 @@ export function buildCase(slug: string): UseCase | null {
       // Each Nestenn agency's own page (2026-11-30), opened from the group's page: its reviews, its storefront,
       // the group's other agencies around it.
       const place = slug.startsWith("10-nestenn-") ? slug.slice("10-".length) : null;
-      const { agencies } = nestenn();
-      const own = agencies.find((item) => item.id === place);
+      // A made-up agency's page has the real agencies around it (not the 250).
+      const { agencies, demo } = nestenn();
+      const own = [...agencies, ...demo].find((item) => item.id === place);
       if (!own) return null;
       const others = agencies.filter((item) => item !== own);
       return {

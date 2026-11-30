@@ -37,6 +37,7 @@ const focusSx = { "&.Mui-focusVisible": { outline: `2px solid ${tokens.bleu600}`
 const cardBorder = "#d6e4f3";
 /** Two rows on desktop before « Voir toutes les agences ». */
 const FIRST = 4;
+const moreButtonSx = { width: { xs: "100%", sm: "auto" }, minWidth: { sm: 180 }, px: 2.5 } as const;
 
 /** The card of an agency: like a team card, its storefront on top instead of a portrait. Lifts on hover. */
 const agencyCardSx = {
@@ -119,6 +120,13 @@ export function GroupAgencies() {
   // 4 cards, then « Afficher plus d'agences » adds 4 more (2026-11-30). A new search starts again at 4.
   const shown = matches.slice(0, limit);
   const search = (value: string) => { setQuery(value); setLimit(FIRST); };
+  // Back to the first 4, and up to the cards if their top has scrolled away.
+  const showLess = () => {
+    setLimit(FIRST);
+    const list = document.getElementById("group-agencies");
+    const header = document.querySelector("header")?.getBoundingClientRect().bottom ?? 0;
+    if (list && list.getBoundingClientRect().top < header) window.scrollBy({ top: list.getBoundingClientRect().top - header - 140, behavior: "smooth" });
+  };
 
   const open = locations.find((location) => location.id === openId);
   const isHeadOffice = open?.id === agency.id;
@@ -189,10 +197,20 @@ export function GroupAgencies() {
           <Link component="button" onClick={() => setQuery("")} sx={{ fontSize: 14, fontWeight: 600, color: tokens.bleu600 }}>Effacer la recherche</Link>
         </Box>
       )}
-      {matches.length > shown.length && (
-        <CtaButton variant="secondary" aria-controls="group-agencies" onClick={() => setLimit((value) => value + FIRST)} sx={{ width: { md: "auto" }, minWidth: { md: 180 }, px: { md: 2.5 }, alignSelf: { md: "center" } }}>
-          Afficher plus d’agences
-        </CtaButton>
+      {/* Afficher moins / Afficher plus, like the reviews: on the right, stacked on phones with Afficher plus on top. */}
+      {matches.length > FIRST && (
+        <Box sx={{ display: "flex", flexDirection: { xs: "column-reverse", sm: "row" }, justifyContent: "flex-end", gap: { xs: 1, sm: 1.5 } }}>
+          {limit > FIRST && (
+            <CtaButton variant="secondary" iconUp aria-controls="group-agencies" onClick={showLess} sx={moreButtonSx}>
+              Afficher moins d’agences
+            </CtaButton>
+          )}
+          {matches.length > shown.length && (
+            <CtaButton variant="secondary" aria-controls="group-agencies" onClick={() => setLimit((value) => value + FIRST)} sx={moreButtonSx}>
+              Afficher plus d’agences
+            </CtaButton>
+          )}
+        </Box>
       )}
 
       <ResponsiveSheet side open={Boolean(open)} onClose={() => { setOpenId(undefined); setHoursOpen(false); }} title={isHeadOffice ? "Siège" : "Agence"} closeLabel="Fermer">
