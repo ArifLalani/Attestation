@@ -105,7 +105,7 @@ export function ResponsiveSheet({ open, onClose, title, closeLabel, actions, hea
             <ArrowBackRounded />
           </IconButton>
         )}
-        <Typography id={titleId} component="h2" sx={{ flex: 1, fontSize: dropdown ? 17 : 20, fontWeight: 600, lineHeight: "normal", color: tokens.bleuFonce }}>
+        <Typography id={titleId} component="h2" sx={{ flex: 1, minWidth: 0, fontSize: dropdown ? 17 : 20, fontWeight: 600, lineHeight: "normal", color: tokens.bleuFonce }}>
           {title}
         </Typography>
         {actions}
