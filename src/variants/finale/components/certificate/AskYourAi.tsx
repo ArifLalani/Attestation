@@ -254,7 +254,7 @@ export function AskYourAi() {
         <Typography component="p" className="ask-ai-link" aria-hidden sx={{ display: "flex", alignItems: "center", gap: 0.75, fontSize: { xs: 10.5, md: 12 }, fontWeight: 600, letterSpacing: { xs: "0.04em", sm: "0.08em" }, whiteSpace: "nowrap", textTransform: "uppercase", color: "#6dd3c1", "& svg": { transition: "transform 150ms ease" } }}>
           <AutoAwesome sx={{ fontSize: 15 }} />
           {t("eyebrow")}
-          <ChevronRight sx={{ fontSize: 18, ml: -0.5 }} />
+          <ChevronRight sx={{ fontSize: 16, ml: -0.5 }} />
         </Typography>
         <Typography sx={{ display: { xs: "none", sm: "block" }, fontSize: 14, lineHeight: 1.6, color: "rgba(255, 255, 255, 0.82)" }}>Choisissez votre IA et une question : elle lit cette page ({reads}) et vous répond en quelques secondes.</Typography>
       </Box>

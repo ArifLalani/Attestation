@@ -82,7 +82,7 @@ export function LearnMoreContent({ view, inline = false, onSource }: { view: Sco
                     )}
                   </Box>
                   <Typography sx={{ fontSize: 14, fontWeight: 600, lineHeight: 1.5, whiteSpace: "nowrap" }}>{t("count", { count: formatCount(count) })}</Typography>
-                  {onSource && <Chevron sx={{ mr: -0.5 }} />}
+                  {onSource && <Chevron color={tokens.gris} sx={{ mr: -0.5 }} />}
                 </Box>
                 <Box sx={{ height: 6, borderRadius: "3px", bgcolor: tokens.grisClair1, overflow: "hidden" }}>
                   <Box sx={{ height: "100%", width: `${(count / largest) * 100}%`, bgcolor: verified ? tokens.vertOs : tokens.bleu400, borderRadius: "3px" }} />

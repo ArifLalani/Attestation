@@ -556,7 +556,7 @@ export function ReviewCard({ review, onReport, framed = true, outlined = false, 
             sx={{ ...quietActionSx, ml: "auto", gap: 0.25, pr: 0.5, color: tokens.bleu600, "&:hover": { bgcolor: tokens.bleu5 } }}
           >
             {t("details")}
-            <Chevron />
+            <Chevron color="inherit" />
           </ButtonBase>
         </ReviewActions>
       </Box>

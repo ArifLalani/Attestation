@@ -64,7 +64,7 @@ export function OpenStatus({ hours, split = false, dot = false, clock = false, b
       {/* A clock in the status colour (green open, orange closed), as on the hero card (2026-11-25). */}
       <ScheduleOutlined aria-hidden sx={{ fontSize: 20, color, flexShrink: 0 }} />
       <Typography sx={{ fontSize: 14, fontWeight: 600, color, lineHeight: "normal", whiteSpace: "nowrap" }}>{label}</Typography>
-      {boxed && <ChevronRight aria-hidden sx={{ fontSize: 20, color, mx: "-2px" }} />}
+      {boxed && <ChevronRight aria-hidden sx={{ fontSize: 16, color, mx: "-1px" }} />}
     </Box>
   );
 }

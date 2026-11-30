@@ -225,7 +225,7 @@ function DefinitionPage({ name, review, view, heading, focus, onGo, back }: { na
                 sx={{ display: "inline-flex", alignItems: "center", gap: 0.25, minHeight: 36, pl: 1.5, pr: 1, borderRadius: "8px", border: `1px solid ${tokens.grisMoyen1}`, fontFamily: "inherit", fontSize: 14, fontWeight: 500, color: tokens.bleuFonce, "&:hover": { bgcolor: tokens.grisClair1 }, ...focusSx }}
               >
                 {t(`label.${key}`)}
-                <Chevron />
+                <Chevron color="inherit" />
               </ButtonBase>
             ))}
           </Box>
@@ -281,7 +281,7 @@ function DefinitionList({ current, onGo, compact }: { current: DefinitionKey | n
                     }}
                   >
                     {t(`label.${key}`)}
-                    {!compact && <Chevron />}
+                    {!compact && <Chevron color={tokens.gris} />}
                   </ButtonBase>
                 </Box>
               );

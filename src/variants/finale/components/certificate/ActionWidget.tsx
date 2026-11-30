@@ -249,7 +249,7 @@ function CardContent({ onDone, titleId, onLearnMore }: { onDone: () => void; tit
           <Box component="span" sx={{ flex: 1, textAlign: "left", fontSize: 14, fontWeight: 500, color: tokens.bleuFonce, whiteSpace: "nowrap" }}>{t("learnTitle")}</Box>
           <Box component="span" sx={{ display: "inline-flex", alignItems: "center", fontSize: 14, fontWeight: 600, color: tokens.bleu600 }}>
             {t("learnMore")}
-            <Chevron />
+            <Chevron color="inherit" />
           </Box>
         </ButtonBase>
 
@@ -263,7 +263,7 @@ function CardContent({ onDone, titleId, onLearnMore }: { onDone: () => void; tit
           <OpenStatus hours={agency.hours} />
           <Box component="span" sx={{ display: "inline-flex", alignItems: "center", fontSize: 14, fontWeight: 600, color: tokens.bleu600 }}>
             {t("hours")}
-            <Chevron />
+            <Chevron color="inherit" />
           </Box>
         </ButtonBase>
         )}

@@ -292,7 +292,7 @@ export function GroupAgencies() {
                           aria-label={`Voir les ${tr(`views.${view}`)} (${formatCount(count)}) de ${open.name}`}
                           sx={{ position: "absolute", inset: 0, borderRadius: "8px", "&:hover": { bgcolor: "rgba(44, 149, 255, 0.06)" }, ...focusSx }}
                         />
-                        <Chevron sx={{ position: "absolute", right: 2, top: "50%", mt: "-10px", pointerEvents: "none", transition: "transform 150ms ease" }} />
+                        <Chevron sx={{ position: "absolute", right: 2, top: "50%", mt: "-8px", pointerEvents: "none", transition: "transform 150ms ease" }} />
                         <Typography component="dt" sx={{ pointerEvents: "none", whiteSpace: "nowrap", fontSize: 12, fontWeight: 600, color: view === "controle" ? tokens.vertOs : tokens.gris }}>{`${tr(`views.${view}`)} (${formatCount(count)})`}</Typography>
                         <Box component="dd" sx={{ pointerEvents: "none", m: 0, display: "flex", alignItems: "center", gap: 0.25, fontSize: 20, fontWeight: 700, lineHeight: 1.2, color }}>
                           {average !== null ? <>{formatScore(average)}<Rating value={displayScore(average)} precision={0.1} readOnly aria-hidden icon={<StarRounded fontSize="inherit" />} emptyIcon={<StarRounded fontSize="inherit" />} sx={{ ml: 0.5, fontSize: 16, "& .MuiRating-iconFilled": { color: tokens.rating }, "& .MuiRating-iconEmpty": { color: "#8ea6ba", opacity: 0.48 } }} /></> : "—"}

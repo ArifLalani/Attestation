@@ -74,7 +74,7 @@ const websiteHost = (url: string) => {
 const infoLinesSx = {
   "& .line-chevron, & .line-detail": { display: { xs: "none", md: "inline" } },
   "& .line-detail": { color: "#456379" },
-  "& .line-chevron": { ml: "auto", flexShrink: 0, color: "#456379", fontSize: "20px !important" },
+  "& .line-chevron": { ml: "auto", flexShrink: 0, color: "#456379", fontSize: "16px !important" },
   "& > a, & > div > a": {
     display: { md: "flex" }, width: { md: "100%" }, gap: { md: 1.25 }, py: { md: 1.5 },
     borderBottom: { md: "1px solid #c3d3e3" }, fontSize: { md: 15 }, "& .MuiSvgIcon-root": { fontSize: { md: 20 } },

@@ -67,7 +67,7 @@ function OptionList({ options, onClose }: { options: ContactOption[]; onClose: (
               <Typography sx={{ fontSize: 16, fontWeight: 600, lineHeight: 1.3 }}>{option.label}</Typography>
               <Typography sx={{ fontSize: 14, lineHeight: 1.3, color: tokens.gris, overflowWrap: "anywhere" }}>{option.detail}</Typography>
             </Box>
-            <Chevron />
+            <Chevron color={tokens.gris} />
           </ButtonBase>
         </li>
       ))}
