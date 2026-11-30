@@ -259,6 +259,7 @@
       "collaborator": "La personne de l’agence qui a envoyé le questionnaire au client.",
       "agency": "{group} est un groupe qui réunit plusieurs agences. Chaque avis est rattaché à l’agence du groupe qui a accompagné le client : il compte dans la note de cette agence et dans celle du groupe. Chaque agence a aussi sa propre page, avec ses avis, ses horaires et son adresse.",
       "agencyNote": "{name} fait partie du groupe {group}.",
+      "agencyNoteLink": "<link>{name}</link> fait partie du groupe {group}.",
       "questionnaireTypes": {
         "controle": "Certifié",
         "simple": "Interne",

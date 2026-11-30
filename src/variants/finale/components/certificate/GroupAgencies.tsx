@@ -152,6 +152,18 @@ export function GroupAgencies() {
     window.setTimeout(() => goToSection("avis"), 350);
   };
 
+  // An agency's name in a review's details (2026-11-30) opens its sheet here.
+  useEffect(() => {
+    const open = (event: Event) => {
+      const id = (event as CustomEvent<{ id: string }>).detail.id;
+      if (!locations.some((location) => location.id === id)) return;
+      event.preventDefault();
+      setOpenId(id);
+    };
+    window.addEventListener("open-agency", open);
+    return () => window.removeEventListener("open-agency", open);
+  }, [locations]);
+
   useEffect(() => {
     const observer = new IntersectionObserver(([entry]) => {
       if (entry.isIntersecting) { setMapVisible(true); observer.disconnect(); }

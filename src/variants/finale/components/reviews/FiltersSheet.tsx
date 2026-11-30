@@ -106,7 +106,7 @@ export function FiltersSheet() {
   };
   const cancel = () => setPanel(null);
   // Over Tous les avis (2026-11-30): a back arrow to it, and the X closes both.
-  const { stacked, closeAll } = useSheetStack(open, cancel);
+  const { stacked, closeAll, layer } = useSheetStack(open, cancel);
   // The team scores in the picker follow the type chosen in the draft.
   const draftView = draft.type === "controle" ? ("controle" as const) : ("global" as const);
 
@@ -320,6 +320,7 @@ export function FiltersSheet() {
         <Drawer
           anchor="right"
           open={open}
+          sx={{ zIndex: (theme) => theme.zIndex.drawer + layer }}
           // Échap on the team page goes back to the filters; otherwise it closes (undoing), like the X and the backdrop.
           onClose={(_event, reason) => (reason === "escapeKeyDown" && page !== "filters" ? setPage("filters") : cancel())}
           slotProps={{
@@ -341,6 +342,7 @@ export function FiltersSheet() {
           onClose={cancel}
           onOpen={() => {}}
           disableSwipeToOpen
+          sx={{ zIndex: (theme) => theme.zIndex.drawer + layer }}
           slotProps={{
             paper: { role: "dialog", "aria-modal": true, "aria-labelledby": titleId, sx: { borderTopLeftRadius: 20, borderTopRightRadius: 20, overflow: "hidden", maxWidth: 640, mx: "auto" } },
           }}

@@ -150,25 +150,6 @@ function shiftAverage(reviews: Review[], average: number): Review[] {
 
 const coreRealEstate = ["transaction", "gestion-locative", "copropriete"];
 
-/**
- * Case 10 (2026-11-30): a whole network’s tens of thousands of reviews, made from the demo’s 2 500. Each one is used again
- * with the date and author of another, so copies never sit together in the list. About one in seven moves to one of the
- * network’s other activities. No team: a network has no single team, so no review is linked to a person.
- */
-function deriveNetwork(count: number, average: number, activities: string[]): AgencyDataset {
-  const source = getAgencyDataset(getAgency(mainAgencyId)!).reviews;
-  const n = source.length;
-  const more = companyActivities({ activities } as Agency).filter((activity) => !coreRealEstate.includes(activity.id));
-  const reviews: Review[] = [];
-  for (let i = 0; i < count; i++) {
-    const round = Math.floor(i / n);
-    const review = source[i % n];
-    const other = source[(i * 7919 + round * 104729) % n];
-    const copy: Review = { ...review, id: `${review.id}-n${i}`, daysAgo: other.daysAgo, authorName: round ? source[(i * 104729 + round * 7919 + 13) % n].authorName : review.authorName, collaboratorId: undefined, reply: undefined };
-    reviews.push(more.length && (i * 2654435761 >>> 0) % 100 < 14 ? assignActivity(copy, more, i) : copy);
-  }
-  return { team: [], reviews: shiftAverage(reviews, average) };
-}
 
 const lbi = getAgency(mainAgencyId)!;
 const lbiTeam = () => getAgencyDataset(lbi).team;
@@ -297,8 +278,19 @@ const nestennDemoPlaces: [string, string, string, string, string, number, number
       slug.replace(/^demo-/, "").replace(/-/g, ""), lat + offset[0], lng + offset[1], nestennPlaces[n % nestennPlaces.length][0]];
   }));
 
-/** The group's reviews from agencies not listed on the demo (the network has 400+): one label in the filter and the details. */
-const nestennNetwork = { id: "nestenn-reseau", label: "Autres agences du réseau" };
+/**
+ * How many reviews each agency has (2026-11-30): every one of the group's 70 000 reviews belongs to one of its agencies
+ * (no « Autres agences du réseau »), between about 120 and 440 each, adding up to exactly 70 000.
+ */
+const nestennTotal = 70000;
+const nestennCounts = (() => {
+  const raw = Array.from({ length: nestennPlaces.length + nestennDemoPlaces.length }, (_, i) => 120 + ((i * 37) % 320));
+  const sum = raw.reduce((a, b) => a + b, 0);
+  const counts = raw.map((value) => Math.floor((value * nestennTotal) / sum));
+  let left = nestennTotal - counts.reduce((a, b) => a + b, 0);
+  for (let i = 0; left > 0; i = (i + 1) % counts.length, left--) counts[i]++;
+  return counts;
+})();
 
 /** Each Nestenn agency's reviews, the same on the group's page and on the agency's own page (computed once). */
 const nestennData = new Map<string, AgencyDataset>();
@@ -308,23 +300,16 @@ function nestennDataset(agency: Agency): AgencyDataset | undefined {
   if (real < 0 && demo < 0) return undefined;
   const index = real >= 0 ? real : nestennPlaces.length + demo;
   if (!nestennData.has(agency.id)) {
-    const { team, reviews } = derive(40 + ((index * 37) % 160), 4.1 + ((index * 3) % 8) / 10, [], 10 + index, agency.activities);
+    const { team, reviews } = derive(nestennCounts[index], 4.25 + ((index * 3) % 8) / 10, [], 10 + index, agency.activities);
     // Each review knows its agency (2026-11-30): the group's agency filter and « Agence » in the review details.
     nestennData.set(agency.id, { team, reviews: reviews.map((review) => ({ ...review, agencyId: agency.id })) });
   }
   return nestennData.get(agency.id);
 }
 
-/**
- * The group's 70 000 reviews (2026-11-30): each listed agency's own reviews (the same as on its page), then the rest of
- * the network's, rated so the whole lands on the group's average.
- */
-function nestennGroupDataset(agencies: Agency[], total: number, average: number): AgencyDataset {
-  const own = agencies.flatMap((item) => nestennDataset(item)?.reviews ?? []);
-  const rest = total - own.length;
-  const target = (average * total - own.reduce((sum, review) => sum + review.rating, 0)) / rest;
-  const network = deriveNetwork(rest, target, nestennActivities).reviews.map((review) => ({ ...review, agencyId: nestennNetwork.id }));
-  return { team: [], reviews: [...own, ...network] };
+/** The group's 70 000 reviews (2026-11-30): its agencies' own reviews, the same as on each agency's page. */
+function nestennGroupDataset(agencies: Agency[]): AgencyDataset {
+  return { team: [], reviews: agencies.flatMap((item) => nestennDataset(item)?.reviews ?? []) };
 }
 const nestennPage = (agency: Agency) => (agency.id.startsWith("nestenn-") ? `/fr-fr/variantes/finale/cas/10-${agency.id}` : undefined);
 
@@ -433,7 +418,7 @@ export function buildCase(slug: string): UseCase | null {
       const { agency, agencies, demo } = nestenn();
       return {
         slug, title: "Cas 10 · Nestenn Immobilier (réseau)", sector: "immobilier", agency, extraAgencies: [...agencies, ...demo], group: true,
-        dataset: nestennGroupDataset([...agencies, ...demo], 70000, 4.6), network: nestennNetwork,
+        dataset: nestennGroupDataset([...agencies, ...demo]),
         rates: { satisfaction: 93.7, recommendation: 93.9 },
         // Their slogan from nestenn.com (user’s choice, 2026-11-30).
         hero: { kicker: "Plus de 400 agences. De vraies expériences.", tagline: "Bien estimer pour mieux décider." },

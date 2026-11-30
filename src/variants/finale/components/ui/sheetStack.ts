@@ -39,6 +39,8 @@ export function useSheetStack(open: boolean, onClose: () => void) {
   return {
     /** Opened over another sheet. */
     stacked: index > 0,
+    /** Its place in the stack: a sheet opened later always sits above (some sheets stay in the page while closed). */
+    layer: Math.max(0, index),
     /** Closes this sheet and every one under it (the top one first). */
     closeAll: () => [...stack].reverse().forEach((entry) => entry.close()),
   };

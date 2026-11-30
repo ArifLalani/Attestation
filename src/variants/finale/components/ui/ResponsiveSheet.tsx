@@ -67,7 +67,7 @@ export function ResponsiveSheet({ open, onClose, title, closeLabel, actions, hea
   const sideSheet = desktop && (side || !anchorEl);
   const dropdown = desktop && !side && Boolean(anchorEl);
   // Over another sheet (2026-11-30): a back arrow (closes just this one) and the X (closes them all).
-  const { stacked: onTop, closeAll } = useSheetStack(open, onClose);
+  const { stacked: onTop, closeAll, layer } = useSheetStack(open, onClose);
   const back = onBack ?? (onTop && !dropdown ? onClose : undefined);
   const showClose = !hideClose || (onTop && !dropdown);
   const close = onTop && !dropdown ? closeAll : onClose;
@@ -142,7 +142,7 @@ export function ResponsiveSheet({ open, onClose, title, closeLabel, actions, hea
       <Drawer
         anchor="right"
         open={open}
-        sx={under ? { zIndex: (theme) => theme.zIndex.drawer - 1 } : undefined}
+        sx={{ zIndex: (theme) => (under ? theme.zIndex.drawer - 1 : theme.zIndex.drawer + layer) }}
         onClose={(_event, reason) => (reason === "escapeKeyDown" && subOpen ? sub?.onBack() : onClose())}
         slotProps={{
           backdrop: { sx: { bgcolor: stacked ? "transparent" : "rgba(4, 27, 68, 0.18)" } },
@@ -189,7 +189,7 @@ export function ResponsiveSheet({ open, onClose, title, closeLabel, actions, hea
       onClose={onClose}
       onOpen={() => {}}
       disableSwipeToOpen
-      sx={under ? { zIndex: (theme) => theme.zIndex.drawer - 1 } : undefined}
+      sx={{ zIndex: (theme) => (under ? theme.zIndex.drawer - 1 : theme.zIndex.drawer + layer) }}
       aria-labelledby={titleId}
       slotProps={{ paper: { role: "dialog", "aria-modal": true, "aria-labelledby": titleId, sx: { borderTopLeftRadius: 20, borderTopRightRadius: 20, overflow: "hidden", maxWidth: 640, mx: "auto" } } }}
     >

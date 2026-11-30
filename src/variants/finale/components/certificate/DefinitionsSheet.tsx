@@ -1,6 +1,7 @@
 "use client";
 
 import Box from "@mui/material/Box";
+import Link from "@mui/material/Link";
 import ButtonBase from "@mui/material/ButtonBase";
 import IconButton from "@mui/material/IconButton";
 import ArrowBackRounded from "@mui/icons-material/ArrowBackRounded";
@@ -50,14 +51,21 @@ function startAtTop(node: HTMLElement | null) {
 const focusSx = { "&.Mui-focusVisible": { outline: `2px solid ${tokens.bleu600}`, outlineOffset: -2 } } as const;
 
 /** This review's value for a definition (« Pour cet avis »), when the sheet was opened from a review. */
-function useReviewValue(review: Review | undefined, key: DefinitionKey): { value: string; note?: string; rows?: { label: string; value: string }[] } | null {
+function useReviewValue(review: Review | undefined, key: DefinitionKey): { value: string; note?: React.ReactNode; rows?: { label: string; value: string }[] } | null {
   const t = useTranslations("VarianteFinale.help");
   const tr = useTranslations("Reviews");
   const ts = useTranslations("SourceNames");
   const tp = useTranslations("Platforms");
   const td = useTranslations("VarianteFinale.definitions");
   const { team, agency } = useCertificate();
-  const { agencyName } = useCaseData();
+  const { agencyName, agencyById, useCase } = useCaseData();
+  /** The group's page opens the agency's sheet; elsewhere, its own page. */
+  const openAgency = (id: string) => {
+    const handled = !window.dispatchEvent(new CustomEvent("open-agency", { detail: { id }, cancelable: true }));
+    const place = agencyById(id);
+    const page = place ? useCase?.pageOf?.(place) : undefined;
+    if (!handled && page) window.location.assign(page);
+  };
   if (!review) return null;
   const survey = review.survey;
   const activity = activityLabel(review.activity);
@@ -82,7 +90,9 @@ function useReviewValue(review: Review | undefined, key: DefinitionKey): { value
       return person ? { value: person.name, note: t("collaborator", { name: person.name }) } : null;
     case "agency": {
       const name = agencyName(review.agencyId);
-      return name ? { value: name, note: td("agencyNote", { name, group: agency.name }) } : null;
+      if (!name) return null;
+      // Its name opens the agency's sheet (2026-11-30); on that agency's own page it is just text.
+      return { value: name, note: review.agencyId === agency.id ? td("agencyNote", { name, group: agency.name }) : td.rich("agencyNoteLink", { name, group: agency.name, link: (chunks) => <Link component="button" onClick={() => openAgency(review.agencyId!)} sx={{ font: "inherit", fontWeight: 600, color: tokens.bleu600, verticalAlign: "baseline", textAlign: "left" }}>{chunks}</Link> }) };
     }
     case "number":
       return { value: review.reviewNumber };
