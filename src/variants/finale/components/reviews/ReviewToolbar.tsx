@@ -44,7 +44,7 @@ const divider = <Box component="span" aria-hidden sx={{ width: "1px", height: 22
  * Phones again: tapping the search gives it the whole pill (Filtres and the sort step aside) with a × that ends the typing;
  * leaving the field does the same. What was typed stays as the search.
  */
-export function ReviewSearchBar() {
+export function ReviewSearchBar({ compact = false }: { /** Icons only at every width (the Tous les avis sheet: the sort is a chip under the bar). */ compact?: boolean } = {}) {
   const t = useTranslations("Reviews");
   const tv = useTranslations("VarianteFinale.reviews");
   const { filters, reviewSort, openPanel } = useCertificate();
@@ -72,23 +72,23 @@ export function ReviewSearchBar() {
       ) : (
         <>
           {divider}
-          <ButtonBase onClick={() => openPanel("filters")} aria-label={active ? t("filtersActive", { count: active }) : t("filters")} sx={inBarButtonSx}>
+          <ButtonBase onClick={() => openPanel("filters")} aria-label={active ? t("filtersActive", { count: active }) : t("filters")} sx={compact ? { ...inBarButtonSx, px: 0 } : inBarButtonSx}>
             <FigmaIcon name="funnel" />
-            <Box component="span" sx={{ display: { xs: "none", sm: "inline" } }}>{t("filters")}</Box>
+            <Box component="span" sx={{ display: compact ? "none" : { xs: "none", sm: "inline" } }}>{t("filters")}</Box>
             {active > 0 && (
               <>
                 {/* Phones: a red dot on the funnel. Wider screens: the number, in red. */}
-                <Box component="span" aria-hidden sx={{ display: { xs: "block", sm: "none" }, position: "absolute", top: 6, right: 6, width: 8, height: 8, borderRadius: "50%", bgcolor: tokens.errorMain, boxShadow: `0 0 0 2px ${tokens.grisClair1}` }} />
-                <Box component="span" aria-hidden sx={{ display: { xs: "none", sm: "inline-grid" }, placeItems: "center", minWidth: 18, height: 18, px: "4px", borderRadius: "9px", bgcolor: tokens.errorMain, color: tokens.blanc, fontSize: 11, fontWeight: 700 }}>
+                <Box component="span" aria-hidden sx={{ display: compact ? "block" : { xs: "block", sm: "none" }, position: "absolute", top: 6, right: 6, width: 8, height: 8, borderRadius: "50%", bgcolor: tokens.errorMain, boxShadow: `0 0 0 2px ${tokens.grisClair1}` }} />
+                <Box component="span" aria-hidden sx={{ display: compact ? "none" : { xs: "none", sm: "inline-grid" }, placeItems: "center", minWidth: 18, height: 18, px: "4px", borderRadius: "9px", bgcolor: tokens.errorMain, color: tokens.blanc, fontSize: 11, fontWeight: 700 }}>
                   {active}
                 </Box>
               </>
             )}
           </ButtonBase>
-          <Box component="span" sx={{ display: { xs: "none", sm: "flex" } }}>{divider}</Box>
-          <ButtonBase onClick={() => openPanel("sort")} aria-haspopup="listbox" aria-label={`${t("sort")} : ${tv(`sortShort.${reviewSort}`)}`} sx={inBarButtonSx}>
+          <Box component="span" sx={{ display: compact ? "flex" : { xs: "none", sm: "flex" } }}>{divider}</Box>
+          <ButtonBase onClick={() => openPanel("sort")} aria-haspopup="listbox" aria-label={`${t("sort")} : ${tv(`sortShort.${reviewSort}`)}`} sx={compact ? { ...inBarButtonSx, px: 0 } : inBarButtonSx}>
             <FigmaIcon name="sort-ascending" />
-            <Box component="span" sx={{ display: { xs: "none", sm: "inline" } }}>{tv(`sortShort.${reviewSort}`)}</Box>
+            <Box component="span" sx={{ display: compact ? "none" : { xs: "none", sm: "inline" } }}>{tv(`sortShort.${reviewSort}`)}</Box>
           </ButtonBase>
         </>
       )}
@@ -100,9 +100,10 @@ export function ReviewSearchBar() {
  * The number of reviews shown (tap: back to the start of the section) and a removable chip per active filter.
  * Under the search in the Avis card; it stays under the pinned search line while reading the reviews.
  */
-export function ReviewFilterSummary() {
+export function ReviewFilterSummary({ showSort = false }: { /** The current sort as a chip beside the count (opens Trier par). */ showSort?: boolean } = {}) {
   const t = useTranslations("Reviews");
-  const { reviews, filters, goToSection } = useCertificate();
+  const { reviews, filters, goToSection, reviewSort, openPanel } = useCertificate();
+  const tv = useTranslations("VarianteFinale.reviews");
   const count = useMemo(() => applyFilters(reviews, filters).length, [reviews, filters]);
   // Always one line: the count stays on the left, the chips slide sideways; a soft fade shows there are more on that side.
   const scrollerRef = useRef<HTMLDivElement>(null);
@@ -135,6 +136,17 @@ export function ReviewFilterSummary() {
       >
         <span aria-live="polite">{t("count", { count: formatCount(count) })}</span>
       </ButtonBase>
+      {showSort && (
+        <ButtonBase
+          onClick={() => openPanel("sort")}
+          aria-haspopup="dialog"
+          aria-label={`${t("sort")} : ${tv(`sortShort.${reviewSort}`)}`}
+          sx={{ flexShrink: 0, gap: 0.5, height: 28, px: 1, borderRadius: "6px", border: `1px solid ${tokens.grisMoyen1}`, bgcolor: tokens.blanc, fontFamily: "inherit", fontSize: 14, fontWeight: 600, color: tokens.bleuFonce, whiteSpace: "nowrap", "&:hover": { bgcolor: tokens.bleu10 }, "& img, & svg": { width: 16, height: 16 }, ...focusSx }}
+        >
+          <FigmaIcon name="sort-ascending" size={16} />
+          {tv(`sortShort.${reviewSort}`)}
+        </ButtonBase>
+      )}
       <Box
         ref={scrollerRef}
         sx={{
