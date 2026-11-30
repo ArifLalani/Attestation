@@ -236,7 +236,7 @@ function LocationAgencies() {
           {!single && (
             <Box sx={{ display: "flex", flexDirection: "column", gap: 1, mt: { md: "auto" }, pt: 0.5 }}>
               <CtaButton variant="secondary" onClick={() => setAllOpen(true)} aria-haspopup="dialog" sx={{ px: 2 }}>
-                {`Voir toutes les ${sector.places} (${formatCount(locations.length)})`}
+                {`Voir ${sector.place === "agence" ? "toutes" : "tous"} les ${sector.places} dans mon réseau (${formatCount(locations.length)})`}
               </CtaButton>
             </Box>
           )}
