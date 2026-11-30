@@ -11,7 +11,25 @@ import { FigmaIcon } from "@/variants/finale/components/ui/FigmaIcon";
 import { opinionSystemLinks } from "@/data/opinionSystem";
 import { tokens } from "@/theme/theme";
 import { emptyFilters, useCertificate } from "@/components/certificate/CertificateContext";
+import { useCaseData } from "@/variants/finale/cases";
 import { CardTitle } from "./ReputationCard";
+
+const percent = (value: number) => `${value.toLocaleString("fr-FR", { maximumFractionDigits: 1 })} %`;
+
+/** A figure, its label under it, then the bar: nothing shares a line, so nothing can be pushed out on narrow phones. */
+function Rate({ value, label }: { value: number; label: string }) {
+  return (
+    <Box sx={{ display: "flex", flexDirection: "column", gap: 0.75 }}>
+      <Box>
+        <Typography component="span" sx={{ display: "block", fontSize: 26, fontWeight: 700, lineHeight: 1.1, color: tokens.bleuFonce, whiteSpace: "nowrap" }}>{percent(value)}</Typography>
+        <Typography sx={{ mt: 0.25, fontSize: 12, lineHeight: 1.3, color: tokens.gris }}>{label}</Typography>
+      </Box>
+      <Box aria-hidden sx={{ height: 10, borderRadius: "5px", bgcolor: tokens.blanc, border: `1px solid ${tokens.grisMoyen1}`, overflow: "hidden" }}>
+        <Box sx={{ width: `${value}%`, height: "100%", borderRadius: "5px", background: `linear-gradient(90deg, ${tokens.bleu400}, ${tokens.vertOs})` }} />
+      </Box>
+    </Box>
+  );
+}
 
 const certifications = [
   { key: "nf", image: "/figma/nf-service.png", width: 48, height: 56 },
@@ -23,10 +41,14 @@ const certifications = [
 export function QualitySection() {
   const t = useTranslations("Quality");
   const { agency, reviews, goToSection, setFilters, setScoreCollaboratorId } = useCertificate();
-  const recommendation = useMemo(() => {
+  const { useCase } = useCaseData();
+  const computed = useMemo(() => {
     const surveys = reviews.filter((review) => review.status === "controle" && review.survey);
     return surveys.length ? Math.round(surveys.reduce((sum, review) => sum + review.survey!.recommendation, 0) / surveys.length) : null;
   }, [reviews]);
+  // Case 10 (2026-11-30): the client’s own figures, recommendation and satisfaction, when the case gives them.
+  const recommendation = useCase?.rates?.recommendation ?? computed;
+  const satisfaction = useCase?.rates?.satisfaction ?? null;
 
   return (
     <Box component="section" aria-labelledby="quality-title" sx={{ bgcolor: tokens.blanc, borderRadius: "20px", boxShadow: tokens.shadowCardSoft, px: { xs: 1.5, md: 2 }, py: { xs: 1.5, md: 2 }, display: "grid", gridTemplateColumns: { xs: "minmax(0, 1fr)", lg: "minmax(0, 1fr) minmax(0, 1fr)" }, columnGap: 4, rowGap: 2, alignItems: "start" }}>
@@ -42,15 +64,9 @@ export function QualitySection() {
         <Box sx={{ minWidth: 0, display: "flex", flexDirection: "column", gap: 0.75 }}>
           <Image src="/figma/os-logo.png" alt="Opinion System" width={119} height={48} unoptimized />
           <Typography sx={{ fontSize: 13, fontWeight: 600, color: tokens.vertOs, lineHeight: 1.35 }}>{t("verified")}</Typography>
-          {/* The figure, its label under it, then the bar: nothing shares a line, so nothing can be pushed out on narrow phones. */}
-          {recommendation !== null && <Box sx={{ display: "flex", flexDirection: "column", gap: 0.75, mt: 1 }}>
-            <Box>
-              <Typography component="span" sx={{ display: "block", fontSize: 26, fontWeight: 700, lineHeight: 1.1, color: tokens.bleuFonce, whiteSpace: "nowrap" }}>{recommendation}{"\u202f"}%</Typography>
-              <Typography sx={{ mt: 0.25, fontSize: 12, lineHeight: 1.3, color: tokens.gris }}>{t("recommendation")}</Typography>
-            </Box>
-            <Box aria-hidden sx={{ height: 10, borderRadius: "5px", bgcolor: tokens.blanc, border: `1px solid ${tokens.grisMoyen1}`, overflow: "hidden" }}>
-              <Box sx={{ width: `${recommendation}%`, height: "100%", borderRadius: "5px", background: `linear-gradient(90deg, ${tokens.bleu400}, ${tokens.vertOs})` }} />
-            </Box>
+          {(recommendation !== null || satisfaction !== null) && <Box sx={{ display: "flex", flexDirection: "column", gap: 1.5, mt: 1 }}>
+            {satisfaction !== null && <Rate value={satisfaction} label={t("satisfaction")} />}
+            {recommendation !== null && <Rate value={recommendation} label={t("recommendation")} />}
           </Box>}
         </Box>
       </Box>

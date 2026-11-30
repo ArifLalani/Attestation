@@ -27,6 +27,19 @@ const realEstate: Activity[] = [
   { id: "copropriete", label: "Gestion de copropriété", categories: [category("syndic", "Syndic")] },
 ];
 
+/**
+ * More real-estate activities (2026-11-30, Nestenn): a company has them only when its list names them, so the demo
+ * agencies without a list keep the three above.
+ */
+const realEstateQuestions = (third: string, fourth: string) => ["Prise en charge générale", "Compétence du conseiller", third, fourth, "Disponibilité du conseiller"];
+
+const realEstateMore: Activity[] = [
+  { id: "immobilier-luxe", label: "Immobilier de prestige", questions: realEstateQuestions("Discrétion", "Qualité de la présentation du bien"), categories: [category("luxe-vente", "Vente de prestige"), category("luxe-achat", "Achat de prestige")] },
+  { id: "immobilier-entreprise", label: "Immobilier d’entreprise", questions: realEstateQuestions("Compréhension de l’activité", "Négociation du bail"), categories: [category("local-commercial", "Local commercial"), category("bureaux", "Bureaux"), category("fonds-de-commerce", "Fonds de commerce")] },
+  { id: "viager", label: "Viager", questions: realEstateQuestions("Clarté des explications", "Accompagnement juridique"), categories: [category("viager-occupe", "Viager occupé"), category("viager-libre", "Viager libre")] },
+  { id: "conciergerie", label: "Conciergerie", questions: realEstateQuestions("Organisation du déménagement", "Qualité des partenaires"), categories: [category("demenagement", "Déménagement"), category("services-installation", "Services à l’installation")] },
+];
+
 const insuranceQuestions = (third: string, fourth: string) => ["Prise en charge générale", "Clarté des garanties", third, fourth, "Disponibilité du conseiller"];
 
 const insurance: Activity[] = [
@@ -61,7 +74,7 @@ export type ActivitySector = "immobilier" | "assurance" | "auto-ecole" | "servic
 
 /** Every activity a company of the sector can offer. */
 export const activityCatalogue: Record<ActivitySector, Activity[]> = {
-  immobilier: realEstate,
+  immobilier: [...realEstate, ...realEstateMore],
   assurance: insurance,
   "auto-ecole": drivingSchool,
   services: homeServices,

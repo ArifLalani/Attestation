@@ -165,6 +165,10 @@ export function ReputationCard() {
   // A one-person company (Case 3): the scores are that person’s, shown as chosen, with nothing else to pick.
   const solo = team.length === 1;
   const person = solo ? team[0] : team.find((member) => member.id === scoreCollaboratorId);
+  // No team (Cases 5 and 10, 2026-11-30): no Collaborateur field. With one field left, it takes the whole right half.
+  const showPerson = team.length > 0;
+  const showActivity = offered.length > 1;
+  const pair = showPerson && showActivity;
   const visible = summary.average !== null && isPublic(summary.count, agency.publicThreshold);
   const controle = scoreView === "controle";
   const accent = controle ? tokens.vertOs : tokens.bleu400;
@@ -201,11 +205,13 @@ export function ReputationCard() {
           <ViewToggle view={scoreView} counts={counts} onChange={setScoreView} />
         </Box>
         <Box aria-hidden sx={{ display: { xs: "none", lg: "block" } }} />
-        <Box sx={{ display: "grid", gap: 1.5, "& > *": { minHeight: 56, height: "100%" },
-          gridTemplateColumns: { xs: "minmax(0, 1fr)", sm: offered.length > 1 ? "minmax(0, 1fr) minmax(0, 1fr)" : "minmax(0, 1fr)", md: "minmax(0, 1fr) 1px minmax(0, 1fr)", lg: offered.length > 1 ? "minmax(0, 1fr) minmax(0, 1fr)" : "minmax(0, 1fr)" },
+        {(showPerson || showActivity) && <Box sx={{ display: "grid", gap: 1.5, "& > *": { minHeight: 56, height: "100%" },
+          gridTemplateColumns: pair
+            ? { xs: "minmax(0, 1fr)", sm: "minmax(0, 1fr) minmax(0, 1fr)", md: "minmax(0, 1fr) 1px minmax(0, 1fr)", lg: "minmax(0, 1fr) minmax(0, 1fr)" }
+            : "minmax(0, 1fr)",
           gridColumn: { md: "1 / -1", lg: "auto" }, columnGap: { md: 3, lg: 1.5 },
           "& > :nth-of-type(2)": { gridColumn: { md: 3, lg: "auto" } } }}>
-          <PickerField
+          {showPerson && <PickerField
             label="Collaborateur"
             person={person}
             emptyText={t("wholeTeam")}
@@ -215,8 +221,8 @@ export function ReputationCard() {
             readOnly={solo}
             dense
             opensSide
-          />
-          {offered.length > 1 && (
+          />}
+          {showActivity && (
             <PickerField
               label="Activité professionnelle"
               dense
@@ -230,7 +236,7 @@ export function ReputationCard() {
               expanded={activityOpen}
             />
           )}
-        </Box>
+        </Box>}
       </Box>
 
       <Box aria-hidden sx={{ height: "1px", bgcolor: tokens.grisMoyen1 }} />

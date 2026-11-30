@@ -10,7 +10,7 @@ import { createContext, useContext, useMemo } from "react";
 import { agencies as lbiAgencies, getAgency, mainAgencyId } from "@/data/agencies";
 import { getAgencyDataset, type AgencyDataset } from "@/data/reviews";
 import { assignActivity, companyActivities } from "@/data/activities";
-import type { Agency, Collaborator, Criterion, Review } from "@/data/types";
+import type { Agency, Collaborator, Criterion, Review, WeekHours } from "@/data/types";
 
 // ---------------------------------------------------------------------------------------------------------------------
 // Sectors: the words follow the client's trade (table agreed 2026-11-26).
@@ -134,13 +134,40 @@ function derive(count: number, average: number, team: Collaborator[], salt = 0, 
     const moved = { ...review, id: `${review.id}-c${salt}-${index}`, collaboratorId: linked, reply };
     return offered.length ? assignActivity(moved, offered, index + salt * 1000) : moved;
   });
+  return { team, reviews: shiftAverage(reviews, average) };
+}
+
+/** Moves every rating by the same step until the average lands on `average`. */
+function shiftAverage(reviews: Review[], average: number): Review[] {
   for (let pass = 0; pass < 12 && reviews.length; pass++) {
     const mean = reviews.reduce((sum, review) => sum + review.rating, 0) / reviews.length;
     const delta = average - mean;
     if (Math.abs(delta) < 0.02) break;
     reviews = reviews.map((review) => ({ ...review, rating: Math.min(5, Math.max(0.5, round1(review.rating + delta))) }));
   }
-  return { team, reviews };
+  return reviews;
+}
+
+const coreRealEstate = ["transaction", "gestion-locative", "copropriete"];
+
+/**
+ * Case 10 (2026-11-30): a whole network’s tens of thousands of reviews, made from the demo’s 2 500. Each one is used again
+ * with the date and author of another, so copies never sit together in the list. About one in seven moves to one of the
+ * network’s other activities. No team: a network has no single team, so no review is linked to a person.
+ */
+function deriveNetwork(count: number, average: number, activities: string[]): AgencyDataset {
+  const source = getAgencyDataset(getAgency(mainAgencyId)!).reviews;
+  const n = source.length;
+  const more = companyActivities({ activities } as Agency).filter((activity) => !coreRealEstate.includes(activity.id));
+  const reviews: Review[] = [];
+  for (let i = 0; i < count; i++) {
+    const round = Math.floor(i / n);
+    const review = source[i % n];
+    const other = source[(i * 7919 + round * 104729) % n];
+    const copy: Review = { ...review, id: `${review.id}-n${i}`, daysAgo: other.daysAgo, authorName: round ? source[(i * 104729 + round * 7919 + 13) % n].authorName : review.authorName, collaboratorId: undefined, reply: undefined };
+    reviews.push(more.length && (i * 2654435761 >>> 0) % 100 < 14 ? assignActivity(copy, more, i) : copy);
+  }
+  return { team: [], reviews: shiftAverage(reviews, average) };
 }
 
 const lbi = getAgency(mainAgencyId)!;
@@ -193,6 +220,8 @@ export interface UseCase {
   criterion?: Criterion;
   /** The review quoted in the hero without a photo, written for the sector (the demo reviews are about real estate). */
   quote?: { comment: string; authorName: string; productLabel: string; daysAgo: number };
+  /** The client’s own figures (Case 10), shown in Démarche Qualité instead of the ones worked out from the demo reviews. Percent. */
+  rates?: { satisfaction: number; recommendation: number };
 }
 
 const noPhotos = { coverPhoto: "", photos: [] as string[] };
@@ -202,6 +231,39 @@ const babychouActivities = ["garde-enfants", "sortie-ecole", "aide-devoirs"];
 const generaliActivities = ["assurance-auto", "assurance-habitation", "sante-prevoyance", "assurance-emprunteur", "sinistre"];
 const soloActivities = ["transaction", "gestion-locative"];
 const dubardActivities = ["permis-b", "conduite-accompagnee", "code", "permis-moto"];
+
+// Case 10 (2026-11-30): Nestenn Immobilier, a real network (nestenn.com), its head office at La Garde and five agencies
+// around Toulon. Photos and logo from nestenn.com (public/images/nestenn). Agency emails other than La Garde’s are guesses.
+const nestennActivities = [...coreRealEstate, "immobilier-luxe", "immobilier-entreprise", "viager", "conciergerie"];
+const nestennHours: WeekHours = [0, 1, 2, 3, 4].map((): [string, string][] => [["09:00", "12:00"], ["14:00", "19:00"]]).concat([[["09:00", "12:00"]], []]);
+const nestennPlaces: [string, string, string, string, string, number, number][] = [
+  ["la-garde", "La Garde", "245 Avenue Sadi Carnot, 83130 La Garde, France", "+33 4 94 31 45 01", "lagarde", 43.1243, 6.0118],
+  ["la-crau", "La Crau", "100 Avenue de Toulon, 83260 La Crau, France", "+33 4 89 29 12 52", "lacrau", 43.149, 6.0705],
+  ["le-pradet", "Le Pradet", "4 Rue Joseph Lantrua, 83220 Le Pradet, France", "+33 4 94 35 10 10", "lepradet", 43.1057, 6.0225],
+  ["la-seyne-sur-mer", "La Seyne-sur-Mer", "107 Avenue Pablo Neruda, 83500 La Seyne-sur-Mer, France", "+33 4 94 14 37 03", "laseyne", 43.096, 5.88],
+  ["la-londe-les-maures", "La Londe-les-Maures", "119 Avenue Albert Roux, 83250 La Londe-les-Maures, France", "+33 4 83 69 14 55", "lalonde", 43.1375, 6.2345],
+];
+
+function nestenn(): { agency: Agency; agencies: Agency[] } {
+  const common = {
+    sector: "Agence immobilière", website: "https://nestenn.com/", logo: "/images/nestenn/logo-square.png", hours: nestennHours, publicThreshold: 5,
+    socials: { linkedin: "https://fr.linkedin.com/company/nestennimmobilier", facebook: "https://www.facebook.com/137899622911242", instagram: "https://www.instagram.com/nestenn_france/" },
+  };
+  const agencies: Agency[] = nestennPlaces.map(([slug, city, address, phone, mailbox, lat, lng]) => ({
+    ...lbi, ...common, id: `nestenn-${slug}`, name: `Nestenn Immobilier ${city}`, city, address, phone, email: `${mailbox}@nestenn.com`, geo: { lat, lng },
+    coverPhoto: `/images/nestenn/agence-${slug}.jpg`, officePhoto: `/images/nestenn/agence-${slug}.jpg`, photos: [`/images/nestenn/agence-${slug}.jpg`],
+    memberSince: "janvier 2017", sisterAgencyIds: [], activities: coreRealEstate,
+  }));
+  const agency: Agency = {
+    ...lbi, ...common, id: "cas10", name: "Nestenn Immobilier", city: "La Garde", address: "1110 Chemin des Plantades, 83130 La Garde, France", geo: { lat: 43.1335, lng: 6.03 },
+    // Not on the site: the head office’s own phone and email. La Garde agency’s phone stands in.
+    phone: "+33 4 94 31 45 01", email: "contact@nestenn.com",
+    coverPhoto: "/images/nestenn/agence-la-garde.jpg", officePhoto: "/images/nestenn/groupe.jpg",
+    photos: ["/images/nestenn/agence-la-garde.jpg", "/images/nestenn/groupe.jpg", "/images/nestenn/expertise.jpg", "/images/nestenn/carrousel.jpg", "/images/nestenn/assistantes.jpg", "/images/nestenn/agence-la-crau.jpg"],
+    memberSince: "janvier 2017", sisterAgencyIds: agencies.map((item) => item.id), activities: nestennActivities,
+  };
+  return { agency, agencies };
+}
 
 /** Made-up people for a demo client outside real estate (the portraits are the demo's stock photos). */
 const person = (id: string, name: string, role: string, domain: string, photo: string): Collaborator => ({
@@ -275,6 +337,14 @@ export function buildCase(slug: string): UseCase | null {
     case "9-plus-de-5": {
       const more = extraAgencies();
       return { slug, title: "Cas 9 · Plus de 5 agences", sector: "immobilier", agency: { ...lbi, id: "cas9", sisterAgencyIds: [...lbi.sisterAgencyIds, ...more.map((item) => item.id)] }, dataset: getAgencyDataset(lbi), extraAgencies: more };
+    }
+    case "10-nestenn": {
+      const { agency, agencies } = nestenn();
+      return {
+        slug, title: "Cas 10 · Nestenn Immobilier (réseau)", sector: "immobilier", agency, extraAgencies: agencies,
+        dataset: deriveNetwork(70000, 4.6, nestennActivities),
+        rates: { satisfaction: 93.7, recommendation: 93.9 },
+      };
     }
     default:
       return null;
