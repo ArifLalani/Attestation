@@ -507,13 +507,16 @@ export function ReviewCard({ review, onReport, framed = true, outlined = false, 
         "@container review (max-width: 259px)": { "& .report-label": { display: "none" } },
       }}
     >
-      <ReviewHead review={review} />
+      {/* A wide card (desktop list, 2026-11-30): the stars, the type and the source sit at the top right, beside the author. */}
+      <Box sx={{ display: "flex", flexDirection: "column", gap: 1.5, "@container review (min-width: 640px)": { flexDirection: "row", justifyContent: "space-between", alignItems: "flex-start", gap: 2, "& .review-info": { alignItems: "flex-end" } } }}>
+        <ReviewHead review={review} />
 
-      <Box sx={{ display: "flex", flexDirection: "column", gap: 1 }}>
-        <RatingLine review={review} />
-        <Box sx={{ display: "flex", alignItems: "center", gap: iconGap, minWidth: 0, fontSize: 13, fontWeight: 500, lineHeight: 1.4, color: tokens.gris }}>
-          <SourceIcon review={review} size={16} alt={sourceAlt} />
-          <Box component="span" sx={{ minWidth: 0 }}>{sourceLine}</Box>
+        <Box className="review-info" sx={{ display: "flex", flexDirection: "column", gap: 1, minWidth: 0 }}>
+          <RatingLine review={review} />
+          <Box sx={{ display: "flex", alignItems: "center", gap: iconGap, minWidth: 0, fontSize: 13, fontWeight: 500, lineHeight: 1.4, color: tokens.gris }}>
+            <SourceIcon review={review} size={16} alt={sourceAlt} />
+            <Box component="span" sx={{ minWidth: 0 }}>{sourceLine}</Box>
+          </Box>
         </Box>
       </Box>
 
