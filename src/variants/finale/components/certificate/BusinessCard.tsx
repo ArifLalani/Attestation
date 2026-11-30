@@ -406,8 +406,9 @@ export function BusinessCard() {
         {/* Phones: the status, the address, then the website and the directions side by side.
             Desktop: one line each, with a thin divider and a chevron, straight on the glass (no panel). */}
         <Box sx={{ display: "flex", flexDirection: "column", alignItems: { xs: "flex-start", md: "stretch" }, gap: { xs: 1, md: 0 }, ...infoLinesSx }}>
-          {/* The status opens the Horaires sheet (today, the week, holidays and other exceptions). */}
-          <Link
+          {/* The status opens the Horaires sheet (today, the week, holidays and other exceptions).
+              A group (Case 10, 2026-11-30): no status here, each agency has its own hours, shown on its card in Nos agences. */}
+          {!useCase?.group && <Link
             href="#nos-agences"
             onClick={(event) => {
               event.preventDefault();
@@ -423,7 +424,7 @@ export function BusinessCard() {
             <OpenStatus hours={agency.hours} split clock />
             <Box component="span" sx={visuallyHidden}>{th("hoursLink")}</Box>
             <ChevronRight aria-hidden className="line-chevron" />
-          </Link>
+          </Link>}
           {/* Jumps to the map and hours in Nos Agences. */}
           <Link
             href="#nos-agences"

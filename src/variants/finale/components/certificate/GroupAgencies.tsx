@@ -191,6 +191,10 @@ export function GroupAgencies() {
                 <Box sx={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 0.5, p: { xs: 1.25, md: 1.5 } }}>
                   <Typography component="h3" sx={{ fontSize: { xs: 14, md: 15 }, fontWeight: 600, lineHeight: 1.25, color: tokens.bleuFonce }}>{headOffice ? `${location.name} · Siège` : location.name}</Typography>
                   <Typography sx={{ fontSize: 12.5, lineHeight: 1.35, color: tokens.gris, display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden" }}>{location.address.replace(/, France$/, "")}</Typography>
+                  {/* Its own hours (2026-11-30): a group's hero has no status, each agency shows it here. */}
+                  <Box sx={{ minWidth: 0, maxWidth: "100%", "& [role=status]": { flexWrap: "nowrap !important", alignItems: "flex-start !important" }, "& [role=status] > :not(svg)": { minWidth: 0 }, "& [role=status], & [role=status] *": { fontSize: "13px !important", whiteSpace: "normal !important" }, "& [role=status] svg": { fontSize: "16px !important", mt: "2px" } }}>
+                    <OpenStatus hours={location.hours} />
+                  </Box>
                   <Box sx={{ mt: "auto", pt: 0.5 }}><ScoreChip average={scores[location.id] ?? null} count={stats.count} /></Box>
                 </Box>
               </ButtonBase>

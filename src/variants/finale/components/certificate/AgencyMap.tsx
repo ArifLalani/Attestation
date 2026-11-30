@@ -42,7 +42,8 @@ export default function AgencyMap({ agencies, selectedId, onSelect, scores, lett
   const reduced = usePrefersReducedMotion();
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
-  const selected = agencies.find((agency) => agency.id === selectedId)!;
+  // A group's map (Case 10) has no agency selected once its sheet closes: nothing to fly to then.
+  const selected = agencies.find((agency) => agency.id === selectedId);
   const bounds = useMemo<[number, number, number, number]>(() => [
     Math.min(...agencies.map((agency) => agency.geo.lng)),
     Math.min(...agencies.map((agency) => agency.geo.lat)),
@@ -51,7 +52,7 @@ export default function AgencyMap({ agencies, selectedId, onSelect, scores, lett
   ], [agencies]);
 
   useEffect(() => {
-    map.current?.flyTo({ center: [selected.geo.lng, selected.geo.lat], duration: reduced ? 0 : 700 });
+    if (selected) map.current?.flyTo({ center: [selected.geo.lng, selected.geo.lat], duration: reduced ? 0 : 700 });
   }, [selected, reduced]);
 
   // Groups of agencies in screen space (the selected one is never grouped). Without clustering, one group per agency.
