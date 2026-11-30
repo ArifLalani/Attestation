@@ -17,8 +17,6 @@ import { tokens } from "@/theme/theme";
 import { emptyFilters, useCertificate } from "@/components/certificate/CertificateContext";
 import { CollaboratorPicker } from "./CollaboratorPicker";
 import { ActivityPicker } from "./ActivityPicker";
-import { AgencyAvatar, AgencyPicker } from "./AgencyPicker";
-import { useCaseData } from "@/variants/finale/cases";
 import { activitiesWithReviews, activityLabel } from "@/data/activities";
 import { DefinitionsSheet } from "./DefinitionsSheet";
 
@@ -140,27 +138,12 @@ export function ReputationCard() {
   const { agency, team, reviews, scoreView, setScoreView, scoreCollaboratorId, setScoreCollaboratorId, filters, setFilters, goToSection } = useCertificate();
   const [pickerOpen, setPickerOpen] = useState(false);
   const [activityOpen, setActivityOpen] = useState(false);
-  // A group (Case 10, 2026-11-30): « Agence » where Collaborateur sits for a single company. « Toutes les agences » is the
-  // group’s reviews (this page’s); one agency shows that agency’s own reviews. Only the score follows it, not the list below.
-  const { useCase, agencyById, datasetFor } = useCaseData();
-  const group = Boolean(useCase?.group);
-  const [scoreAgencyId, setScoreAgencyId] = useState<string>();
-  const [agencyOpen, setAgencyOpen] = useState(false);
-  const scoreAgency = group && scoreAgencyId ? agencyById(scoreAgencyId) : undefined;
-  const base = useMemo(() => (scoreAgency ? datasetFor(scoreAgency).reviews : reviews), [scoreAgency, datasetFor, reviews]);
   // 2026-11-27: the score also follows the activité professionnelle. It is the filters’ « Activité professionnelle »
   // (one setting, like the person and Collaborateur): one chosen here, or the ones chosen in the filters.
-  const offered = useMemo(() => activitiesWithReviews(scoreAgency ?? agency, base), [scoreAgency, agency, base]);
+  const offered = useMemo(() => activitiesWithReviews(agency, reviews), [agency, reviews]);
   const activityIds = useMemo(() => filters.activities ?? [], [filters.activities]);
   const scoreActivityId = activityIds.length === 1 ? activityIds[0] : undefined;
-  const scoped = useMemo(() => (activityIds.length ? base.filter((review) => activityIds.includes(review.activity)) : base), [base, activityIds]);
-  const setScoreAgency = (id: string | undefined) => {
-    setScoreAgencyId(id);
-    // An activity the chosen agency doesn't offer would leave no score: back to all activities.
-    const target = id ? agencyById(id) : agency;
-    const theirs = activitiesWithReviews(target ?? agency, target ? datasetFor(target).reviews : reviews).map((activity) => activity.id);
-    if (activityIds.some((activityId) => !theirs.includes(activityId))) setFilters({ ...filters, activities: [], products: [] });
-  };
+  const scoped = useMemo(() => (activityIds.length ? reviews.filter((review) => activityIds.includes(review.activity)) : reviews), [reviews, activityIds]);
   const setScoreActivity = (id: string | undefined) => {
     const keep = id ? offered.find((activity) => activity.id === id)?.categories.map((item) => item.id) ?? [] : null;
     setFilters({ ...filters, activities: id ? [id] : [], products: keep ? filters.products.filter((item) => keep.includes(item)) : filters.products });
@@ -185,8 +168,7 @@ export function ReputationCard() {
   // No team (Cases 5 and 10, 2026-11-30): no Collaborateur field. With one field left, it takes the whole right half.
   const showPerson = team.length > 0;
   const showActivity = offered.length > 1;
-  const showPlace = group;
-  const pair = (showPerson || showPlace) && showActivity;
+  const pair = showPerson && showActivity;
   const visible = summary.average !== null && isPublic(summary.count, agency.publicThreshold);
   const controle = scoreView === "controle";
   const accent = controle ? tokens.vertOs : tokens.bleu400;
@@ -223,7 +205,7 @@ export function ReputationCard() {
           <ViewToggle view={scoreView} counts={counts} onChange={setScoreView} />
         </Box>
         <Box aria-hidden sx={{ display: { xs: "none", lg: "block" } }} />
-        {(showPerson || showPlace || showActivity) && <Box sx={{ display: "grid", gap: 1.5, "& > *": { minHeight: 56, height: "100%" },
+        {(showPerson || showActivity) && <Box sx={{ display: "grid", gap: 1.5, "& > *": { minHeight: 56, height: "100%" },
           gridTemplateColumns: pair
             ? { xs: "minmax(0, 1fr)", sm: "minmax(0, 1fr) minmax(0, 1fr)", md: "minmax(0, 1fr) 1px minmax(0, 1fr)", lg: "minmax(0, 1fr) minmax(0, 1fr)" }
             : "minmax(0, 1fr)",
@@ -237,18 +219,6 @@ export function ReputationCard() {
             onClick={() => setPickerOpen(true)}
             expanded={pickerOpen}
             readOnly={solo}
-            dense
-            opensSide
-          />}
-          {showPlace && <PickerField
-            label="Agence"
-            // The city only (« La Crau »): the label already says Agence, and the group's name is the page's.
-            valueText={scoreAgency?.city}
-            emptyText="Toutes les agences"
-            leading={<AgencyAvatar agency={scoreAgency} />}
-            changeLabel="Changer d’agence"
-            onClick={() => setAgencyOpen(true)}
-            expanded={agencyOpen}
             dense
             opensSide
           />}
@@ -326,8 +296,6 @@ export function ReputationCard() {
                     <li key={stars}>
                       <ButtonBase
                         onClick={() => openBucket(stars)}
-                        // One agency of a group: its reviews are on its own page, not in the list below.
-                        disabled={Boolean(scoreAgency)}
                         aria-label={t("bucketLabel", { stars, count: formatCount(count) })}
                         sx={{ width: "100%", minHeight: 44, gap: 1.25, px: 0.5, mx: -0.5, borderRadius: "8px", "&:hover": { bgcolor: tokens.grisClair1 }, "&:hover .bucket-count": { textDecoration: "underline" } }}
                       >
@@ -355,7 +323,7 @@ export function ReputationCard() {
                             {share}&nbsp;%
                           </Typography>
                         </Box>
-                        {scoreAgency ? <Box aria-hidden sx={{ width: 16, flexShrink: 0 }} /> : <FigmaIcon name="chevron-right" />}
+                        <FigmaIcon name="chevron-right" />
                       </ButtonBase>
                     </li>
                   );
@@ -402,8 +370,7 @@ export function ReputationCard() {
         onSelect={setScoreCollaboratorId}
         view={scoreView}
       />
-      <ActivityPicker open={activityOpen} onClose={() => setActivityOpen(false)} selectedId={scoreActivityId} onSelect={setScoreActivity} view={scoreView} collaboratorId={scoreCollaboratorId} owner={scoreAgency} source={scoreAgency ? base : undefined} />
-      {group && <AgencyPicker open={agencyOpen} onClose={() => setAgencyOpen(false)} selectedId={scoreAgencyId} onSelect={setScoreAgency} view={scoreView} />}
+      <ActivityPicker open={activityOpen} onClose={() => setActivityOpen(false)} selectedId={scoreActivityId} onSelect={setScoreActivity} view={scoreView} collaboratorId={scoreCollaboratorId} />
       <DefinitionsSheet open={learnMoreOpen} onClose={() => setLearnMoreOpen(false)} initial={scoreView} view={scoreView} />
     </Box>
   );
