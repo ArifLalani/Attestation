@@ -53,7 +53,7 @@ export function AllReviewsSheet({ open, onClose, onReport }: { open: boolean; on
   const header = (
     <Box sx={{ px: 2, pt: 1.5, pb: 1, display: "flex", flexDirection: "column", gap: 1, borderBottom: `1px solid ${tokens.grisMoyen1}`, flexShrink: 0 }}>
       <ReviewSearchBar compact defaultSort="best" />
-      <ReviewFilterSummary />
+      <ReviewFilterSummary plain />
     </Box>
   );
 

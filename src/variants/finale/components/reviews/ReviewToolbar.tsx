@@ -103,7 +103,7 @@ export function ReviewSearchBar({ compact = false, defaultSort }: { /** Icons on
  * The number of reviews shown (tap: back to the start of the section) and a removable chip per active filter.
  * Under the search in the Avis card; it stays under the pinned search line while reading the reviews.
  */
-export function ReviewFilterSummary({ showSort = false, onCount }: { /** The current sort as a chip beside the count (opens Trier par). */ showSort?: boolean; /** The count opens something (the section: Tous les avis, 2026-11-30); in the sheet it is just the number. */ onCount?: () => void } = {}) {
+export function ReviewFilterSummary({ showSort = false, onCount, plain = false }: { /** The current sort as a chip beside the count (opens Trier par). */ showSort?: boolean; /** The count opens something (the section: Tous les avis, 2026-11-30); in the sheet it is just the number. */ onCount?: () => void; /** Just the number, not a button (inside Tous les avis, 2026-11-30). */ plain?: boolean } = {}) {
   const t = useTranslations("Reviews");
   const { reviews, filters, goToSection, reviewSort, openPanel } = useCertificate();
   const tv = useTranslations("VarianteFinale.reviews");
@@ -132,14 +132,20 @@ export function ReviewFilterSummary({ showSort = false, onCount }: { /** The cur
   const mask = `linear-gradient(to right, transparent 0, #000 ${fade.left ? 24 : 0}px, #000 calc(100% - ${fade.right ? 32 : 0}px), transparent 100%)`;
   return (
     <Box sx={{ display: "flex", alignItems: "center", gap: 1, minWidth: 0 }}>
-      <ButtonBase
-        onClick={onCount ?? (() => goToSection("avis"))}
-        aria-haspopup={onCount ? "dialog" : undefined}
-        aria-label={onCount ? `Voir tous les avis (${formatCount(count)})` : t("backToStart", { count: formatCount(count) })}
-        sx={{ flexShrink: 0, height: 28, px: 1.25, borderRadius: "6px", bgcolor: tokens.bleu10, fontFamily: "inherit", fontSize: 14, fontWeight: 600, color: tokens.bleuFonce, fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap", "&:hover": { bgcolor: tokens.bleu20 }, ...focusSx }}
-      >
-        <span aria-live="polite">{t("count", { count: formatCount(count) })}</span>
-      </ButtonBase>
+      {plain ? (
+        <Box component="span" sx={{ flexShrink: 0, display: "inline-flex", alignItems: "center", height: 28, px: 1.25, borderRadius: "6px", bgcolor: tokens.bleu10, fontSize: 14, fontWeight: 600, color: tokens.bleuFonce, fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap" }}>
+          <span aria-live="polite">{t("count", { count: formatCount(count) })}</span>
+        </Box>
+      ) : (
+        <ButtonBase
+          onClick={onCount ?? (() => goToSection("avis"))}
+          aria-haspopup={onCount ? "dialog" : undefined}
+          aria-label={onCount ? `Voir tous les avis (${formatCount(count)})` : t("backToStart", { count: formatCount(count) })}
+          sx={{ flexShrink: 0, height: 28, px: 1.25, borderRadius: "6px", bgcolor: tokens.bleu10, fontFamily: "inherit", fontSize: 14, fontWeight: 600, color: tokens.bleuFonce, fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap", "&:hover": { bgcolor: tokens.bleu20 }, ...focusSx }}
+        >
+          <span aria-live="polite">{t("count", { count: formatCount(count) })}</span>
+        </ButtonBase>
+        )}
       <Box
         ref={scrollerRef}
         sx={{
