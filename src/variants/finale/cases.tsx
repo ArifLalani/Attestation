@@ -222,6 +222,8 @@ export interface UseCase {
   quote?: { comment: string; authorName: string; productLabel: string; daysAgo: number };
   /** The client’s own figures (Case 10), shown in Démarche Qualité instead of the ones worked out from the demo reviews. Percent. */
   rates?: { satisfaction: number; recommendation: number };
+  /** The client’s own two lines over the hero photo (Case 10), instead of the sector’s. */
+  hero?: { kicker: string; tagline: string };
 }
 
 const noPhotos = { coverPhoto: "", photos: [] as string[] };
@@ -256,9 +258,10 @@ function nestenn(): { agency: Agency; agencies: Agency[] } {
   }));
   const agency: Agency = {
     ...lbi, ...common, id: "cas10", name: "Nestenn Immobilier", city: "La Garde", address: "1110 Chemin des Plantades, 83130 La Garde, France", geo: { lat: 43.1335, lng: 6.03 },
-    // Not on the site: the head office’s own phone and email. La Garde agency’s phone stands in.
-    phone: "+33 4 94 31 45 01", email: "contact@nestenn.com",
-    coverPhoto: "/images/nestenn/agence-la-garde.jpg", officePhoto: "/images/nestenn/groupe.jpg",
+    // Not on the site: the head office’s own phone and email. La Garde agency’s stand in (user’s choice, 2026-11-30).
+    phone: "+33 4 94 31 45 01", email: "lagarde@nestenn.com",
+    // The hero: their sign, from nestenn.com’s « ouvrir une agence » page (user’s choice, 2026-11-30).
+    coverPhoto: "/images/nestenn/enseigne.jpg", officePhoto: "/images/nestenn/groupe.jpg",
     photos: ["/images/nestenn/agence-la-garde.jpg", "/images/nestenn/groupe.jpg", "/images/nestenn/expertise.jpg", "/images/nestenn/carrousel.jpg", "/images/nestenn/assistantes.jpg", "/images/nestenn/agence-la-crau.jpg"],
     memberSince: "janvier 2017", sisterAgencyIds: agencies.map((item) => item.id), activities: nestennActivities,
   };
@@ -344,6 +347,8 @@ export function buildCase(slug: string): UseCase | null {
         slug, title: "Cas 10 · Nestenn Immobilier (réseau)", sector: "immobilier", agency, extraAgencies: agencies,
         dataset: deriveNetwork(70000, 4.6, nestennActivities),
         rates: { satisfaction: 93.7, recommendation: 93.9 },
+        // Their slogan from nestenn.com (user’s choice, 2026-11-30).
+        hero: { kicker: "Plus de 400 agences. De vraies expériences.", tagline: "BIEN Estimer pour mieux décider." },
       };
     }
     default:
@@ -380,7 +385,7 @@ export function CaseProvider({ value, children }: { value: UseCase | null; child
     const extraData = new Map<string, AgencyDataset>();
     return {
       useCase: value,
-      sector: sectors[value.sector],
+      sector: { ...sectors[value.sector], ...value.hero },
       agencyById: (id) => (id === value.agency.id ? value.agency : extras.get(id) ?? getAgency(id)),
       datasetFor: (agency) => {
         if (agency.id === value.agency.id) return value.dataset;
