@@ -48,7 +48,7 @@ export function QualitySection() {
   }, [reviews]);
   // Case 10 (2026-11-30): the client’s own figures, recommendation and satisfaction, when the case gives them.
   const recommendation = useCase?.rates?.recommendation ?? computed;
-  const satisfaction = useCase?.rates?.satisfaction ?? null;
+  // The satisfaction rate is not shown (user, 2026-11-30): only the recommendation.
 
   return (
     <Box component="section" aria-labelledby="quality-title" sx={{ bgcolor: tokens.blanc, borderRadius: "20px", boxShadow: tokens.shadowCardSoft, px: { xs: 1.5, md: 2 }, py: { xs: 1.5, md: 2 }, display: "grid", gridTemplateColumns: { xs: "minmax(0, 1fr)", lg: "minmax(0, 1fr) minmax(0, 1fr)" }, columnGap: 4, rowGap: 2, alignItems: "start" }}>
@@ -67,9 +67,8 @@ export function QualitySection() {
           <Image src="/figma/os-logo.png" alt="Opinion System" width={119} height={48} unoptimized />
           <Typography sx={{ fontSize: 13, fontWeight: 600, color: tokens.vertOs, lineHeight: 1.35 }}>{t("verified")}</Typography>
         </Box>
-        {(recommendation !== null || satisfaction !== null) && <Box sx={{ gridColumn: "1 / -1", pt: 2, borderTop: `1px solid ${tokens.grisMoyen1}`, display: "grid", gridTemplateColumns: satisfaction !== null && recommendation !== null ? "repeat(2, minmax(0, 1fr))" : "minmax(0, 1fr)", gap: 2 }}>
-          {satisfaction !== null && <Rate value={satisfaction} label={t("satisfaction")} />}
-          {recommendation !== null && <Rate value={recommendation} label={t("recommendation")} />}
+        {recommendation !== null && <Box sx={{ gridColumn: "1 / -1", pt: 2, borderTop: `1px solid ${tokens.grisMoyen1}`, display: "grid", gridTemplateColumns: "minmax(0, 1fr)", gap: 2 }}>
+          <Rate value={recommendation} label={t("recommendation")} />
         </Box>}
       </Box>
       {/* Right column on desktop: the certifications, then "Lire les avis clients" at the bottom, level with the badge. */}
