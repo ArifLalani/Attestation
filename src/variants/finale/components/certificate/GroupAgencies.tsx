@@ -189,11 +189,11 @@ export function GroupAgencies() {
                 <Box sx={{ position: "relative", aspectRatio: "4 / 3", overflow: "hidden", bgcolor: tokens.grisClair2 }}>
                   <Image src={location.officePhoto} alt="" fill sizes="(min-width: 900px) 260px, 50vw" style={{ objectFit: "cover" }} />
                   {headOffice && <Box sx={{ position: "absolute", left: 8, top: 8 }}><HeadOfficeTag /></Box>}
+                  <Box sx={{ position: "absolute", right: 8, bottom: 8, borderRadius: "8px", boxShadow: "0 2px 8px rgba(0, 0, 0, 0.18)", "& > div": { bgcolor: tokens.blanc, borderColor: "transparent" } }}><ScoreChip average={scores[location.id] ?? null} count={stats.count} /></Box>
                 </Box>
                 <Box sx={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 0.5, p: { xs: 1.25, md: 1.5 } }}>
                   <Typography component="h3" sx={{ fontSize: { xs: 14, md: 15 }, fontWeight: 600, lineHeight: 1.25, color: tokens.bleuFonce }}>{headOffice ? `${location.name} · Siège` : location.name}</Typography>
                   <Typography sx={{ fontSize: 12.5, lineHeight: 1.35, color: tokens.gris, display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden" }}>{location.address.replace(/, France$/, "")}</Typography>
-                  <Box sx={{ mt: "auto", pt: 0.5, alignSelf: "center" }}><ScoreChip average={scores[location.id] ?? null} count={stats.count} /></Box>
                 </Box>
               </ButtonBase>
             </Box>
