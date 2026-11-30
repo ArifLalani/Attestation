@@ -16,7 +16,7 @@ import Instagram from "@mui/icons-material/Instagram";
 import LinkedIn from "@mui/icons-material/LinkedIn";
 import { useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
-import { ChipRow, CountChip, ListSearchBar, ListSortChip, LoadMore, StickyListTop, sortList, useContinuousCount, type ListSort } from "@/variants/finale/components/ui/ListToolbar";
+import { ChipRow, CountChip, ListSearchBar, ListSortChip, LoadMore, SheetTitle, StickyListTop, sortList, useContinuousCount, type ListSort } from "@/variants/finale/components/ui/ListToolbar";
 import { ReportSheet } from "@/variants/finale/components/reviews/ReportSheet";
 import { ReviewCard, ReviewDetailsContent, ReviewDetailsFooter } from "@/variants/finale/components/reviews/ReviewCard";
 import { CtaButton } from "@/variants/finale/components/ui/CtaButton";
@@ -28,7 +28,7 @@ import { formatCount, formatScore } from "@/lib/format";
 import { normalize } from "@/lib/assistant";
 import { displayScore, isPublic, reviewsForScore, summarize } from "@/lib/scoring";
 import { tokens } from "@/theme/theme";
-import { useCaseData } from "@/variants/finale/cases";
+import { useCaseData, placeLabel } from "@/variants/finale/cases";
 import { emptyFilters, useCertificate } from "@/components/certificate/CertificateContext";
 import { CardTitle } from "./ReputationCard";
 import { Chevron } from "@/variants/finale/components/ui/Chevron";
@@ -149,7 +149,7 @@ export function TeamSection() {
   const tr = useTranslations("Reputation");
   const tv = useTranslations("VarianteFinale.team");
   const { team, reviews, agency, scoreView, setScoreCollaboratorId, setFilters, setReviewSort, goToSection } = useCertificate();
-  const { sector } = useCaseData();
+  const { sector, useCase } = useCaseData();
   const [allOpen, setAllOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [sort, setSort] = useState<ListSort>("az");
@@ -196,7 +196,7 @@ export function TeamSection() {
   return (
     <Box component="section" aria-labelledby="team-title" sx={{ bgcolor: tokens.blanc, borderRadius: "20px", boxShadow: tokens.shadowCard, px: 1.5, py: { xs: 1.5, md: 2 }, display: "flex", flexDirection: "column", gap: 2 }}>
       {/* Case 4: the team as the trade calls it (Nos négociateurs, Nos conseillers, Nos moniteurs, L’équipe). */}
-      <CardTitle id="team-title" eyebrow={sector.team === "Équipe" ? "L’équipe" : `Nos ${sector.team.toLowerCase()}`} heading={t("heading", { name: agency.name })} />
+      <CardTitle id="team-title" eyebrow={sector.team === "Équipe" ? "L’équipe" : `Nos ${sector.team.toLowerCase()}`} heading={`L’équipe de ${placeLabel(agency, Boolean(useCase?.group))}`} />
       {/* The reviews' search bar with only the sort, and the count in a chip; both stay under the header while the cards scroll. */}
       {people.length > 4 && (
         <StickyListTop>
@@ -232,7 +232,7 @@ export function TeamSection() {
       {/* Toute l'équipe (2026-11-30): the section keeps 4 cards; the button opens everyone in a sheet (search, sort, a continuous list). */}
       {matches.length > 4 && <CtaButton variant="secondary" onClick={() => setAllOpen(true)} aria-haspopup="dialog" sx={teamButtonSx}>Voir toute l’équipe ({formatCount(matches.length)})</CtaButton>}
 
-      <ResponsiveSheet side open={allOpen} onClose={() => setAllOpen(false)} title={t("heading", { name: agency.name })} closeLabel={t("close")} fullHeight under header={
+      <ResponsiveSheet side open={allOpen} onClose={() => setAllOpen(false)} title={<SheetTitle title="L’équipe" of={placeLabel(agency, Boolean(useCase?.group))} />} closeLabel={t("close")} fullHeight under header={
         <Box sx={{ px: 2, pt: 1.5, pb: 1, display: "flex", flexDirection: "column", gap: 1, borderBottom: `1px solid ${tokens.grisMoyen1}`, flexShrink: 0 }}>
           <ListSearchBar value={query} onChange={setQuery} placeholder={tv("searchPlaceholder")} label={tv("search")} controls="all-team" sort={sort} onSort={setSort} compact />
           <ChipRow>

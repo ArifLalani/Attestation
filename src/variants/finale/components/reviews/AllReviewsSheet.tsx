@@ -12,7 +12,7 @@ import { applyFilters, sortReviews } from "@/lib/reviewFilters";
 import { tokens } from "@/theme/theme";
 import { LoadMore, useContinuousCount } from "@/variants/finale/components/ui/ListToolbar";
 import { ResponsiveSheet } from "@/variants/finale/components/ui/ResponsiveSheet";
-import { useCaseData } from "@/variants/finale/cases";
+import { placeLabel, useCaseData } from "@/variants/finale/cases";
 import { ReviewCard } from "./ReviewCard";
 import { ReviewFilterSummary, ReviewSearchBar } from "./ReviewToolbar";
 
@@ -24,11 +24,11 @@ import { ReviewFilterSummary, ReviewSearchBar } from "./ReviewToolbar";
 export function AllReviewsSheet({ open, onClose, onReport }: { open: boolean; onClose: () => void; onReport: (review: Review) => void }) {
   const t = useTranslations("Reviews");
   const { reviews, filters, setFilters, reviewSort, agency, team } = useCertificate();
-  const { agencyName } = useCaseData();
+  const { agencyName, useCase } = useCaseData();
   // Whose reviews (2026-11-30): the company, or the person and/or the group's agency chosen in the filters.
   const person = team.find((member) => member.id === filters.collaboratorId)?.name;
   const place = filters.agencyId ? agencyName(filters.agencyId) : undefined;
-  const whose = [person, place ?? agency.name].filter(Boolean).join(" · ");
+  const whose = [person, place ?? placeLabel(agency, Boolean(useCase?.group))].filter(Boolean).join(" · ");
   const title = (
     <Box component="span" sx={{ display: "flex", flexDirection: "column", minWidth: 0 }}>
       <span>Tous les avis</span>

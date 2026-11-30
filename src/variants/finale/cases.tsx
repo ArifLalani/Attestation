@@ -580,3 +580,12 @@ export function companyInitials(name: string) {
   if (words.length === 1) return words[0].slice(0, 2).toUpperCase();
   return words.slice(0, 2).map((word) => word[0]).join("").toUpperCase();
 }
+
+/**
+ * The name of this page's place (2026-11-30): an agency of a network reads « La Boîte Immo Hyères » (the network's name and
+ * its town), unless its name already says the town; a group's page and a company with a single place keep their name.
+ */
+export function placeLabel(agency: Agency, group = false): string {
+  if (group || !agency.sisterAgencyIds.length || !agency.city || agency.name.includes(agency.city)) return agency.name;
+  return `${agency.name} ${agency.city}`;
+}
