@@ -302,7 +302,21 @@ function nestennDataset(agency: Agency): AgencyDataset | undefined {
   if (!nestennData.has(agency.id)) {
     const { team, reviews } = derive(nestennCounts[index], 4.25 + ((index * 3) % 8) / 10, [], 10 + index, agency.activities);
     // Each review knows its agency (2026-11-30): the group's agency filter and « Agence » in the review details.
-    nestennData.set(agency.id, { team, reviews: reviews.map((review) => ({ ...review, agencyId: agency.id })) });
+    // Each agency picks the same demo reviews: another author, date and comment (of the same mood) for each copy (2026-11-30),
+    // so the 252 agencies don't show the same « Damien Martin » one after the other.
+    const source = getAgencyDataset(getAgency(mainAgencyId)!).reviews;
+    const n = source.length;
+    const mood = (rating: number) => (rating >= 4 ? 2 : rating >= 3 ? 1 : 0);
+    const pools = new Map<string, Review[]>();
+    for (const item of source) if (item.comment) { const key = `${mood(item.rating)}|${item.category}`; pools.set(key, [...(pools.get(key) ?? []), item]); }
+    nestennData.set(agency.id, { team, reviews: reviews.map((review, i) => {
+      const k = (i * 7919 + index * 104729) % n;
+      const pool = pools.get(`${mood(review.rating)}|${review.category}`) ?? [];
+      // A review with the agency's answer keeps its author and words (the answer speaks to them).
+      if (review.reply) return { ...review, agencyId: agency.id };
+      const words = review.comment && pool.length ? pool[(i * 104729 + index * 7919 + 13) % pool.length] : undefined;
+      return { ...review, agencyId: agency.id, authorName: source[k].authorName, daysAgo: source[(i * 131 + index * 977 + 7) % n].daysAgo, ...(words && { comment: words.comment, criteria: words.criteria }) };
+    }) });
   }
   return nestennData.get(agency.id);
 }

@@ -2,6 +2,10 @@
 
 import Box from "@mui/material/Box";
 import Link from "@mui/material/Link";
+import IconButton from "@mui/material/IconButton";
+import useMediaQuery from "@mui/material/useMediaQuery";
+import OpenInFullRounded from "@mui/icons-material/OpenInFullRounded";
+import CloseFullscreenRounded from "@mui/icons-material/CloseFullscreenRounded";
 import Typography from "@mui/material/Typography";
 import SearchOff from "@mui/icons-material/SearchOff";
 import { useTranslations } from "next-intl";
@@ -38,6 +42,8 @@ export function AllReviewsSheet({ open, onClose, onReport }: { open: boolean; on
   const list = useMemo(() => sortReviews(applyFilters(reviews, filters), reviewSort), [reviews, filters, reviewSort]);
   // The reviews are drawn once the sheet has slid in (2026-11-30): drawing 20 cards at once would stop the slide.
   const [ready, setReady] = useState(false);
+  const [wide, setWide] = useState(false);
+  const desktop = useMediaQuery("(min-width:900px)", { noSsr: true });
   useEffect(() => {
     const timer = window.setTimeout(() => setReady(open), open ? 340 : 360);
     return () => window.clearTimeout(timer);
@@ -52,7 +58,12 @@ export function AllReviewsSheet({ open, onClose, onReport }: { open: boolean; on
   );
 
   return (
-    <ResponsiveSheet open={open} onClose={onClose} title={title} closeLabel="Fermer" header={header} fullHeight under>
+    <ResponsiveSheet open={open} onClose={onClose} title={title} closeLabel="Fermer" header={header} fullHeight under dialogWidth={wide ? 880 : 440} actions={desktop ? (
+      // Desktop (2026-11-30): widen the sheet to read more at once; the sheets opened from it keep their size.
+      <IconButton onClick={() => setWide(!wide)} aria-label={wide ? "Réduire le panneau" : "Agrandir le panneau"} aria-pressed={wide} sx={{ color: tokens.bleuFonce, borderRadius: "8px", "&:hover": { bgcolor: tokens.bleu10 } }}>
+        {wide ? <CloseFullscreenRounded sx={{ fontSize: 20 }} /> : <OpenInFullRounded sx={{ fontSize: 20 }} />}
+      </IconButton>
+    ) : undefined}>
       <Box sx={{ p: { xs: 1.5, md: 2 }, display: "flex", flexDirection: "column", gap: { xs: 1, md: 1.5 }, bgcolor: tokens.grisClair1, minHeight: "100%" }}>
         {ready ? list.slice(0, count).map((review) => (
           <ReviewCard key={review.id} review={review} onReport={onReport} outlined />
