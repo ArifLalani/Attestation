@@ -329,7 +329,7 @@ function nestenn(): { agency: Agency; agencies: Agency[]; demo: Agency[] } {
     memberSince: "janvier 2017", sisterAgencyIds: [], activities: coreRealEstate,
   }));
   const agency: Agency = {
-    ...lbi, ...common, id: "cas10", name: "Nestenn Immobilier", city: "La Garde", address: "1110 Chemin des Plantades, 83130 La Garde, France", geo: { lat: 43.1335, lng: 6.03 },
+    ...lbi, ...common, id: "cas10", name: "Nestenn Immobilier", sector: "Groupe d’entreprises immobilières", city: "La Garde", address: "1110 Chemin des Plantades, 83130 La Garde, France", geo: { lat: 43.1335, lng: 6.03 },
     // Not on the site: the head office’s own phone and email. La Garde agency’s stand in (user’s choice, 2026-11-30).
     phone: "+33 4 94 31 45 01", email: "lagarde@nestenn.com",
     // The hero: their sign, from nestenn.com’s « ouvrir une agence » page (user’s choice, 2026-11-30).
