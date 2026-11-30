@@ -239,9 +239,7 @@ export function ReputationCard() {
         </Box>}
       </Box>
 
-      <Box aria-hidden sx={{ height: "1px", bgcolor: tokens.grisMoyen1 }} />
-
-      <Box sx={{ display: "grid", gridTemplateColumns: { xs: "minmax(0, 1fr)", md: "minmax(0, 1fr) 1px minmax(0, 1fr)" }, gap: { xs: 2, md: 3 } }}>
+      <Box sx={{ display: "grid", gridTemplateColumns: { xs: "minmax(0, 1fr)", md: "minmax(0, 1fr) minmax(0, 1fr)" }, gap: { xs: 2, md: 3 } }}>
         <Box sx={{ display: "flex", flexDirection: "column", minWidth: 0 }}>
           {visible ? (
             <Box
@@ -282,7 +280,6 @@ export function ReputationCard() {
 
         {visible && (
           <>
-            <Box aria-hidden sx={{ display: { xs: "none", md: "block" }, bgcolor: tokens.grisMoyen1, width: "1px" }} />
             <Box sx={{ display: "flex", flexDirection: "column", gap: 1.5, minWidth: 0 }}>
               {/* No visible title: the star rows speak for themselves; screen readers still hear "Répartition des notes". */}
               <Box component="ul" aria-label={tf("distribution")} sx={{ listStyle: "none", m: 0, p: 0, flex: { md: 1 }, display: "flex", flexDirection: "column", justifyContent: "space-around", gap: 1 }}>
