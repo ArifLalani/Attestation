@@ -40,6 +40,7 @@ import { FigmaIcon } from "@/variants/finale/components/ui/FigmaIcon";
 import { DefinitionsSheet } from "./DefinitionsSheet";
 import { appGradientWide } from "@/variants/finale/appGradient";
 import { OpenStatus } from "./OpenStatus";
+import { useCaseData } from "@/variants/finale/cases";
 
 const focusSx = { "&.Mui-focusVisible": { outline: `2px solid ${tokens.bleu600}`, outlineOffset: 2 } } as const;
 const ease = "300ms cubic-bezier(0.2, 0, 0, 1)";
@@ -190,6 +191,7 @@ function CardContent({ onDone, titleId, onLearnMore }: { onDone: () => void; tit
   const t = useTranslations("VarianteFinale.widget");
   const th = useTranslations("VarianteFinale.hero");
   const tb = useTranslations("Business");
+  const { useCase } = useCaseData();
   const ta = useTranslations("Actions");
   const { agency, reviews, setPanel, openAssistant } = useCertificate();
   const { share, snackbar } = useShare();
@@ -209,7 +211,7 @@ function CardContent({ onDone, titleId, onLearnMore }: { onDone: () => void; tit
           {/* As tall as the logo: a one-line name stays centred on it, a longer one starts level with its top. */}
           <Box sx={{ minWidth: 0, flex: 1, minHeight: 44, display: "flex", flexDirection: "column", justifyContent: "center" }}>
             <Typography id={titleId} component="h2" sx={{ fontSize: 16, fontWeight: 700, lineHeight: 1.25, color: tokens.bleuFonce }}>{agency.name}</Typography>
-            <Typography sx={{ fontSize: 12.5, color: "#5d7387" }}>{th("sector", { sector: agency.sector, city: agency.city })}</Typography>
+            <Typography sx={{ fontSize: 12.5, color: "#5d7387" }}>{useCase?.group ? agency.sector : th("sector", { sector: agency.sector, city: agency.city })}</Typography>
           </Box>
           <IconButton onClick={onDone} aria-label={t("close")} sx={{ width: 40, height: 40, bgcolor: tokens.grisClair2, color: tokens.bleuFonce, "&:hover": { bgcolor: tokens.grisMoyen1 } }}>
             <CloseRounded />

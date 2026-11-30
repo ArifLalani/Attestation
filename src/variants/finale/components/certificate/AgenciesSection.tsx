@@ -24,6 +24,7 @@ import { HoursSheet } from "./HoursSheet";
 import { OpenStatus, StatusClock } from "./OpenStatus";
 import { CardTitle } from "./ReputationCard";
 import { useCaseData } from "@/variants/finale/cases";
+import { GroupAgencies } from "./GroupAgencies";
 import DirectionsOutlined from "@mui/icons-material/DirectionsOutlined";
 import Pagination from "@mui/material/Pagination";
 import TextField from "@mui/material/TextField";
@@ -70,8 +71,14 @@ function OpeningHours({ agency }: { agency: Agency }) {
   );
 }
 
-/** Nos Agences in option B's layout (map, agency card beside it, the agencies as photo cards) in H's look, with option C's score pins. */
+/** A group (Case 10): the list of its agencies right away. Otherwise one location shown beside the map. */
 export function AgenciesSection() {
+  const { useCase } = useCaseData();
+  return useCase?.group ? <GroupAgencies /> : <LocationAgencies />;
+}
+
+/** Nos Agences in option B's layout (map, agency card beside it, the agencies as photo cards) in H's look, with option C's score pins. */
+function LocationAgencies() {
   const t = useTranslations("Agencies");
   const tv = useTranslations("VarianteFinale.agencies");
   const { agency, goToSection, setFilters } = useCertificate();

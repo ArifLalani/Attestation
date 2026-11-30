@@ -75,7 +75,7 @@ function VerifiedBadge({ label }: { label: string }) {
 export function AppHeader({ active, onSelect }: { active: SectionId; onSelect: (id: SectionId) => void }) {
   const t = useTranslations("Header");
   const { agency, reviews, scoreView, scoreCollaboratorId } = useCertificate();
-  const { sector } = useCaseData();
+  const { sector, useCase } = useCaseData();
   const [scrolled, setScrolled] = useState(false);
   const [company, setCompany] = useState(false);
   const headerRef = useRef<HTMLElement>(null);
@@ -176,7 +176,8 @@ export function AppHeader({ active, onSelect }: { active: SectionId; onSelect: (
                   {agency.name}
                 </Typography>
                 <Typography component="span" sx={{ fontSize: { xs: 11, md: 12 }, lineHeight: "inherit", color: "rgba(255, 255, 255, 0.72)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
-                  {agency.city}
+                  {/* A group (Case 10): its trade, not the head office’s city. */}
+                  {useCase?.group ? agency.sector : agency.city}
                 </Typography>
               </Box>
               {average !== null && (
