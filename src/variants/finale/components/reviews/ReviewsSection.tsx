@@ -322,7 +322,7 @@ export function ReviewsSection() {
         }}
       >
         <Box sx={{ borderTop: `1px solid ${tokens.grisMoyen1}`, pt: 1 }}>
-          <ReviewFilterSummary />
+          <ReviewFilterSummary onCount={() => setAllOpen(true)} />
         </Box>
       </Box>
 

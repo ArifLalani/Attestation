@@ -201,7 +201,7 @@ export function TeamSection() {
       {people.length > 4 && (
         <StickyListTop>
           <ListSearchBar value={query} onChange={setQuery} placeholder={tv("searchPlaceholder")} label={tv("search")} controls="team-grid" />
-          <CountChip>{matches.length} {matches.length > 1 ? "collaborateurs" : "collaborateur"}</CountChip>
+          <CountChip onClick={() => setAllOpen(true)} label={`Voir toute l’équipe (${matches.length})`}>{matches.length} {matches.length > 1 ? "collaborateurs" : "collaborateur"}</CountChip>
         </StickyListTop>
       )}
       <Box id="team-grid" component="ul" sx={{ listStyle: "none", m: 0, p: 0, display: "grid", gridTemplateColumns: { xs: "repeat(2, minmax(0, 1fr))", md: "repeat(4, minmax(0, 1fr))" }, gap: { xs: 1, md: 2 } }}>

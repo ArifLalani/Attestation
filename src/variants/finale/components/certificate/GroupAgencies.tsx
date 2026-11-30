@@ -186,7 +186,7 @@ export function GroupAgencies() {
       {/* The reviews' search bar with only the sort, and the count in a chip; both stay under the header while the cards scroll. */}
       <StickyListTop>
         <ListSearchBar value={query} onChange={setQuery} placeholder="Rechercher une ville, une adresse…" label={`Rechercher dans les ${locations.length} agences`} controls="group-agencies" />
-        <CountChip>{matches.length} {matches.length > 1 ? "agences" : "agence"}</CountChip>
+        <CountChip onClick={() => setAllOpen(true)} label={`Voir toutes les agences (${formatCount(matches.length)})`}>{formatCount(matches.length)} {matches.length > 1 ? "agences" : "agence"}</CountChip>
       </StickyListTop>
 
       <Box id="group-agencies" component="ul" sx={{ listStyle: "none", m: 0, p: 0, display: "grid", gridTemplateColumns: { xs: "repeat(2, minmax(0, 1fr))", md: "repeat(4, minmax(0, 1fr))" }, gap: { xs: 1, md: 2 } }}>

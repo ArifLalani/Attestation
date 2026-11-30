@@ -138,7 +138,14 @@ export function ChipRow({ children }: { children: React.ReactNode }) {
 }
 
 /** « 12 agences », like « 70 000 avis » under the reviews' search; it says so to screen readers when the search changes it. */
-export function CountChip({ children }: { children: React.ReactNode }) {
+export function CountChip({ children, onClick, label }: { children: React.ReactNode; /** In a section (2026-11-30): opens the sheet with the whole list. */ onClick?: () => void; label?: string }) {
+  if (onClick) {
+    return (
+      <ButtonBase onClick={onClick} aria-haspopup="dialog" aria-label={label} sx={{ alignSelf: "flex-start", height: 28, px: 1.25, borderRadius: "6px", bgcolor: tokens.bleu10, fontFamily: "inherit", fontSize: 14, fontWeight: 600, color: tokens.bleuFonce, fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap", "&:hover": { bgcolor: tokens.bleu20 }, ...focusSx }}>
+        <span aria-live="polite">{children}</span>
+      </ButtonBase>
+    );
+  }
   return (
     <Box component="span" aria-live="polite" sx={{ display: "inline-flex", alignItems: "center", alignSelf: "flex-start", height: 28, px: 1.25, borderRadius: "6px", bgcolor: tokens.bleu10, fontSize: 14, fontWeight: 600, color: tokens.bleuFonce, fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap" }}>
       {children}

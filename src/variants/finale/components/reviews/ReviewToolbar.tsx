@@ -103,7 +103,7 @@ export function ReviewSearchBar({ compact = false, defaultSort }: { /** Icons on
  * The number of reviews shown (tap: back to the start of the section) and a removable chip per active filter.
  * Under the search in the Avis card; it stays under the pinned search line while reading the reviews.
  */
-export function ReviewFilterSummary({ showSort = false }: { /** The current sort as a chip beside the count (opens Trier par). */ showSort?: boolean } = {}) {
+export function ReviewFilterSummary({ showSort = false, onCount }: { /** The current sort as a chip beside the count (opens Trier par). */ showSort?: boolean; /** The count opens something (the section: Tous les avis, 2026-11-30); in the sheet it is just the number. */ onCount?: () => void } = {}) {
   const t = useTranslations("Reviews");
   const { reviews, filters, goToSection, reviewSort, openPanel } = useCertificate();
   const tv = useTranslations("VarianteFinale.reviews");
@@ -133,8 +133,9 @@ export function ReviewFilterSummary({ showSort = false }: { /** The current sort
   return (
     <Box sx={{ display: "flex", alignItems: "center", gap: 1, minWidth: 0 }}>
       <ButtonBase
-        onClick={() => goToSection("avis")}
-        aria-label={t("backToStart", { count: formatCount(count) })}
+        onClick={onCount ?? (() => goToSection("avis"))}
+        aria-haspopup={onCount ? "dialog" : undefined}
+        aria-label={onCount ? `Voir tous les avis (${formatCount(count)})` : t("backToStart", { count: formatCount(count) })}
         sx={{ flexShrink: 0, height: 28, px: 1.25, borderRadius: "6px", bgcolor: tokens.bleu10, fontFamily: "inherit", fontSize: 14, fontWeight: 600, color: tokens.bleuFonce, fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap", "&:hover": { bgcolor: tokens.bleu20 }, ...focusSx }}
       >
         <span aria-live="polite">{t("count", { count: formatCount(count) })}</span>
