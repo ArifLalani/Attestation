@@ -6,6 +6,7 @@ import Typography from "@mui/material/Typography";
 import Check from "@mui/icons-material/Check";
 import WorkOutlineRounded from "@mui/icons-material/WorkOutlineRounded";
 import { useMemo } from "react";
+import { useTranslations } from "next-intl";
 import { activitiesWithReviews } from "@/data/activities";
 import { formatCount } from "@/lib/format";
 import { isPublic, reviewsForScore, summarize, type ScoreView } from "@/lib/scoring";
@@ -51,6 +52,7 @@ export function ActivityPicker({ open, onClose, selectedId, onSelect, view, coll
   collaboratorId?: string;
 }) {
   const { agency, reviews } = useCertificate();
+  const th = useTranslations("VarianteFinale.help");
   const rows = useMemo(() => activitiesWithReviews(agency, reviews).map((activity) => {
     const summary = summarize(reviewsForScore(reviews.filter((review) => review.activity === activity.id), view, collaboratorId));
     return { activity, summary, public: summary.average !== null && isPublic(summary.count, agency.publicThreshold) };
@@ -93,6 +95,11 @@ export function ActivityPicker({ open, onClose, selectedId, onSelect, view, coll
             </li>
           );
         })}
+      </Box>
+      {/* 2026-11-30: what an activité professionnelle is, under the list (a short list leaves the room for it). */}
+      <Box sx={{ mx: 2, mt: 1, mb: 2, pt: 2, borderTop: `1px solid ${tokens.grisMoyen1}` }}>
+        <Typography component="h3" sx={{ fontSize: 16, fontWeight: 600, color: tokens.bleuFonce, mb: 0.75 }}>Activité professionnelle</Typography>
+        <Typography sx={{ fontSize: 14, lineHeight: 1.6, color: tokens.bleuFonce }}>{th("activity")}</Typography>
       </Box>
     </ResponsiveSheet>
   );
