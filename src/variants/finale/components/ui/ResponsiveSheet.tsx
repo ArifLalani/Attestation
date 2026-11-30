@@ -46,6 +46,10 @@ interface ResponsiveSheetProps {
   backLabel?: string;
   /** No close button: with `onBack`, for a sheet opened from another one (the arrow goes back to it). */
   hideClose?: boolean;
+  /** Phones: the sheet takes the whole height (a long list, e.g. Tous les avis), not just what its content needs. */
+  fullHeight?: boolean;
+  /** Opened over another sheet of the same width (a summary from a list): no second dark backdrop. */
+  stacked?: boolean;
 }
 
 /**
@@ -53,7 +57,7 @@ interface ResponsiveSheetProps {
  * From 900 px: a full-height side sheet from the right, over the page with a light backdrop, like the filters;
  * a small window under `anchorEl` when one is given (unless `side`).
  */
-export function ResponsiveSheet({ open, onClose, title, closeLabel, actions, header, footer, children, anchorEl, dropdownWidth = 420, dropdownAlign = "right", dialogWidth, side = false, subPage, leading, onBack, backLabel, hideClose = false }: ResponsiveSheetProps) {
+export function ResponsiveSheet({ open, onClose, title, closeLabel, actions, header, footer, children, anchorEl, dropdownWidth = 420, dropdownAlign = "right", dialogWidth, side = false, subPage, leading, onBack, backLabel, hideClose = false, fullHeight = false, stacked = false }: ResponsiveSheetProps) {
   const desktop = useMediaQuery("(min-width:900px)", { noSsr: true });
   const titleId = useId();
   // Desktop: everything that used to be a centred window opens as a side sheet.
@@ -70,7 +74,7 @@ export function ResponsiveSheet({ open, onClose, title, closeLabel, actions, hea
   const dropdownMaxHeight = dropdown && open && anchorEl ? `max(440px, calc(100vh - ${Math.round(anchorEl.getBoundingClientRect().bottom) + 24}px))` : undefined;
 
   const body = (
-    <Box sx={{ display: "flex", flexDirection: "column", height: sideSheet ? "100%" : undefined, maxHeight: sideSheet ? "none" : (dropdownMaxHeight ?? (desktop ? "min(80vh, 760px)" : "92dvh")), bgcolor: tokens.blanc }}>
+    <Box sx={{ display: "flex", flexDirection: "column", height: sideSheet ? "100%" : fullHeight && !desktop ? "94dvh" : undefined, maxHeight: sideSheet ? "none" : (dropdownMaxHeight ?? (desktop ? "min(80vh, 760px)" : "92dvh")), bgcolor: tokens.blanc }}>
       {!desktop && (
         <Box sx={{ bgcolor: tokens.grisClair1, py: 1, display: "flex", justifyContent: "center", flexShrink: 0 }}>
           <Box sx={{ width: 60, height: 5, borderRadius: 2.5, bgcolor: tokens.grisMoyen1 }} />
@@ -132,7 +136,7 @@ export function ResponsiveSheet({ open, onClose, title, closeLabel, actions, hea
         open={open}
         onClose={(_event, reason) => (reason === "escapeKeyDown" && subOpen ? sub?.onBack() : onClose())}
         slotProps={{
-          backdrop: { sx: { bgcolor: "rgba(4, 27, 68, 0.18)" } },
+          backdrop: { sx: { bgcolor: stacked ? "transparent" : "rgba(4, 27, 68, 0.18)" } },
           // No transition on the paper itself: MUI slides it in and out. A transition set here would cancel the slide and the sheet would just appear.
           paper: { role: "dialog", "aria-labelledby": titleId, sx: { maxWidth: "100vw", boxShadow: "-12px 0 40px rgba(4, 27, 68, 0.16)", overflow: "hidden" } },
         }}

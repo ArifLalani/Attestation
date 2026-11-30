@@ -27,7 +27,7 @@ import { CtaButton } from "@/variants/finale/components/ui/CtaButton";
 import { FigmaIcon } from "@/variants/finale/components/ui/FigmaIcon";
 import { ResponsiveSheet } from "@/variants/finale/components/ui/ResponsiveSheet";
 import { HoursSheet } from "./HoursSheet";
-import { CountChip, ListSearchBar, StickyListTop, sortList, type ListSort } from "@/variants/finale/components/ui/ListToolbar";
+import { CountChip, ListSearchBar, LoadMore, StickyListTop, sortList, useContinuousCount, type ListSort } from "@/variants/finale/components/ui/ListToolbar";
 import { OpenStatus, StatusClock } from "./OpenStatus";
 import { CardTitle } from "./ReputationCard";
 
@@ -35,6 +35,19 @@ const AgencyMap = dynamic(() => import("./AgencyMap"), { ssr: false });
 
 const focusSx = { "&.Mui-focusVisible": { outline: `2px solid ${tokens.bleu600}`, outlineOffset: 2 } } as const;
 const cardBorder = "#d6e4f3";
+/** A line of the « Nos agences » sheet: the storefront, the name, the address and the score. */
+const agencyRowSx = {
+  width: "100%",
+  justifyContent: "flex-start",
+  alignItems: "center",
+  gap: 1.5,
+  px: 2,
+  py: 1.25,
+  textAlign: "left",
+  borderBottom: `1px solid ${tokens.grisMoyen1}`,
+  "&:hover": { bgcolor: tokens.bleu5 },
+  "&.Mui-focusVisible": { outline: `2px solid ${tokens.bleu600}`, outlineOffset: -2 },
+} as const;
 /** Two rows on desktop before « Voir toutes les agences ». */
 const FIRST = 4;
 const moreButtonSx = { width: { xs: "100%", sm: "auto" }, minWidth: { sm: 180 }, px: 2.5, bgcolor: tokens.blanc } as const;
@@ -99,7 +112,7 @@ export function GroupAgencies() {
   const { agency, goToSection, setFilters } = useCertificate();
   const { sector, agencyById, datasetFor, useCase } = useCaseData();
   const [query, setQuery] = useState("");
-  const [limit, setLimit] = useState(FIRST);
+  const [allOpen, setAllOpen] = useState(false);
   const [sort, setSort] = useState<ListSort>("az");
   const [openId, setOpenId] = useState<string>();
   const [hoursOpen, setHoursOpen] = useState(false);
@@ -117,15 +130,9 @@ export function GroupAgencies() {
   const found = words.length ? locations.filter((location) => words.every((word) => normalize(`${location.name} ${location.city} ${location.address}`).includes(word))) : locations;
   // A → Z by default, the head office first in a name sort.
   const matches = sortList(found, sort, (location) => location.name, (location) => scores[location.id] ?? null, (location) => location.id === agency.id);
-  // 4 cards, then « Afficher plus d'agences » adds 4 more (2026-11-30). A new search starts again at 4.
-  const shown = matches.slice(0, limit);
-  const search = (value: string) => { setQuery(value); setLimit(FIRST); };
-  // Back to the first 4, and up to the section if its top has scrolled away (as Afficher moins in the reviews).
-  const showLess = () => {
-    setLimit(FIRST);
-    const section = document.getElementById("nos-agences");
-    if (section && section.getBoundingClientRect().top < 0) section.scrollIntoView({ behavior: "smooth", block: "start" });
-  };
+  // 4 cards in the section; the sheet shows them all, 20 at a time (a new search or sort starts again at 20).
+  const shown = matches.slice(0, FIRST);
+  const [listCount, moreList] = useContinuousCount(`${allOpen}|${query}|${sort}`);
 
   const open = locations.find((location) => location.id === openId);
   const isHeadOffice = open?.id === agency.id;
@@ -164,7 +171,7 @@ export function GroupAgencies() {
 
       {/* The reviews' search bar with only the sort, and the count in a chip; both stay under the header while the cards scroll. */}
       <StickyListTop>
-        <ListSearchBar value={query} onChange={search} placeholder="Rechercher une ville, une adresse…" label={`Rechercher dans les ${locations.length} agences`} controls="group-agencies" sort={sort} onSort={(next) => { setSort(next); setLimit(FIRST); }} />
+        <ListSearchBar value={query} onChange={setQuery} placeholder="Rechercher une ville, une adresse…" label={`Rechercher dans les ${locations.length} agences`} controls="group-agencies" sort={sort} onSort={setSort} />
         <CountChip>{matches.length} {matches.length > 1 ? "agences" : "agence"}</CountChip>
       </StickyListTop>
 
@@ -196,23 +203,54 @@ export function GroupAgencies() {
           <Link component="button" onClick={() => setQuery("")} sx={{ fontSize: 14, fontWeight: 600, color: tokens.bleu600 }}>Effacer la recherche</Link>
         </Box>
       )}
-      {/* Afficher moins / Afficher plus, like the reviews: on the right, stacked on phones with Afficher plus on top. */}
+      {/* Toutes les agences (2026-11-30): the section keeps 4 cards; the button opens every agency in a sheet (search, sort, a continuous list). */}
       {matches.length > FIRST && (
-        <Box sx={{ display: "flex", flexDirection: { xs: "column-reverse", sm: "row" }, justifyContent: "flex-end", gap: { xs: 1, sm: 1.5 } }}>
-          {limit > FIRST && (
-            <CtaButton variant="secondary" iconUp aria-controls="group-agencies" onClick={showLess} sx={moreButtonSx}>
-              Voir moins
-            </CtaButton>
-          )}
-          {matches.length > shown.length && (
-            <CtaButton variant="secondary" aria-controls="group-agencies" onClick={() => setLimit((value) => value + FIRST)} sx={moreButtonSx}>
-              Voir plus
-            </CtaButton>
-          )}
+        <Box sx={{ display: "flex", justifyContent: "flex-end" }}>
+          <CtaButton variant="secondary" onClick={() => setAllOpen(true)} aria-haspopup="dialog" sx={moreButtonSx}>
+            Voir toutes les agences ({formatCount(matches.length)})
+          </CtaButton>
         </Box>
       )}
 
-      <ResponsiveSheet side open={Boolean(open)} onClose={() => { setOpenId(undefined); setHoursOpen(false); }} title={isHeadOffice ? "Siège" : "Agence"} closeLabel="Fermer">
+      <ResponsiveSheet side open={allOpen} onClose={() => setAllOpen(false)} title="Nos agences" closeLabel="Fermer" fullHeight header={
+        <Box sx={{ px: 2, pt: 1.5, pb: 1, display: "flex", flexDirection: "column", gap: 1, borderBottom: `1px solid ${tokens.grisMoyen1}`, flexShrink: 0 }}>
+          <ListSearchBar value={query} onChange={setQuery} placeholder="Rechercher une ville, une adresse…" label={`Rechercher dans les ${locations.length} agences`} controls="all-agencies" sort={sort} onSort={setSort} />
+          <CountChip>{formatCount(matches.length)} {matches.length > 1 ? "agences" : "agence"}</CountChip>
+        </Box>
+      }>
+        <Box id="all-agencies" component="ul" sx={{ listStyle: "none", m: 0, p: 0 }}>
+          {matches.slice(0, listCount).map((location) => {
+            const stats = summaries.get(location.id)!;
+            const headOffice = location.id === agency.id;
+            return (
+              <li key={location.id}>
+                <ButtonBase onClick={() => setOpenId(location.id)} aria-haspopup="dialog" aria-label={`Voir ${location.name}`} sx={agencyRowSx}>
+                  <Box sx={{ position: "relative", width: 64, height: 64, borderRadius: "10px", overflow: "hidden", flexShrink: 0, bgcolor: tokens.grisClair2 }}>
+                    <Image src={location.officePhoto} alt="" fill sizes="64px" style={{ objectFit: "cover" }} />
+                  </Box>
+                  <Box sx={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 0.5 }}>
+                    <Typography component="h3" sx={{ fontSize: 15, fontWeight: 600, lineHeight: 1.25, color: tokens.bleuFonce }}>
+                      {location.name}{headOffice && <Box component="span" sx={{ ml: 0.75, verticalAlign: "middle" }}><HeadOfficeTag /></Box>}
+                    </Typography>
+                    <Typography sx={{ fontSize: 12.5, lineHeight: 1.35, color: tokens.gris, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", maxWidth: "100%" }}>{location.address.replace(/, France$/, "")}</Typography>
+                    <ScoreChip average={scores[location.id] ?? null} count={stats.count} />
+                  </Box>
+                  <ChevronRight aria-hidden sx={{ color: tokens.bleuFonce, flexShrink: 0 }} />
+                </ButtonBase>
+              </li>
+            );
+          })}
+        </Box>
+        {!matches.length && (
+          <Box role="status" sx={{ py: 4, px: 2, display: "flex", flexDirection: "column", alignItems: "center", gap: 1, textAlign: "center" }}>
+            <Typography sx={{ fontSize: 15, color: tokens.gris }}>Aucune agence ne correspond à « {query.trim()} ».</Typography>
+            <Link component="button" onClick={() => setQuery("")} sx={{ fontSize: 14, fontWeight: 600, color: tokens.bleu600 }}>Effacer la recherche</Link>
+          </Box>
+        )}
+        <LoadMore onMore={moreList} shown={Math.min(listCount, matches.length)} total={matches.length} noun="agences" allLabel="Toutes les agences sont affichées" />
+      </ResponsiveSheet>
+
+      <ResponsiveSheet side open={Boolean(open)} onClose={() => { setOpenId(undefined); setHoursOpen(false); setAllOpen(false); }} title={isHeadOffice ? "Siège" : "Agence"} closeLabel="Fermer" stacked={allOpen} onBack={allOpen ? () => setOpenId(undefined) : undefined} backLabel="Retour à la liste des agences">
         {open && (
           <Box sx={{ p: 2, display: "flex", flexDirection: "column", gap: 2 }}>
             {/* The summary card: the storefront, the name and the city; then the two scores, as in a team profile. */}

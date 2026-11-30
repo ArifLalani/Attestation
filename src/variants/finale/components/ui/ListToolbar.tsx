@@ -206,3 +206,40 @@ export function StickyListTop({ children }: { children: React.ReactNode }) {
     </Box>
   );
 }
+
+/** A continuous list (2026-11-30, the « Tous les … » sheets): 20 at a time, the next 20 as the end comes into view. */
+export const STEP = 20;
+
+/** Shows `count` items; a new search, sort or filter (`resetKey`) starts again at 20. */
+export function useContinuousCount(resetKey: unknown) {
+  const [state, setState] = useState({ key: resetKey, count: STEP });
+  if (state.key !== resetKey) setState({ key: resetKey, count: STEP });
+  const count = state.key === resetKey ? state.count : STEP;
+  return [count, () => setState((was) => ({ ...was, count: was.count + STEP }))] as const;
+}
+
+/** At the end of the shown items: loads the next ones when it comes into view (a button too, for keyboards). */
+export function LoadMore({ onMore, shown, total, noun, allLabel }: { onMore: () => void; shown: number; total: number; noun: string; /** e.g. « Toutes les agences sont affichées ». */ allLabel: string }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const more = shown < total;
+  useEffect(() => {
+    const sentinel = ref.current;
+    if (!sentinel || !more) return;
+    const observer = new IntersectionObserver(([entry]) => { if (entry.isIntersecting) onMore(); }, { rootMargin: "400px" });
+    observer.observe(sentinel);
+    return () => observer.disconnect();
+  }, [more, onMore, shown]);
+  if (!total) return null;
+  return (
+    <Box ref={ref} sx={{ py: 2, display: "flex", flexDirection: "column", alignItems: "center", gap: 1 }}>
+      <Box component="span" sx={{ fontSize: 13, color: tokens.gris }}>
+        {more ? `${shown} ${noun} sur ${total.toLocaleString("fr-FR")}` : `${allLabel} (${total.toLocaleString("fr-FR")})`}
+      </Box>
+      {more && (
+        <ButtonBase onClick={onMore} sx={{ px: 1.5, height: 32, borderRadius: "6px", fontFamily: "inherit", fontSize: 14, fontWeight: 600, color: tokens.bleu600, "&:hover": { bgcolor: tokens.bleu10 }, ...focusSx }}>
+          Charger {Math.min(STEP, total - shown)} de plus
+        </ButtonBase>
+      )}
+    </Box>
+  );
+}

@@ -19,6 +19,8 @@ import { useQuickCategories } from "./ActiveFilterChips";
 import { FiltersSheet } from "./FiltersSheet";
 import { ReportSheet } from "./ReportSheet";
 import { ReviewCard } from "./ReviewCard";
+import { AllReviewsSheet } from "./AllReviewsSheet";
+import { formatCount } from "@/lib/format";
 import { ReviewFilterSummary, ReviewSearchBar } from "./ReviewToolbar";
 
 const endButtonSx = { width: { xs: "100%", sm: "auto" }, minWidth: { sm: 180 }, px: 2.5, bgcolor: tokens.blanc } as const;
@@ -93,6 +95,7 @@ export function ReviewsSection() {
   const { reviews, filters, setFilters, reviewSort, setReviewSort, panel, setPanel, panelAnchor } = useCertificate();
   const [visible, setVisible] = useState(PAGE_SIZE);
   const [reporting, setReporting] = useState<Review | null>(null);
+  const [allOpen, setAllOpen] = useState(false);
   const [listKey, setListKey] = useState({ filters, reviewSort });
   const sectionRef = useRef<HTMLElement>(null);
   const toolbarRef = useRef<HTMLDivElement>(null);
@@ -233,12 +236,6 @@ export function ReviewsSection() {
     if (Math.abs(shift) > 0.5) window.scrollBy({ top: shift, behavior: "instant" });
   }, [visible]);
 
-  // Back to the first reviews, and up to the section if its top has scrolled away.
-  const showLess = () => {
-    setVisible(PAGE_SIZE);
-    const section = document.getElementById("avis");
-    if (section && section.getBoundingClientRect().top < 0) section.scrollIntoView({ behavior: "smooth", block: "start" });
-  };
 
   return (
     <Box component="section" ref={sectionRef} aria-labelledby="reviews-heading" sx={{ ...cardSx, display: "flex", flexDirection: "column" }}>
@@ -346,19 +343,12 @@ export function ReviewsSection() {
           </Box>
         )}
 
-        {/* Afficher moins / Afficher plus: on the right, stacked on phones with Afficher plus on top. */}
+        {/* Tous les avis (2026-11-30): the section keeps its first 3; the button opens every review in a sheet, 20 at a time. */}
         {list.length > PAGE_SIZE && (
-          <Box sx={{ display: "flex", flexDirection: { xs: "column-reverse", sm: "row" }, justifyContent: "flex-end", gap: { xs: 1, sm: 1.5 }, mt: 0.5 }}>
-            {visible > PAGE_SIZE && (
-              <CtaButton variant="secondary" iconUp onClick={showLess} sx={endButtonSx}>
-                {tv("showLess")}
-              </CtaButton>
-            )}
-            {visible < list.length && (
-              <CtaButton variant="secondary" onClick={() => setVisible((count) => count + PAGE_SIZE)} sx={endButtonSx}>
-                {tv("showMore")}
-              </CtaButton>
-            )}
+          <Box sx={{ display: "flex", justifyContent: "flex-end", mt: 0.5 }}>
+            <CtaButton variant="secondary" onClick={() => setAllOpen(true)} aria-haspopup="dialog" sx={endButtonSx}>
+              Voir tous les avis ({formatCount(list.length)})
+            </CtaButton>
           </Box>
         )}
 
@@ -379,6 +369,7 @@ export function ReviewsSection() {
         onChange={setReviewSort}
         groups={sortGroups.map((group) => ({ title: tv(`sortGroups.${group.key}`), options: group.sorts.map((value) => ({ value, label: tv(`sortShort.${value}`) })) }))}
       />
+      <AllReviewsSheet open={allOpen} onClose={() => setAllOpen(false)} onReport={setReporting} />
       <ReportSheet review={reporting} onClose={() => setReporting(null)} />
     </Box>
   );

@@ -17,7 +17,7 @@ import Instagram from "@mui/icons-material/Instagram";
 import LinkedIn from "@mui/icons-material/LinkedIn";
 import { useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
-import { CountChip, ListSearchBar, StickyListTop, sortList, type ListSort } from "@/variants/finale/components/ui/ListToolbar";
+import { CountChip, ListSearchBar, LoadMore, StickyListTop, sortList, useContinuousCount, type ListSort } from "@/variants/finale/components/ui/ListToolbar";
 import { ReportSheet } from "@/variants/finale/components/reviews/ReportSheet";
 import { ReviewCard, ReviewDetailsContent, ReviewDetailsFooter } from "@/variants/finale/components/reviews/ReviewCard";
 import { CtaButton } from "@/variants/finale/components/ui/CtaButton";
@@ -123,6 +123,20 @@ const personCardSx = {
   "@media (prefers-reduced-motion: reduce)": { "&:hover": { transform: "none" } },
 } as const;
 
+/** A line of the « Toute l'équipe » sheet: the portrait, the name, the job and the score. */
+const personRowSx = {
+  width: "100%",
+  justifyContent: "flex-start",
+  alignItems: "center",
+  gap: 1.5,
+  px: 2,
+  py: 1.25,
+  textAlign: "left",
+  borderBottom: `1px solid ${tokens.grisMoyen1}`,
+  "&:hover": { bgcolor: tokens.bleu5 },
+  "&.Mui-focusVisible": { outline: `2px solid ${tokens.bleu600}`, outlineOffset: -2 },
+} as const;
+
 /** Desktop: the same size and place as Afficher plus d’avis in the Avis card. */
 const teamButtonSx = { width: { md: "auto" }, minWidth: { md: 180 }, px: { md: 2.5 }, alignSelf: { md: "flex-end" } } as const;
 
@@ -136,7 +150,7 @@ export function TeamSection() {
   const tv = useTranslations("VarianteFinale.team");
   const { team, reviews, agency, scoreView, setScoreCollaboratorId, setFilters, setReviewSort, goToSection } = useCertificate();
   const { sector } = useCaseData();
-  const [expanded, setExpanded] = useState(false);
+  const [allOpen, setAllOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [sort, setSort] = useState<ListSort>("az");
   const [selectedId, setSelectedId] = useState<string>();
@@ -158,7 +172,9 @@ export function TeamSection() {
   // A → Z by default (2026-11-30), or by score, from the sort in the search bar.
   const sorted = sortList(people, sort, ({ person }) => person.name, ({ summary }) => summary.average);
   const matches = words.length ? sorted.filter(({ person }) => words.every((word) => normalize(`${person.name} ${person.role}`).includes(word))) : sorted;
-  const shown = words.length ? matches : expanded ? sorted : sorted.slice(0, 4);
+  // 4 cards in the section; the sheet shows everyone, 20 at a time (a new search or sort starts again at 20).
+  const shown = matches.slice(0, 4);
+  const [listCount, moreList] = useContinuousCount(`${allOpen}|${query}|${sort}`);
   // The profile shows both scores with their number of reviews, whichever view the page is on.
   const scores = selected
     ? (["global", "controle"] as const).map((view) => ({ view, ...summarize(reviewsForScore(reviews, view, selected.person.id)) }))
@@ -212,7 +228,38 @@ export function TeamSection() {
         </Box>
       )}
       {/* Full width on phones and tablets; on desktop the size of Afficher plus d’avis, on the right. */}
-      {people.length > 4 && !words.length && <CtaButton variant="secondary" aria-expanded={expanded} aria-controls="team-grid" onClick={() => setExpanded((value) => !value)} sx={{ "& img": { transform: expanded ? "rotate(180deg)" : "none" }, ...teamButtonSx }}>{t(expanded ? "showLess" : "showMore")}</CtaButton>}
+      {/* Toute l'équipe (2026-11-30): the section keeps 4 cards; the button opens everyone in a sheet (search, sort, a continuous list). */}
+      {matches.length > 4 && <CtaButton variant="secondary" onClick={() => setAllOpen(true)} aria-haspopup="dialog" sx={teamButtonSx}>Voir toute l’équipe ({formatCount(matches.length)})</CtaButton>}
+
+      <ResponsiveSheet side open={allOpen} onClose={() => setAllOpen(false)} title={t("heading", { name: agency.name })} closeLabel={t("close")} fullHeight header={
+        <Box sx={{ px: 2, pt: 1.5, pb: 1, display: "flex", flexDirection: "column", gap: 1, borderBottom: `1px solid ${tokens.grisMoyen1}`, flexShrink: 0 }}>
+          <ListSearchBar value={query} onChange={setQuery} placeholder={tv("searchPlaceholder")} label={tv("search")} controls="all-team" sort={sort} onSort={setSort} />
+          <CountChip>{matches.length} {matches.length > 1 ? "collaborateurs" : "collaborateur"}</CountChip>
+        </Box>
+      }>
+        <Box id="all-team" component="ul" sx={{ listStyle: "none", m: 0, p: 0 }}>
+          {matches.slice(0, listCount).map(({ person, summary }) => (
+            <li key={person.id}>
+              <ButtonBase onClick={() => setSelectedId(person.id)} aria-haspopup="dialog" aria-label={t("openProfile", { name: person.name })} sx={personRowSx}>
+                <StaffAvatar person={person} size={56} />
+                <Box sx={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", alignItems: "flex-start" }}>
+                  <Typography component="h3" sx={{ fontSize: 15, fontWeight: 600, lineHeight: 1.25, color: tokens.bleuFonce }}>{person.name}</Typography>
+                  <Typography sx={{ fontSize: 12.5, lineHeight: 1.35, color: tokens.gris }}>{person.role}</Typography>
+                  <Box sx={{ "& > *": { mt: 0.5, alignSelf: "flex-start", height: 26 } }}><PersonScore average={summary.average} count={summary.count} controlled={scoreView === "controle"} /></Box>
+                </Box>
+                <ChevronRight aria-hidden sx={{ color: tokens.bleuFonce, flexShrink: 0 }} />
+              </ButtonBase>
+            </li>
+          ))}
+        </Box>
+        {words.length > 0 && !matches.length && (
+          <Box role="status" sx={{ py: 4, px: 2, display: "flex", flexDirection: "column", alignItems: "center", gap: 1, textAlign: "center" }}>
+            <Typography sx={{ fontSize: 15, color: tokens.gris }}>{tv("noMatch", { query: query.trim() })}</Typography>
+            <Link component="button" onClick={() => setQuery("")} sx={{ fontSize: 14, fontWeight: 600, color: tokens.bleu600 }}>{tv("searchClear")}</Link>
+          </Box>
+        )}
+        <LoadMore onMore={moreList} shown={Math.min(listCount, matches.length)} total={matches.length} noun="collaborateurs" allLabel="Toute l’équipe est affichée" />
+      </ResponsiveSheet>
 
       <ResponsiveSheet
         side
@@ -220,7 +267,11 @@ export function TeamSection() {
         onClose={() => {
           setSelectedId(undefined);
           setDetailsOpen(false);
+          setAllOpen(false);
         }}
+        stacked={allOpen}
+        onBack={allOpen ? () => { setSelectedId(undefined); setDetailsOpen(false); } : undefined}
+        backLabel="Retour à l’équipe"
         title={t("profile")}
         closeLabel={t("close")}
         subPage={
