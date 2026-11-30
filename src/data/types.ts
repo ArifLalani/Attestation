@@ -100,6 +100,8 @@ export interface Agency {
   socials: { linkedin?: string; facebook?: string; instagram?: string; x?: string };
   hours: WeekHours;
   coverPhoto: string;
+  /** A taller crop for phones (Case 10), when the cover cut to the phone’s shape loses what matters (a sign’s words). */
+  coverPhotoMobile?: string;
   /** The agency's office or team (free Pexels image): the thumbnail in the list of agencies. */
   officePhoto: string;
   /** Demo stand-ins for the agency’s Google Maps photos (free Pexels images). */
