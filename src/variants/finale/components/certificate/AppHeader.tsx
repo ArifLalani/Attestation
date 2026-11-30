@@ -49,7 +49,9 @@ function OsLogo({ label, small = false, tabIndex }: { label: string; small?: boo
       rel="noopener noreferrer"
       aria-label={label}
       tabIndex={tabIndex}
-      sx={{ position: "relative", flex: "none", display: "block", width: small ? 62 : { xs: 76, md: 86 }, height: small ? 26 : { xs: 32, md: 36 } }}
+      // Demo (2026-11-30): holding the logo opens the « Démo » switcher on phones (CaseShortcuts).
+      data-demo-hold=""
+      sx={{ position: "relative", flex: "none", display: "block", WebkitTouchCallout: "none", userSelect: "none", "& img": { pointerEvents: "none" }, width: small ? 62 : { xs: 76, md: 86 }, height: small ? 26 : { xs: 32, md: 36 } }}
     >
       <Image src="/variantes/f/os-logo-white.svg" alt="" fill sizes="86px" unoptimized priority />
     </Box>
@@ -154,6 +156,7 @@ export function AppHeader({ active, onSelect }: { active: SectionId; onSelect: (
             </Box>
             <ButtonBase
               onClick={toTop}
+              data-demo-hold=""
               aria-hidden={!company || undefined}
               tabIndex={company ? 0 : -1}
               aria-label={`${agency.name}, ${agency.city}`}
