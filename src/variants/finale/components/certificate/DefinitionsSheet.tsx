@@ -399,9 +399,10 @@ export function DefinitionsSheet({ open, onClose, initial, review, view = "globa
       closeLabel={t("close")}
       // 2026-11-30: the list of every definition has its own button (as on desktop); ← goes back to the definition read
       // before, or else to the sheet this one opened from (the review's details).
-      leading={listShown ? undefined : (
-        <IconButton onClick={() => setListShown(true)} aria-label={t("all", { count: allKeys.length - (groupPage ? 0 : 1) })} sx={{ m: -1, mr: 0, color: tokens.bleuFonce, borderRadius: "8px", "&:hover": { bgcolor: tokens.bleu10 } }}>
-          <PanelIcon open={false} sx={{ fontSize: 20 }} />
+      // On the right (2026-11-30): a panel rising from the bottom, the list of every definition.
+      actions={listShown ? undefined : (
+        <IconButton onClick={() => setListShown(true)} aria-label={t("all", { count: allKeys.length - (groupPage ? 0 : 1) })} sx={{ color: tokens.bleuFonce, borderRadius: "8px", "&:hover": { bgcolor: tokens.bleu10 } }}>
+          <PanelIcon open={false} up sx={{ fontSize: 20 }} />
         </IconButton>
       )}
       onBack={listShown ? (visited ? () => setListShown(false) : undefined) : previous ? back : undefined}
