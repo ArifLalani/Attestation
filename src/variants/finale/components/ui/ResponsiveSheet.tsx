@@ -50,6 +50,8 @@ interface ResponsiveSheetProps {
   fullHeight?: boolean;
   /** Opened over another sheet of the same width (a summary from a list): no second dark backdrop. */
   stacked?: boolean;
+  /** A sheet that others open over (the « Tous les … » lists): one step under the other sheets, so Filtres, Trier par, a summary or a review's details always come on top. */
+  under?: boolean;
 }
 
 /**
@@ -57,7 +59,7 @@ interface ResponsiveSheetProps {
  * From 900 px: a full-height side sheet from the right, over the page with a light backdrop, like the filters;
  * a small window under `anchorEl` when one is given (unless `side`).
  */
-export function ResponsiveSheet({ open, onClose, title, closeLabel, actions, header, footer, children, anchorEl, dropdownWidth = 420, dropdownAlign = "right", dialogWidth, side = false, subPage, leading, onBack, backLabel, hideClose = false, fullHeight = false, stacked = false }: ResponsiveSheetProps) {
+export function ResponsiveSheet({ open, onClose, title, closeLabel, actions, header, footer, children, anchorEl, dropdownWidth = 420, dropdownAlign = "right", dialogWidth, side = false, subPage, leading, onBack, backLabel, hideClose = false, fullHeight = false, stacked = false, under = false }: ResponsiveSheetProps) {
   const desktop = useMediaQuery("(min-width:900px)", { noSsr: true });
   const titleId = useId();
   // Desktop: everything that used to be a centred window opens as a side sheet.
@@ -134,6 +136,7 @@ export function ResponsiveSheet({ open, onClose, title, closeLabel, actions, hea
       <Drawer
         anchor="right"
         open={open}
+        sx={under ? { zIndex: (theme) => theme.zIndex.drawer - 1 } : undefined}
         onClose={(_event, reason) => (reason === "escapeKeyDown" && subOpen ? sub?.onBack() : onClose())}
         slotProps={{
           backdrop: { sx: { bgcolor: stacked ? "transparent" : "rgba(4, 27, 68, 0.18)" } },
@@ -180,6 +183,7 @@ export function ResponsiveSheet({ open, onClose, title, closeLabel, actions, hea
       onClose={onClose}
       onOpen={() => {}}
       disableSwipeToOpen
+      sx={under ? { zIndex: (theme) => theme.zIndex.drawer - 1 } : undefined}
       aria-labelledby={titleId}
       slotProps={{ paper: { role: "dialog", "aria-modal": true, "aria-labelledby": titleId, sx: { borderTopLeftRadius: 20, borderTopRightRadius: 20, overflow: "hidden", maxWidth: 640, mx: "auto" } } }}
     >

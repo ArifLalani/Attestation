@@ -212,7 +212,7 @@ export function GroupAgencies() {
         </Box>
       )}
 
-      <ResponsiveSheet side open={allOpen} onClose={() => setAllOpen(false)} title="Nos agences" closeLabel="Fermer" fullHeight header={
+      <ResponsiveSheet side open={allOpen} onClose={() => setAllOpen(false)} title="Nos agences" closeLabel="Fermer" fullHeight under header={
         <Box sx={{ px: 2, pt: 1.5, pb: 1, display: "flex", flexDirection: "column", gap: 1, borderBottom: `1px solid ${tokens.grisMoyen1}`, flexShrink: 0 }}>
           <ListSearchBar value={query} onChange={setQuery} placeholder="Rechercher une ville, une adresse…" label={`Rechercher dans les ${locations.length} agences`} controls="all-agencies" sort={sort} onSort={setSort} />
           <CountChip>{formatCount(matches.length)} {matches.length > 1 ? "agences" : "agence"}</CountChip>

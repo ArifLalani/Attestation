@@ -231,7 +231,7 @@ export function TeamSection() {
       {/* Toute l'équipe (2026-11-30): the section keeps 4 cards; the button opens everyone in a sheet (search, sort, a continuous list). */}
       {matches.length > 4 && <CtaButton variant="secondary" onClick={() => setAllOpen(true)} aria-haspopup="dialog" sx={teamButtonSx}>Voir toute l’équipe ({formatCount(matches.length)})</CtaButton>}
 
-      <ResponsiveSheet side open={allOpen} onClose={() => setAllOpen(false)} title={t("heading", { name: agency.name })} closeLabel={t("close")} fullHeight header={
+      <ResponsiveSheet side open={allOpen} onClose={() => setAllOpen(false)} title={t("heading", { name: agency.name })} closeLabel={t("close")} fullHeight under header={
         <Box sx={{ px: 2, pt: 1.5, pb: 1, display: "flex", flexDirection: "column", gap: 1, borderBottom: `1px solid ${tokens.grisMoyen1}`, flexShrink: 0 }}>
           <ListSearchBar value={query} onChange={setQuery} placeholder={tv("searchPlaceholder")} label={tv("search")} controls="all-team" sort={sort} onSort={setSort} />
           <CountChip>{matches.length} {matches.length > 1 ? "collaborateurs" : "collaborateur"}</CountChip>
