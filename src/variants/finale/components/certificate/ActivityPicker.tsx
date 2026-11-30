@@ -16,7 +16,14 @@ import { RatingChip } from "@/variants/finale/components/ui/RatingChip";
 import { ResponsiveSheet } from "@/variants/finale/components/ui/ResponsiveSheet";
 
 /** The case icon in a round tile, the activity's counterpart of the team avatar. */
-export function ActivityAvatar({ size = 40, muted = false }: { size?: number; muted?: boolean }) {
+export function ActivityAvatar({ size = 40, muted = false, checked = false }: { size?: number; muted?: boolean; /** The chosen one (2026-11-30): a check in navy instead of the case. */ checked?: boolean }) {
+  if (checked) {
+    return (
+      <Box aria-hidden sx={{ width: size, height: size, borderRadius: "50%", flexShrink: 0, display: "grid", placeItems: "center", bgcolor: tokens.bleuFonce, color: tokens.blanc }}>
+        <Check sx={{ fontSize: size * 0.5 }} />
+      </Box>
+    );
+  }
   return (
     <Box aria-hidden sx={{ width: size, height: size, borderRadius: "50%", flexShrink: 0, display: "grid", placeItems: "center", bgcolor: muted ? tokens.grisClair2 : tokens.bleu10, color: muted ? tokens.gris : tokens.bleuFonce }}>
       <WorkOutlineRounded sx={{ fontSize: size * 0.5 }} />
@@ -68,13 +75,12 @@ export function ActivityPicker({ open, onClose, selectedId, onSelect, view, coll
       <Box component="ul" role="listbox" aria-label="Activités professionnelles" sx={{ listStyle: "none", m: 0, py: 1, px: 0 }}>
         <li>
           <ButtonBase role="option" aria-selected={!selectedId} onClick={() => choose(undefined)} sx={rowSx(!selectedId)}>
-            <ActivityAvatar />
+            <ActivityAvatar checked={!selectedId} />
             <Box sx={{ flex: 1, minWidth: 0 }}>
               <Typography sx={{ fontSize: 16, fontWeight: 600, lineHeight: 1.3, color: tokens.bleuFonce }}>Toutes les activités</Typography>
               <Typography sx={{ fontSize: 13, lineHeight: 1.3, color: tokens.gris }}>{formatCount(all.count)} avis</Typography>
             </Box>
             {all.average !== null && <RatingChip value={all.average} />}
-            {!selectedId && <Check sx={{ color: tokens.bleuFonce }} />}
           </ButtonBase>
         </li>
         {rows.map(({ activity, summary, public: shown }) => {
@@ -82,7 +88,7 @@ export function ActivityPicker({ open, onClose, selectedId, onSelect, view, coll
           return (
             <li key={activity.id}>
               <ButtonBase role="option" aria-selected={selected} aria-disabled={!shown} disabled={!shown} onClick={() => choose(activity.id)} sx={rowSx(selected)}>
-                <ActivityAvatar muted={!shown} />
+                <ActivityAvatar muted={!shown} checked={selected} />
                 <Box sx={{ flex: 1, minWidth: 0 }}>
                   <Typography sx={{ fontSize: 16, fontWeight: 600, lineHeight: 1.3, color: shown ? tokens.bleuFonce : tokens.gris }}>{activity.label}</Typography>
                   <Typography sx={{ fontSize: 13, lineHeight: 1.3, color: tokens.gris }}>
@@ -90,7 +96,6 @@ export function ActivityPicker({ open, onClose, selectedId, onSelect, view, coll
                   </Typography>
                 </Box>
                 {shown && <RatingChip value={summary.average!} />}
-                {selected && <Check sx={{ color: tokens.bleuFonce }} />}
               </ButtonBase>
             </li>
           );

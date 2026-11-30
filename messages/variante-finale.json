@@ -218,7 +218,7 @@
         "controle": "Un questionnaire certifié, conçu par Opinion System. C’est ce qui fait de cet avis un avis contrôlé."
       },
       "collaborator": "{name} est la personne de l’agence qui a envoyé le questionnaire à ce client.",
-      "activity": "L’activité professionnelle est le service pour lequel le client a fait appel à l’entreprise. Chaque entreprise a les siennes : une agence immobilière fait par exemple de la transaction immobilière ou de la gestion de copropriété, une agence d’assurance de l’assurance auto ou habitation. Le questionnaire certifié envoyé au client dépend de cette activité, avec ses propres critères.",
+      "activity": "Le service pour lequel le client a fait appel à l’entreprise, par exemple une vente ou une location. Il fixe les critères notés dans l’avis.",
       "number": "L’identifiant unique de l’avis chez Opinion System, utile pour le retrouver en cas de question ou de signalement."
     },
     "definitions": {
