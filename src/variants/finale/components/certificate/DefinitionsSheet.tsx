@@ -397,9 +397,15 @@ export function DefinitionsSheet({ open, onClose, initial, review, view = "globa
       onClose={onClose}
       title={listShown ? t("title") : t(`label.${current}`)}
       closeLabel={t("close")}
-      // Back to the definition read before, otherwise to the list of all of them.
-      onBack={listShown ? undefined : previous ? back : () => setListShown(true)}
-      backLabel={backLabel}
+      // 2026-11-30: the list of every definition has its own button (as on desktop); ← goes back to the definition read
+      // before, or else to the sheet this one opened from (the review's details).
+      leading={listShown ? undefined : (
+        <IconButton onClick={() => setListShown(true)} aria-label={t("all", { count: allKeys.length - (groupPage ? 0 : 1) })} sx={{ m: -1, mr: 0, color: tokens.bleuFonce, borderRadius: "8px", "&:hover": { bgcolor: tokens.bleu10 } }}>
+          <PanelIcon open={false} sx={{ fontSize: 20 }} />
+        </IconButton>
+      )}
+      onBack={listShown ? (visited ? () => setListShown(false) : undefined) : previous ? back : undefined}
+      backLabel={listShown ? t("backTo", { label: t(`label.${current}`) }) : previous ? backLabel : undefined}
     >
       {listShown ? <DefinitionList key="list" current={visited ? current : null} onGo={pick} compact={false} /> : <DefinitionPage key={current} name={current} review={review} view={view} heading={false} focus={focus} onGo={go} />}
     </ResponsiveSheet>

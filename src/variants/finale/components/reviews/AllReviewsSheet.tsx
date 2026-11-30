@@ -5,7 +5,7 @@ import Link from "@mui/material/Link";
 import Typography from "@mui/material/Typography";
 import SearchOff from "@mui/icons-material/SearchOff";
 import { useTranslations } from "next-intl";
-import { useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { emptyFilters, useCertificate } from "@/components/certificate/CertificateContext";
 import type { Review } from "@/data/types";
 import { applyFilters, sortReviews } from "@/lib/reviewFilters";
@@ -24,6 +24,12 @@ export function AllReviewsSheet({ open, onClose, onReport }: { open: boolean; on
   const t = useTranslations("Reviews");
   const { reviews, filters, setFilters, reviewSort } = useCertificate();
   const list = useMemo(() => sortReviews(applyFilters(reviews, filters), reviewSort), [reviews, filters, reviewSort]);
+  // The reviews are drawn once the sheet has slid in (2026-11-30): drawing 20 cards at once would stop the slide.
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    const timer = window.setTimeout(() => setReady(open), open ? 340 : 360);
+    return () => window.clearTimeout(timer);
+  }, [open]);
   const [count, more] = useContinuousCount(`${open}|${JSON.stringify(filters)}|${reviewSort}`);
 
   const header = (
@@ -36,8 +42,10 @@ export function AllReviewsSheet({ open, onClose, onReport }: { open: boolean; on
   return (
     <ResponsiveSheet open={open} onClose={onClose} title="Tous les avis" closeLabel="Fermer" header={header} fullHeight under>
       <Box sx={{ p: { xs: 1.5, md: 2 }, display: "flex", flexDirection: "column", gap: { xs: 1, md: 1.5 }, bgcolor: tokens.grisClair1, minHeight: "100%" }}>
-        {list.slice(0, count).map((review) => (
+        {ready ? list.slice(0, count).map((review) => (
           <ReviewCard key={review.id} review={review} onReport={onReport} outlined />
+        )) : [0, 1, 2].map((item) => (
+          <Box key={item} aria-hidden sx={{ height: 220, borderRadius: "16px", bgcolor: tokens.blanc, border: `1px solid ${tokens.grisMoyen1}` }} />
         ))}
         {!list.length && (
           <Box sx={{ py: 5, px: 2, display: "flex", flexDirection: "column", alignItems: "center", gap: 1.5, textAlign: "center" }}>
@@ -50,7 +58,7 @@ export function AllReviewsSheet({ open, onClose, onReport }: { open: boolean; on
             </Link>
           </Box>
         )}
-        <LoadMore onMore={more} shown={Math.min(count, list.length)} total={list.length} noun="avis" allLabel="Tous les avis sont affichés" />
+        {ready && <LoadMore onMore={more} shown={Math.min(count, list.length)} total={list.length} noun="avis" allLabel="Tous les avis sont affichés" />}
       </Box>
     </ResponsiveSheet>
   );

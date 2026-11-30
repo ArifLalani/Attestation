@@ -145,6 +145,8 @@ export function ResponsiveSheet({ open, onClose, title, closeLabel, actions, hea
         sx={{ zIndex: (theme) => (under ? theme.zIndex.drawer - 1 : theme.zIndex.drawer + layer) }}
         onClose={(_event, reason) => (reason === "escapeKeyDown" && subOpen ? sub?.onBack() : onClose())}
         slotProps={{
+          // Slides in even when the sheet appears together with its content (MUI skips the slide on a first render).
+          transition: { appear: true },
           backdrop: { sx: { bgcolor: stacked ? "transparent" : "rgba(4, 27, 68, 0.18)" } },
           // No transition on the paper itself: MUI slides it in and out. A transition set here would cancel the slide and the sheet would just appear.
           paper: { role: "dialog", "aria-labelledby": titleId, sx: { maxWidth: "100vw", boxShadow: "-12px 0 40px rgba(4, 27, 68, 0.16)", overflow: "hidden" } },
@@ -191,7 +193,7 @@ export function ResponsiveSheet({ open, onClose, title, closeLabel, actions, hea
       disableSwipeToOpen
       sx={{ zIndex: (theme) => (under ? theme.zIndex.drawer - 1 : theme.zIndex.drawer + layer) }}
       aria-labelledby={titleId}
-      slotProps={{ paper: { role: "dialog", "aria-modal": true, "aria-labelledby": titleId, sx: { borderTopLeftRadius: 20, borderTopRightRadius: 20, overflow: "hidden", maxWidth: 640, mx: "auto" } } }}
+      slotProps={{ transition: { appear: true }, paper: { role: "dialog", "aria-modal": true, "aria-labelledby": titleId, sx: { borderTopLeftRadius: 20, borderTopRightRadius: 20, overflow: "hidden", maxWidth: 640, mx: "auto" } } }}
     >
       {body}
     </SwipeableDrawer>
