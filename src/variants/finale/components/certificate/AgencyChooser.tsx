@@ -4,7 +4,6 @@ import Box from "@mui/material/Box";
 import ButtonBase from "@mui/material/ButtonBase";
 import InputBase from "@mui/material/InputBase";
 import Typography from "@mui/material/Typography";
-import Check from "@mui/icons-material/Check";
 import HubOutlined from "@mui/icons-material/HubOutlined";
 import StorefrontOutlined from "@mui/icons-material/StorefrontOutlined";
 import Image from "next/image";
@@ -16,6 +15,7 @@ import { tokens } from "@/theme/theme";
 import { useCertificate } from "@/components/certificate/CertificateContext";
 import { useCaseData } from "@/variants/finale/cases";
 import { FigmaIcon } from "@/variants/finale/components/ui/FigmaIcon";
+import { CheckAvatar } from "@/variants/finale/components/ui/StaffAvatar";
 import { ResponsiveSheet } from "@/variants/finale/components/ui/ResponsiveSheet";
 
 /** An agency's round tile: its storefront; a shop for the whole group; a network icon for the network's other agencies. */
@@ -94,12 +94,11 @@ export function useAgencyChooser({ selectedId, onChoose }: { selectedId?: string
       {!words.length && (
         <li>
           <ButtonBase role="option" aria-selected={!selectedId} onClick={() => onChoose(undefined)} sx={rowSx(!selectedId)}>
-            <AgencyAvatar />
+            {!selectedId ? <CheckAvatar /> : <AgencyAvatar />}
             <Box sx={{ flex: 1, minWidth: 0 }}>
               <Typography sx={{ fontSize: 16, fontWeight: 600, lineHeight: 1.3, color: tokens.bleuFonce }}>Toutes les agences du groupe</Typography>
               <Typography sx={{ fontSize: 13, lineHeight: 1.3, color: tokens.gris }}>{formatCount(total)} avis</Typography>
             </Box>
-            {!selectedId && <Check sx={{ color: tokens.bleuFonce }} />}
           </ButtonBase>
         </li>
       )}
@@ -108,12 +107,11 @@ export function useAgencyChooser({ selectedId, onChoose }: { selectedId?: string
         return (
           <li key={row.id}>
             <ButtonBase role="option" aria-selected={selected} onClick={() => onChoose(row.id)} sx={rowSx(selected)}>
-              <AgencyAvatar agency={row.network ? undefined : row.agency} network={row.network} />
+              {selected ? <CheckAvatar /> : <AgencyAvatar agency={row.network ? undefined : row.agency} network={row.network} />}
               <Box sx={{ flex: 1, minWidth: 0 }}>
                 <Typography sx={{ fontSize: 16, fontWeight: 600, lineHeight: 1.3, color: tokens.bleuFonce }}>{row.name}</Typography>
                 <Typography sx={{ fontSize: 13, lineHeight: 1.3, color: tokens.gris, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{formatCount(row.count)} avis · {row.detail}</Typography>
               </Box>
-              {selected && <Check sx={{ color: tokens.bleuFonce }} />}
             </ButtonBase>
           </li>
         );

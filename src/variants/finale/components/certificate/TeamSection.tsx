@@ -32,6 +32,7 @@ import { useCaseData, placeLabel } from "@/variants/finale/cases";
 import { emptyFilters, useCertificate } from "@/components/certificate/CertificateContext";
 import { CardTitle } from "./ReputationCard";
 import { Chevron } from "@/variants/finale/components/ui/Chevron";
+import { RatingChip } from "@/variants/finale/components/ui/RatingChip";
 
 const networks = [
   { key: "instagram", icon: <Instagram /> },
@@ -245,12 +246,12 @@ export function TeamSection() {
           {matches.slice(0, listCount).map(({ person, summary }) => (
             <li key={person.id}>
               <ButtonBase onClick={() => setSelectedId(person.id)} aria-haspopup="dialog" aria-label={t("openProfile", { name: person.name })} sx={personRowSx}>
-                <StaffAvatar person={person} size={56} />
-                <Box sx={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", alignItems: "flex-start" }}>
-                  <Typography component="h3" sx={{ fontSize: 15, fontWeight: 600, lineHeight: 1.25, color: tokens.bleuFonce }}>{person.name}</Typography>
-                  <Typography sx={{ fontSize: 12.5, lineHeight: 1.35, color: tokens.gris }}>{person.role}</Typography>
-                  <Box sx={{ "& > *": { mt: 0.5, alignSelf: "flex-start", height: 26 } }}><PersonScore average={summary.average} count={summary.count} controlled={scoreView === "controle"} /></Box>
+                <StaffAvatar person={person} size={40} />
+                <Box sx={{ flex: 1, minWidth: 0 }}>
+                  <Typography component="h3" sx={{ fontSize: 16, fontWeight: 600, lineHeight: 1.3, color: tokens.bleuFonce }}>{person.name}</Typography>
+                  <Typography sx={{ fontSize: 13, lineHeight: 1.3, color: tokens.gris }}>{person.role} · {formatCount(summary.count)} avis</Typography>
                 </Box>
+                {summary.average !== null && <RatingChip value={summary.average} />}
                 <Chevron />
               </ButtonBase>
             </li>

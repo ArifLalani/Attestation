@@ -1,5 +1,6 @@
 import Avatar from "@mui/material/Avatar";
 import Group from "@mui/icons-material/Group";
+import Check from "@mui/icons-material/Check";
 import Image from "next/image";
 import type { Collaborator } from "@/data/types";
 import { tokens } from "@/theme/theme";
@@ -39,6 +40,15 @@ export function StaffAvatar({ person, size = 32 }: { person: Pick<Collaborator, 
       ) : (
         initials(person.name)
       )}
+    </Avatar>
+  );
+}
+
+/** The chosen row of a list (2026-11-30): a navy circle with a check, in place of its picture (as in Choisir une activité). */
+export function CheckAvatar({ size = 40 }: { size?: number }) {
+  return (
+    <Avatar aria-hidden sx={{ width: size, height: size, bgcolor: tokens.bleuFonce, color: tokens.blanc, flexShrink: 0 }}>
+      <Check sx={{ fontSize: size * 0.5 }} />
     </Avatar>
   );
 }

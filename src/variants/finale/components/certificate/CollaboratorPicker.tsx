@@ -4,13 +4,12 @@ import Box from "@mui/material/Box";
 import ButtonBase from "@mui/material/ButtonBase";
 import InputBase from "@mui/material/InputBase";
 import Typography from "@mui/material/Typography";
-import Check from "@mui/icons-material/Check";
 import { useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
 import { FigmaIcon } from "@/variants/finale/components/ui/FigmaIcon";
 import { RatingChip } from "@/variants/finale/components/ui/RatingChip";
 import { ResponsiveSheet } from "@/variants/finale/components/ui/ResponsiveSheet";
-import { StaffAvatar, TeamAvatar } from "@/variants/finale/components/ui/StaffAvatar";
+import { StaffAvatar, TeamAvatar, CheckAvatar } from "@/variants/finale/components/ui/StaffAvatar";
 import { formatCount } from "@/lib/format";
 import { isPublic, reviewsForScore, summarize, type ScoreView } from "@/lib/scoring";
 import { tokens } from "@/theme/theme";
@@ -115,9 +114,8 @@ export function useCollaboratorChooser({ selectedId, onChoose, view, allowAll = 
       {allowAll && !query && (
         <li>
           <ButtonBase role="option" aria-selected={!selectedId} onClick={() => choose(undefined)} sx={rowSx(!selectedId)}>
-            <TeamAvatar size={40} color={tokens.bleuFonce} />
+            {!selectedId ? <CheckAvatar /> : <TeamAvatar size={40} color={tokens.bleuFonce} />}
             <Typography sx={{ flex: 1, fontSize: 16, fontWeight: 600, color: tokens.bleuFonce }}>{t("all")} ({teamCount})</Typography>
-            {!selectedId && <Check sx={{ color: tokens.bleuFonce }} />}
           </ButtonBase>
         </li>
       )}
@@ -126,7 +124,7 @@ export function useCollaboratorChooser({ selectedId, onChoose, view, allowAll = 
         return (
           <li key={person.id}>
             <ButtonBase role="option" aria-selected={selected} onClick={() => choose(selected && !allowAll ? undefined : person.id)} sx={rowSx(selected)}>
-              <StaffAvatar person={person} size={40} />
+              {selected ? <CheckAvatar /> : <StaffAvatar person={person} size={40} />}
               <Box sx={{ flex: 1, minWidth: 0 }}>
                 <Typography sx={{ fontSize: 16, fontWeight: 600, lineHeight: 1.3, color: tokens.bleuFonce }}>{person.name}</Typography>
                 <Typography sx={{ fontSize: 13, lineHeight: 1.3, color: tokens.gris }}>
@@ -134,7 +132,6 @@ export function useCollaboratorChooser({ selectedId, onChoose, view, allowAll = 
                 </Typography>
               </Box>
               {summary.average !== null && <RatingChip value={summary.average} />}
-              {selected && <Check sx={{ color: tokens.bleuFonce }} />}
             </ButtonBase>
           </li>
         );

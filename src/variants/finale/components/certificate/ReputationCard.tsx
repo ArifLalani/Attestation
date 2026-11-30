@@ -149,7 +149,7 @@ export function ReputationCard() {
     const keep = id ? offered.find((activity) => activity.id === id)?.categories.map((item) => item.id) ?? [] : null;
     setFilters({ ...filters, activities: id ? [id] : [], products: keep ? filters.products.filter((item) => keep.includes(item)) : filters.products });
   };
-  const activityText = scoreActivityId ? activityLabel(scoreActivityId) : activityIds.length > 1 ? `${activityIds.length} activités` : "Toutes les activités";
+  const activityText = scoreActivityId ? activityLabel(scoreActivityId) : activityIds.length > 1 ? `${activityIds.length} activités` : `Toutes les activités (${offered.length})`;
   const [learnMoreOpen, setLearnMoreOpen] = useState(false);
 
   const summary = useMemo(
@@ -231,7 +231,7 @@ export function ReputationCard() {
               // No icon (2026-11-27): the label says what it is, and the longest activities fit in a quarter of the card.
               avatar={false}
               valueText={activityText}
-              emptyText="Toutes les activités"
+              emptyText={`Toutes les activités (${offered.length})`}
               changeLabel="Changer d’activité"
               onClick={() => setActivityOpen(true)}
               expanded={activityOpen}

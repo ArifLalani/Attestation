@@ -77,7 +77,7 @@ export function ActivityPicker({ open, onClose, selectedId, onSelect, view, coll
           <ButtonBase role="option" aria-selected={!selectedId} onClick={() => choose(undefined)} sx={rowSx(!selectedId)}>
             <ActivityAvatar checked={!selectedId} />
             <Box sx={{ flex: 1, minWidth: 0 }}>
-              <Typography sx={{ fontSize: 16, fontWeight: 600, lineHeight: 1.3, color: tokens.bleuFonce }}>Toutes les activités</Typography>
+              <Typography sx={{ fontSize: 16, fontWeight: 600, lineHeight: 1.3, color: tokens.bleuFonce }}>Toutes les activités ({rows.length})</Typography>
               <Typography sx={{ fontSize: 13, lineHeight: 1.3, color: tokens.gris }}>{formatCount(all.count)} avis</Typography>
             </Box>
             {all.average !== null && <RatingChip value={all.average} />}
