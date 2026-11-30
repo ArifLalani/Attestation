@@ -8,6 +8,7 @@ import SwipeableDrawer from "@mui/material/SwipeableDrawer";
 import Typography from "@mui/material/Typography";
 import useMediaQuery from "@mui/material/useMediaQuery";
 import ArrowBackRounded from "@mui/icons-material/ArrowBackRounded";
+import { useSheetStack } from "@/variants/finale/components/ui/sheetStack";
 import { useTranslations } from "next-intl";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { useCertificate } from "@/components/certificate/CertificateContext";
@@ -104,6 +105,8 @@ export function FiltersSheet() {
     setPanel(null);
   };
   const cancel = () => setPanel(null);
+  // Over Tous les avis (2026-11-30): a back arrow to it, and the X closes both.
+  const { stacked, closeAll } = useSheetStack(open, cancel);
   // The team scores in the picker follow the type chosen in the draft.
   const draftView = draft.type === "controle" ? ("controle" as const) : ("global" as const);
 
@@ -169,6 +172,11 @@ export function FiltersSheet() {
       )}
       {/* Title bar (Actuel): Filtres, Réinitialiser, then the X. */}
       <Box sx={{ display: "flex", alignItems: "center", gap: 1, px: 2, py: 1.5, borderBottom: `1px solid ${tokens.grisMoyen1}`, flexShrink: 0 }}>
+        {stacked && (
+          <IconButton onClick={cancel} aria-label="Retour" sx={{ m: -1, mr: 0, color: tokens.bleuFonce, ...focusSx }}>
+            <ArrowBackRounded />
+          </IconButton>
+        )}
         <Typography id={titleId} component="h2" sx={{ flex: 1, fontSize: 20, fontWeight: 600, lineHeight: "normal", color: tokens.bleuFonce }}>
           {t("title")}
         </Typography>
@@ -181,7 +189,7 @@ export function FiltersSheet() {
           </Box>
           {t("reset")}
         </ButtonBase>
-        <IconButton onClick={cancel} aria-label={t("close")} sx={{ p: 1.5, m: -1, ...focusSx }}>
+        <IconButton onClick={stacked ? closeAll : cancel} aria-label={stacked ? "Tout fermer" : t("close")} sx={{ p: 1.5, m: -1, ...focusSx }}>
           <FigmaIcon name="close" />
         </IconButton>
       </Box>

@@ -11,6 +11,7 @@ import useMediaQuery from "@mui/material/useMediaQuery";
 import { useEffect, useId, useRef } from "react";
 import { tokens } from "@/theme/theme";
 import { FigmaIcon } from "./FigmaIcon";
+import { useSheetStack } from "./sheetStack";
 
 interface ResponsiveSheetProps {
   open: boolean;
@@ -65,6 +66,11 @@ export function ResponsiveSheet({ open, onClose, title, closeLabel, actions, hea
   // Desktop: everything that used to be a centred window opens as a side sheet.
   const sideSheet = desktop && (side || !anchorEl);
   const dropdown = desktop && !side && Boolean(anchorEl);
+  // Over another sheet (2026-11-30): a back arrow (closes just this one) and the X (closes them all).
+  const { stacked: onTop, closeAll } = useSheetStack(open, onClose);
+  const back = onBack ?? (onTop && !dropdown ? onClose : undefined);
+  const showClose = !hideClose || (onTop && !dropdown);
+  const close = onTop && !dropdown ? closeAll : onClose;
   // A dropdown may use the space between its button and the bottom of the window.
   const sub = sideSheet ? subPage : undefined;
   const subOpen = Boolean(sub?.open);
@@ -94,8 +100,8 @@ export function ResponsiveSheet({ open, onClose, title, closeLabel, actions, hea
         }}
       >
         {leading}
-        {onBack && (
-          <IconButton onClick={onBack} aria-label={backLabel} sx={{ m: -1, mr: 0, color: tokens.bleuFonce }}>
+        {back && (
+          <IconButton onClick={back} aria-label={backLabel ?? "Retour"} sx={{ m: -1, mr: 0, color: tokens.bleuFonce }}>
             <ArrowBackRounded />
           </IconButton>
         )}
@@ -103,8 +109,8 @@ export function ResponsiveSheet({ open, onClose, title, closeLabel, actions, hea
           {title}
         </Typography>
         {actions}
-        {!hideClose && (
-          <IconButton onClick={onClose} aria-label={closeLabel} sx={{ p: 1.5, m: -1.5, ml: 0 }}>
+        {showClose && (
+          <IconButton onClick={close} aria-label={onTop && !dropdown ? "Tout fermer" : closeLabel} sx={{ p: 1.5, m: -1.5, ml: 0 }}>
             <FigmaIcon name="close" />
           </IconButton>
         )}
