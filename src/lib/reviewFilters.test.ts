@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { getAgency, mainAgencyId } from "@/data/agencies";
 import { getAgencyDataset } from "@/data/reviews";
-import { applyFilters, countActiveFilters, emptyFilters, matchesQuery, sameFilters, sortReviews } from "./reviewFilters";
+import { applyFilters, countActiveFilters, emptyFilters, matchesQuery, sameFilters, sortReviews, withCollaborator } from "./reviewFilters";
 import { bucketOf } from "./scoring";
 
 const { reviews } = getAgencyDataset(getAgency(mainAgencyId)!);
@@ -41,6 +41,30 @@ describe("applyFilters", () => {
     expect(list.length).toBeGreaterThan(5);
     expect(list.every((r) => r.collaboratorId === "juliette-martin")).toBe(true);
   });
+});
+
+it("switching collaborators keeps only activities and categories relevant to the new person", () => {
+  const agency = getAgency(mainAgencyId)!;
+  const sample = [
+    { ...reviews[0], collaboratorId: "chosen", activity: "transaction", category: "vente" },
+    { ...reviews[1], collaboratorId: "other", activity: "gestion-locative", category: "location" },
+    { ...reviews[2], collaboratorId: "other", activity: "transaction", category: "achat" },
+  ];
+  const filters = {
+    ...emptyFilters,
+    collaboratorId: "other",
+    activities: ["transaction", "gestion-locative"],
+    products: ["vente", "achat", "location"],
+    period: "year" as const,
+  };
+
+  expect(withCollaborator(filters, "chosen", agency, sample)).toEqual({
+    ...filters,
+    collaboratorId: "chosen",
+    activities: ["transaction"],
+    products: ["vente"],
+  });
+  expect(withCollaborator(filters, undefined, agency, sample)).toEqual({ ...filters, collaboratorId: undefined });
 });
 
 it("countActiveFilters counts one per chip", () => {

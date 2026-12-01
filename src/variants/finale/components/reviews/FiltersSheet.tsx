@@ -24,7 +24,7 @@ import { DefinitionsSheet } from "@/variants/finale/components/certificate/Defin
 import type { Criterion } from "@/data/types";
 import { activitiesWithReviews } from "@/data/activities";
 import { formatCount } from "@/lib/format";
-import { applyFilters, emptyFilters, type Period, type ReviewFilters } from "@/lib/reviewFilters";
+import { applyFilters, emptyFilters, type Period, type ReviewFilters, withCollaborator } from "@/lib/reviewFilters";
 import type { StarBucket } from "@/lib/scoring";
 import { tokens } from "@/theme/theme";
 import { Chevron } from "@/variants/finale/components/ui/Chevron";
@@ -67,8 +67,6 @@ export function FiltersSheet() {
   const tv = useTranslations("VarianteFinale.filters");
   const tc = useTranslations("Criteria");
   const { agency, reviews, filters, setFilters, panel, setPanel, team } = useCertificate();
-  // The company’s own activités professionnelles, and each one’s categories, that have reviews (2026-11-27).
-  const offered = useMemo(() => activitiesWithReviews(agency, reviews), [agency, reviews]);
   const desktop = useMediaQuery("(min-width:900px)", { noSsr: true });
   const titleId = useId();
   const open = panel === "filters";
@@ -120,6 +118,8 @@ export function FiltersSheet() {
     (page !== "filters" ? backRef.current : second === "agencies" ? agencyFieldRef.current : fieldRef.current)?.focus({ preventScroll: true });
   }, [page]);
 
+  const collaboratorId = draft.collaboratorId;
+  const offered = useMemo(() => activitiesWithReviews(agency, collaboratorId ? reviews.filter((review) => review.collaboratorId === collaboratorId) : reviews), [agency, reviews, collaboratorId]);
   const results = applyFilters(reviews, draft).length;
   const update = (patch: Partial<ReviewFilters>) => setDraft({ ...draft, ...patch });
   const toggle = <K extends keyof ReviewFilters>(key: K, value: ReviewFilters[K]) =>
@@ -148,7 +148,7 @@ export function FiltersSheet() {
     selectedId: draft.collaboratorId,
     view: draftView,
     onChoose: (id) => {
-      update({ collaboratorId: id });
+      setDraft(withCollaborator(draft, id, agency, reviews));
       setPage("filters");
     },
   });
@@ -271,7 +271,7 @@ export function FiltersSheet() {
               <ChoiceChip key={period} selected={draft.period === period} onClick={() => toggle("period", period)}>{t(`periods.${period}`)}</ChoiceChip>
             ))}
           </Group>
-          {offered.length > 1 && (
+          {(offered.length > 1 || chosenActivities.length > 0) && (
             <Group title={t("activity")} onHelp={openHelp("activity")}>
               {offered.map((activity) => (
                 <ChoiceChip key={activity.id} selected={chosenActivities.includes(activity.id)} onClick={() => toggleActivity(activity.id)}>{activity.label}</ChoiceChip>
@@ -361,7 +361,7 @@ export function FiltersSheet() {
         open={pickerOpen && !desktop}
         onClose={() => setPickerOpen(false)}
         selectedId={draft.collaboratorId}
-        onSelect={(id) => update({ collaboratorId: id })}
+        onSelect={(id) => setDraft(withCollaborator(draft, id, agency, reviews))}
         view={draftView}
       />
       {group && <AgencyChooserSheet open={agencyPickerOpen && !desktop} onClose={() => setAgencyPickerOpen(false)} selectedId={draft.agencyId} onSelect={(id) => update({ agencyId: id })} />}

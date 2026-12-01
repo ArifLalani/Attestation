@@ -26,6 +26,7 @@ export function PickerField({
   changeLabel,
   onClick,
   expanded,
+  popupRole = "listbox",
   id,
   ref,
   readOnly = false,
@@ -51,6 +52,7 @@ export function PickerField({
   onClick: () => void;
   /** Whether the list is open, for screen readers (leave out when the list replaces the content). */
   expanded?: boolean;
+  popupRole?: "listbox" | "dialog";
   id?: string;
   ref?: React.Ref<HTMLButtonElement>;
   /** Nothing to choose (Case 3, a one-person company): the same field, showing the choice, but not a button and no chevron. */
@@ -76,7 +78,7 @@ export function PickerField({
       id={id}
       ref={ref}
       onClick={onClick}
-      aria-haspopup="listbox"
+      aria-haspopup={popupRole}
       aria-expanded={expanded}
       aria-label={`${label} : ${value}`}
       sx={{

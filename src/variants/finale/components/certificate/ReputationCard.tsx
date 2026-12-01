@@ -18,6 +18,7 @@ import { emptyFilters, useCertificate } from "@/components/certificate/Certifica
 import { CollaboratorPicker, useTeamCount } from "./CollaboratorPicker";
 import { ActivityPicker } from "./ActivityPicker";
 import { activitiesWithReviews, activityLabel } from "@/data/activities";
+import { withCollaborator } from "@/lib/reviewFilters";
 import { DefinitionsSheet } from "./DefinitionsSheet";
 import { useCaseData } from "@/variants/finale/cases";
 
@@ -136,7 +137,7 @@ function ScoreNumber({ value, color }: { value: number; color: string }) {
 export function ReputationCard({ agencyOpen, onOpenAgencies }: { agencyOpen: boolean; onOpenAgencies: () => void }) {
   const t = useTranslations("Reputation");
   const tf = useTranslations("VarianteFinale.reputation");
-  const { agency, team, reviews, scoreView, setScoreView, scoreCollaboratorId, setScoreCollaboratorId, filters, setFilters, goToSection } = useCertificate();
+  const { agency, team, reviews, scoreView, setScoreView, scoreCollaboratorId, filters, setFilters, goToSection } = useCertificate();
   const { useCase, agencyName } = useCaseData();
   const showAgency = Boolean(useCase?.group);
   const scoreAgencyId = showAgency ? filters.agencyId : undefined;
@@ -146,7 +147,8 @@ export function ReputationCard({ agencyOpen, onOpenAgencies }: { agencyOpen: boo
   // 2026-11-27: the score also follows the activité professionnelle. It is the filters’ « Activité professionnelle »
   // (one setting, like the person and Collaborateur): one chosen here, or the ones chosen in the filters.
   const agencyReviews = useMemo(() => scoreAgencyId ? reviews.filter((review) => review.agencyId === scoreAgencyId) : reviews, [reviews, scoreAgencyId]);
-  const offered = useMemo(() => activitiesWithReviews(agency, agencyReviews), [agency, agencyReviews]);
+  const pickerReviews = useMemo(() => scoreCollaboratorId ? reviewsForScore(agencyReviews, "global", scoreCollaboratorId) : agencyReviews, [agencyReviews, scoreCollaboratorId]);
+  const offered = useMemo(() => activitiesWithReviews(agency, pickerReviews), [agency, pickerReviews]);
   const activityIds = useMemo(() => filters.activities ?? [], [filters.activities]);
   const scoreActivityId = activityIds.length === 1 ? activityIds[0] : undefined;
   const scoped = useMemo(() => (activityIds.length ? agencyReviews.filter((review) => activityIds.includes(review.activity)) : agencyReviews), [agencyReviews, activityIds]);
@@ -154,7 +156,8 @@ export function ReputationCard({ agencyOpen, onOpenAgencies }: { agencyOpen: boo
     const keep = id ? offered.find((activity) => activity.id === id)?.categories.map((item) => item.id) ?? [] : null;
     setFilters({ ...filters, activities: id ? [id] : [], products: keep ? filters.products.filter((item) => keep.includes(item)) : filters.products });
   };
-  const activityText = scoreActivityId ? activityLabel(scoreActivityId) : activityIds.length > 1 ? `${activityIds.length} activités` : `Toutes les activités (${offered.length})`;
+  const singleActivity = offered.length === 1 ? offered[0] : undefined;
+  const activityText = singleActivity?.label ?? (scoreActivityId ? activityLabel(scoreActivityId) : activityIds.length > 1 ? `${activityIds.length} activités` : `Toutes les activités (${offered.length})`);
   const [learnMoreOpen, setLearnMoreOpen] = useState(false);
 
   const summary = useMemo(
@@ -173,7 +176,7 @@ export function ReputationCard({ agencyOpen, onOpenAgencies }: { agencyOpen: boo
   const person = solo ? team[0] : team.find((member) => member.id === scoreCollaboratorId);
   // No team (Cases 5 and 10, 2026-11-30): no Collaborateur field. With one field left, it takes the whole right half.
   const showPerson = !showAgency && team.length > 0;
-  const showActivity = showAgency || offered.length > 1;
+  const showActivity = showAgency || offered.length > 0;
   const pair = (showPerson || showAgency) && showActivity;
   const visible = summary.average !== null && isPublic(summary.count, agency.publicThreshold);
   const controle = scoreView === "controle";
@@ -257,6 +260,7 @@ export function ReputationCard({ agencyOpen, onOpenAgencies }: { agencyOpen: boo
               changeLabel="Changer d’activité"
               onClick={() => setActivityOpen(true)}
               expanded={activityOpen}
+              popupRole={singleActivity ? "dialog" : "listbox"}
             />
           )}
         </Box>}
@@ -387,10 +391,10 @@ export function ReputationCard({ agencyOpen, onOpenAgencies }: { agencyOpen: boo
         open={pickerOpen}
         onClose={() => setPickerOpen(false)}
         selectedId={scoreCollaboratorId}
-        onSelect={setScoreCollaboratorId}
+        onSelect={(id) => setFilters(withCollaborator(filters, id, agency, reviews))}
         view={scoreView}
       />
-      <ActivityPicker open={activityOpen} onClose={() => setActivityOpen(false)} selectedId={scoreActivityId} onSelect={setScoreActivity} view={scoreView} collaboratorId={scoreCollaboratorId} agencyId={scoreAgencyId} />
+      <ActivityPicker open={activityOpen} onClose={() => setActivityOpen(false)} selectedId={scoreActivityId} onSelect={setScoreActivity} view={scoreView} reviews={pickerReviews} />
       <DefinitionsSheet open={learnMoreOpen} onClose={() => setLearnMoreOpen(false)} initial={scoreView} view={scoreView} />
     </Box>
   );

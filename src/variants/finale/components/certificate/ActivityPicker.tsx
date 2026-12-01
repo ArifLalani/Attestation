@@ -8,6 +8,7 @@ import WorkOutlineRounded from "@mui/icons-material/WorkOutlineRounded";
 import { useMemo } from "react";
 import { useTranslations } from "next-intl";
 import { activitiesWithReviews } from "@/data/activities";
+import type { Review } from "@/data/types";
 import { formatCount } from "@/lib/format";
 import { isPublic, reviewsForScore, summarize, type ScoreView } from "@/lib/scoring";
 import { tokens } from "@/theme/theme";
@@ -47,26 +48,25 @@ const rowSx = (selected: boolean) => ({
 
 /**
  * Réputation's « Activité professionnelle » choice (2026-11-27): « Toutes les activités », then each of the company's
- * activities with its score and count for the chosen person and view. An activity under the publication threshold
- * stays listed, greyed, « Pas assez d'avis », and can't be chosen. A side sheet on desktop, a bottom sheet on phones.
+ * activities with reviews in the current scope. Activities below the publication threshold show their count without a score. A side sheet on desktop, a bottom sheet on phones.
  */
-export function ActivityPicker({ open, onClose, selectedId, onSelect, view, collaboratorId, agencyId }: {
+export function ActivityPicker({ open, onClose, selectedId, onSelect, view, reviews }: {
   open: boolean;
   onClose: () => void;
   selectedId?: string;
   onSelect: (id: string | undefined) => void;
   view: ScoreView;
-  collaboratorId?: string;
-  agencyId?: string;
+  reviews: Review[];
 }) {
-  const { agency, reviews: allReviews } = useCertificate();
-  const reviews = useMemo(() => agencyId ? allReviews.filter((review) => review.agencyId === agencyId) : allReviews, [allReviews, agencyId]);
+  const { agency } = useCertificate();
+  const viewReviews = useMemo(() => reviewsForScore(reviews, view), [reviews, view]);
   const th = useTranslations("VarianteFinale.help");
   const rows = useMemo(() => activitiesWithReviews(agency, reviews).map((activity) => {
-    const summary = summarize(reviewsForScore(reviews.filter((review) => review.activity === activity.id), view, collaboratorId));
+    const summary = summarize(viewReviews.filter((review) => review.activity === activity.id));
     return { activity, summary, public: summary.average !== null && isPublic(summary.count, agency.publicThreshold) };
-  }), [agency, reviews, view, collaboratorId]);
-  const all = useMemo(() => summarize(reviewsForScore(reviews, view, collaboratorId)), [reviews, view, collaboratorId]);
+  }), [agency, reviews, viewReviews]);
+  const all = useMemo(() => summarize(viewReviews), [viewReviews]);
+  const singleActivity = rows.length === 1;
   const choose = (id: string | undefined) => {
     onSelect(id);
     onClose();
@@ -74,8 +74,8 @@ export function ActivityPicker({ open, onClose, selectedId, onSelect, view, coll
 
   return (
     <ResponsiveSheet open={open} onClose={onClose} title="Choisir une activité" closeLabel="Fermer" side>
-      <Box component="ul" role="listbox" aria-label="Activités professionnelles" sx={{ listStyle: "none", m: 0, py: 1, px: 0 }}>
-        <li>
+      <Box component="ul" role={singleActivity ? undefined : "listbox"} aria-label="Activités professionnelles" sx={{ listStyle: "none", m: 0, py: 1, px: 0 }}>
+        {!singleActivity && <li>
           <ButtonBase role="option" aria-selected={!selectedId} onClick={() => choose(undefined)} sx={rowSx(!selectedId)}>
             <ActivityAvatar checked={!selectedId} />
             <Box sx={{ flex: 1, minWidth: 0 }}>
@@ -84,21 +84,32 @@ export function ActivityPicker({ open, onClose, selectedId, onSelect, view, coll
             </Box>
             {all.average !== null && <RatingChip value={all.average} />}
           </ButtonBase>
-        </li>
+        </li>}
         {rows.map(({ activity, summary, public: shown }) => {
           const selected = activity.id === selectedId;
+          const content = (
+            <>
+              <ActivityAvatar muted={!singleActivity && !shown} checked={!singleActivity && selected} />
+              <Box sx={{ flex: 1, minWidth: 0 }}>
+                <Typography sx={{ fontSize: 16, fontWeight: 600, lineHeight: 1.3, color: singleActivity || shown ? tokens.bleuFonce : tokens.gris }}>{activity.label}</Typography>
+                <Typography sx={{ fontSize: 13, lineHeight: 1.3, color: tokens.gris }}>
+                  {formatCount(summary.count)} avis
+                </Typography>
+              </Box>
+              {shown && <RatingChip value={summary.average!} />}
+            </>
+          );
           return (
             <li key={activity.id}>
-              <ButtonBase role="option" aria-selected={selected} aria-disabled={!shown} disabled={!shown} onClick={() => choose(activity.id)} sx={rowSx(selected)}>
-                <ActivityAvatar muted={!shown} checked={selected} />
-                <Box sx={{ flex: 1, minWidth: 0 }}>
-                  <Typography sx={{ fontSize: 16, fontWeight: 600, lineHeight: 1.3, color: shown ? tokens.bleuFonce : tokens.gris }}>{activity.label}</Typography>
-                  <Typography sx={{ fontSize: 13, lineHeight: 1.3, color: tokens.gris }}>
-                    {shown ? `${formatCount(summary.count)} avis` : "Pas assez d’avis pour une note"}
-                  </Typography>
+              {singleActivity ? (
+                <Box sx={{ display: "flex", alignItems: "center", gap: 1.5, px: 2, py: 1.25, minHeight: 60 }}>
+                  {content}
                 </Box>
-                {shown && <RatingChip value={summary.average!} />}
-              </ButtonBase>
+              ) : (
+                <ButtonBase role="option" aria-selected={selected} aria-disabled={!shown} disabled={!shown} onClick={() => choose(activity.id)} sx={rowSx(selected)}>
+                  {content}
+                </ButtonBase>
+              )}
             </li>
           );
         })}

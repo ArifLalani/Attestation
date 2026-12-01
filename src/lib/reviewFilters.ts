@@ -1,5 +1,5 @@
-import type { Criterion, Review, ReviewStatus } from "@/data/types";
-import { activityLabel, categoryLabel } from "@/data/activities";
+import type { Agency, Criterion, Review, ReviewStatus } from "@/data/types";
+import { activitiesWithReviews, activityLabel, categoryLabel } from "@/data/activities";
 import { bucketOf, type StarBucket } from "./scoring";
 
 export type Period = "today" | "week" | "month" | "year";
@@ -24,6 +24,19 @@ export interface ReviewFilters {
 }
 
 export const emptyFilters: ReviewFilters = { activities: [], products: [], criteria: [] };
+
+/** Keep only activity and category filters backed by the newly selected collaborator's reviews. */
+export function withCollaborator(filters: ReviewFilters, collaboratorId: string | undefined, agency: Agency, reviews: Review[]): ReviewFilters {
+  const next = { ...filters, collaboratorId };
+  if (!collaboratorId || (!filters.activities?.length && !filters.products.length)) return next;
+
+  const offered = activitiesWithReviews(agency, reviews.filter((review) => review.collaboratorId === collaboratorId));
+  const activities = filters.activities?.filter((id) => offered.some((activity) => activity.id === id));
+  const categories = offered
+    .filter((activity) => !activities?.length || activities.includes(activity.id))
+    .flatMap((activity) => activity.categories.map((category) => category.id));
+  return { ...next, activities, products: filters.products.filter((id) => categories.includes(id)) };
+}
 
 const periodDays: Record<Period, number> = { today: 1, week: 7, month: 30, year: 365 };
 
