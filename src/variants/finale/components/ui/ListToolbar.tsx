@@ -81,6 +81,8 @@ export function ListSearchBar({ value, onChange, placeholder, label, controls, s
   onSort?: (sort: ListSort) => void;
 }) {
   const [sortOpen, setSortOpen] = useState(false);
+  // A dot once a sort has been chosen in the sheet (2026-11-30), whichever it is.
+  const [picked, setPicked] = useState(false);
   return (
     <>
       <Box role="search" sx={{ display: "flex", alignItems: "center", gap: 1, minHeight: 44, pl: 1.75, pr: 0.5, borderRadius: "8px", border: `1px solid ${tokens.grisMoyen1}`, bgcolor: tokens.grisClair1, color: tokens.gris, transition: "border-color 150ms ease", "&:focus-within": { borderColor: tokens.bleuFonce, bgcolor: tokens.blanc }, "& > svg": { fontSize: 20, flexShrink: 0 } }}>
@@ -103,12 +105,12 @@ export function ListSearchBar({ value, onChange, placeholder, label, controls, s
         <Box component="span" aria-hidden sx={{ width: "1px", height: 22, bgcolor: tokens.grisMoyen1, flexShrink: 0 }} />
         <ButtonBase onClick={() => setSortOpen(true)} aria-haspopup="dialog" aria-label={`Trier : ${listSortLabels[sort]}`} sx={compact ? { ...inBarButtonSx, px: 0, position: "relative" } : inBarButtonSx}>
           <FigmaIcon name="sort-ascending" />
-          {compact && sort !== "az" && <Box component="span" aria-hidden sx={{ position: "absolute", top: 6, right: 6, width: 8, height: 8, borderRadius: "50%", bgcolor: tokens.errorMain, boxShadow: `0 0 0 2px ${tokens.grisClair1}` }} />}
+          {compact && picked && <Box component="span" aria-hidden sx={{ position: "absolute", top: 6, right: 6, width: 8, height: 8, borderRadius: "50%", bgcolor: tokens.errorMain, boxShadow: `0 0 0 2px ${tokens.grisClair1}` }} />}
           <Box component="span" sx={{ display: compact ? "none" : { xs: "none", sm: "inline" } }}>{listSortLabels[sort]}</Box>
         </ButtonBase>
         </>}
       </Box>
-      {sort && onSort && <SortSheet<ListSort> side open={sortOpen} onClose={() => setSortOpen(false)} value={sort} onChange={onSort} groups={sortGroups} />}
+      {sort && onSort && <SortSheet<ListSort> side open={sortOpen} onClose={() => setSortOpen(false)} value={sort} onChange={(next) => { setPicked(true); onSort(next); }} groups={sortGroups} />}
     </>
   );
 }

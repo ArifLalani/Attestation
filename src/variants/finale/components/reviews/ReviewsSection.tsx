@@ -21,7 +21,7 @@ import { ReportSheet } from "./ReportSheet";
 import { ReviewCard } from "./ReviewCard";
 import { AllReviewsSheet } from "./AllReviewsSheet";
 import { formatCount } from "@/lib/format";
-import { ReviewFilterSummary, ReviewSearchBar } from "./ReviewToolbar";
+import { markReviewSortPicked, ReviewFilterSummary, ReviewSearchBar } from "./ReviewToolbar";
 
 const endButtonSx = { width: { xs: "100%", sm: "auto" }, minWidth: { sm: 180 }, px: 2.5, bgcolor: tokens.blanc } as const;
 const PAGE_SIZE = 3;
@@ -366,7 +366,7 @@ export function ReviewsSection() {
         onClose={() => setPanel(null)}
         anchorEl={panelAnchor}
         value={reviewSort}
-        onChange={setReviewSort}
+        onChange={(next) => { markReviewSortPicked(); setReviewSort(next); }}
         groups={sortGroups.map((group) => ({ title: tv(`sortGroups.${group.key}`), options: group.sorts.map((value) => ({ value, label: tv(`sortShort.${value}`) })) }))}
       />
       <AllReviewsSheet open={allOpen} onClose={() => setAllOpen(false)} onReport={setReporting} />

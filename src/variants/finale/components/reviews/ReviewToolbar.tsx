@@ -44,6 +44,11 @@ const divider = <Box component="span" aria-hidden sx={{ width: "1px", height: 22
  * Phones again: tapping the search gives it the whole pill (Filtres and the sort step aside) with a × that ends the typing;
  * leaving the field does the same. What was typed stays as the search.
  */
+/** Whether a sort has been chosen in Trier par (2026-11-30): the sort icon of Tous les avis then shows a dot, whichever it is. */
+let sortPicked = false;
+export const markReviewSortPicked = () => { sortPicked = true; };
+const reviewSortPicked = () => sortPicked;
+
 export function ReviewSearchBar({ compact = false, defaultSort }: { /** Icons only at every width (the Tous les avis sheet). */ compact?: boolean; /** With `compact`: a dot on the sort, like on Filtres, once it is not this one (2026-11-30). */ defaultSort?: string } = {}) {
   const t = useTranslations("Reviews");
   const tv = useTranslations("VarianteFinale.reviews");
@@ -89,7 +94,7 @@ export function ReviewSearchBar({ compact = false, defaultSort }: { /** Icons on
           <ButtonBase onClick={() => openPanel("sort")} aria-haspopup="listbox" aria-label={`${t("sort")} : ${tv(`sortShort.${reviewSort}`)}`} sx={compact ? { ...inBarButtonSx, px: 0 } : inBarButtonSx}>
             <FigmaIcon name="sort-ascending" />
             <Box component="span" sx={{ display: compact ? "none" : { xs: "none", sm: "inline" } }}>{tv(`sortShort.${reviewSort}`)}</Box>
-            {compact && defaultSort && reviewSort !== defaultSort && (
+            {compact && defaultSort && (reviewSortPicked() || reviewSort !== defaultSort) && (
               <Box component="span" aria-hidden sx={{ position: "absolute", top: 6, right: 6, width: 8, height: 8, borderRadius: "50%", bgcolor: tokens.errorMain, boxShadow: `0 0 0 2px ${tokens.grisClair1}` }} />
             )}
           </ButtonBase>
