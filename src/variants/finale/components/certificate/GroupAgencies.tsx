@@ -26,7 +26,7 @@ import { CtaButton } from "@/variants/finale/components/ui/CtaButton";
 import { FigmaIcon } from "@/variants/finale/components/ui/FigmaIcon";
 import { ResponsiveSheet } from "@/variants/finale/components/ui/ResponsiveSheet";
 import { HoursSheet } from "./HoursSheet";
-import { ChipRow, CountChip, ListSearchBar, ListSortChip, LoadMore, SheetTitle, StickyListTop, sortList, useContinuousCount, type ListSort } from "@/variants/finale/components/ui/ListToolbar";
+import { ChipRow, CountChip, ListSearchBar, LoadMore, SheetTitle, StickyListTop, sortList, useContinuousCount, type ListSort } from "@/variants/finale/components/ui/ListToolbar";
 import { OpenStatus, StatusClock } from "./OpenStatus";
 import { CardTitle } from "./ReputationCard";
 import { Chevron } from "@/variants/finale/components/ui/Chevron";
@@ -232,7 +232,6 @@ export function GroupAgencies() {
           <ListSearchBar value={query} onChange={setQuery} placeholder="Rechercher une ville, une adresse…" label={`Rechercher dans les ${locations.length} agences`} controls="all-agencies" sort={sort} onSort={setSort} compact />
           <ChipRow>
             <CountChip>{formatCount(matches.length)} {matches.length > 1 ? "agences" : "agence"}</CountChip>
-            <ListSortChip sort={sort} onSort={setSort} />
           </ChipRow>
         </Box>
       }>

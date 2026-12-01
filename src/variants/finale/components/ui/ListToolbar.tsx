@@ -68,7 +68,7 @@ const inBarButtonSx = {
 
 /** The search with the sort, drawn like the reviews' search bar. */
 export function ListSearchBar({ value, onChange, placeholder, label, controls, sort, onSort, compact = false }: {
-  /** The sort as an icon only (the « Tous les … » sheets: the sort is a chip under the bar). */
+  /** The sort as an icon only (the « Tous les … » sheets), with a red dot once it is not A → Z (2026-11-30), like Filtres. */
   compact?: boolean;
   value: string;
   onChange: (value: string) => void;
@@ -101,8 +101,9 @@ export function ListSearchBar({ value, onChange, placeholder, label, controls, s
         )}
         {sort && onSort && <>
         <Box component="span" aria-hidden sx={{ width: "1px", height: 22, bgcolor: tokens.grisMoyen1, flexShrink: 0 }} />
-        <ButtonBase onClick={() => setSortOpen(true)} aria-haspopup="dialog" aria-label={`Trier : ${listSortLabels[sort]}`} sx={compact ? { ...inBarButtonSx, px: 0 } : inBarButtonSx}>
+        <ButtonBase onClick={() => setSortOpen(true)} aria-haspopup="dialog" aria-label={`Trier : ${listSortLabels[sort]}`} sx={compact ? { ...inBarButtonSx, px: 0, position: "relative" } : inBarButtonSx}>
           <FigmaIcon name="sort-ascending" />
+          {compact && sort !== "az" && <Box component="span" aria-hidden sx={{ position: "absolute", top: 6, right: 6, width: 8, height: 8, borderRadius: "50%", bgcolor: tokens.errorMain, boxShadow: `0 0 0 2px ${tokens.grisClair1}` }} />}
           <Box component="span" sx={{ display: compact ? "none" : { xs: "none", sm: "inline" } }}>{listSortLabels[sort]}</Box>
         </ButtonBase>
         </>}

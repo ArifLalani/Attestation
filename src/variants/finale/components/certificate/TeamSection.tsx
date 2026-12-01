@@ -16,7 +16,7 @@ import Instagram from "@mui/icons-material/Instagram";
 import LinkedIn from "@mui/icons-material/LinkedIn";
 import { useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
-import { ChipRow, CountChip, ListSearchBar, ListSortChip, LoadMore, SheetTitle, StickyListTop, sortList, useContinuousCount, type ListSort } from "@/variants/finale/components/ui/ListToolbar";
+import { ChipRow, CountChip, ListSearchBar, LoadMore, SheetTitle, StickyListTop, sortList, useContinuousCount, type ListSort } from "@/variants/finale/components/ui/ListToolbar";
 import { ReportSheet } from "@/variants/finale/components/reviews/ReportSheet";
 import { ReviewCard, ReviewDetailsContent, ReviewDetailsFooter } from "@/variants/finale/components/reviews/ReviewCard";
 import { CtaButton } from "@/variants/finale/components/ui/CtaButton";
@@ -240,7 +240,6 @@ export function TeamSection() {
           <ListSearchBar value={query} onChange={setQuery} placeholder={tv("searchPlaceholder")} label={tv("search")} controls="all-team" sort={sort} onSort={setSort} compact />
           <ChipRow>
             <CountChip>{matches.length} {matches.length > 1 ? "collaborateurs" : "collaborateur"}</CountChip>
-            <ListSortChip sort={sort} onSort={setSort} />
           </ChipRow>
         </Box>
       }>
