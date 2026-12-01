@@ -56,7 +56,20 @@ export function ChoiceChip({
 }
 
 /** Figma "Filter Chip" Out Filter / Collaborator: an active filter, tap to remove. */
-export function ActiveChip({ label, onRemove, removeLabel, avatar }: { label: React.ReactNode; onRemove: () => void; removeLabel: string; avatar?: React.ReactNode }) {
+export function ActiveChip({ label, onRemove, removeLabel, avatar, onOpen, openLabel }: { label: React.ReactNode; onRemove: () => void; removeLabel: string; avatar?: React.ReactNode; /** A person or an agency (2026-11-30): the chip opens their sheet, only the × removes the filter. */ onOpen?: () => void; openLabel?: string }) {
+  if (onOpen) {
+    return (
+      <Box sx={{ display: "inline-flex", alignItems: "center", height: 36, borderRadius: "8px", bgcolor: tokens.bleu5, border: `1px solid ${tokens.bleu30}`, color: tokens.bleu600, overflow: "hidden" }}>
+        <ButtonBase onClick={onOpen} aria-haspopup="dialog" aria-label={openLabel} sx={{ height: "100%", pl: "6px", pr: "2px", fontSize: 14, fontWeight: 500, lineHeight: "18px", letterSpacing: "0.16px", whiteSpace: "nowrap", "&:hover": { bgcolor: tokens.bleu10 } }}>
+          {avatar}
+          <Box component="span" sx={{ px: "3px" }}>{label}</Box>
+        </ButtonBase>
+        <ButtonBase onClick={onRemove} aria-label={removeLabel} sx={{ height: "100%", pl: "2px", pr: "6px", "&:hover": { bgcolor: tokens.bleu10 } }}>
+          <FigmaIcon name="x-circle" />
+        </ButtonBase>
+      </Box>
+    );
+  }
   return (
     <ButtonBase
       onClick={onRemove}

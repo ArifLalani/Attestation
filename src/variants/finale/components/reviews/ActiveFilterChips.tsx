@@ -39,7 +39,7 @@ export function ActiveFilterChips({ hideQuick = false, singleLine = false }: { h
   const { agencyById, agencyName } = useCaseData();
 
   const update = (patch: Partial<ReviewFilters>) => setFilters({ ...filters, ...patch });
-  const chips: { key: string; label: React.ReactNode; text: string; remove: () => void; avatar?: React.ReactNode }[] = [];
+  const chips: { key: string; label: React.ReactNode; text: string; remove: () => void; avatar?: React.ReactNode; open?: () => void; openLabel?: string }[] = [];
 
   if (filters.type && !(hideQuick && filters.type === "controle")) {
     const text = tv(filters.type === "controle" ? "typeControle" : "typeNonControle");
@@ -80,6 +80,9 @@ export function ActiveFilterChips({ hideQuick = false, singleLine = false }: { h
       text: person.name,
       avatar: <StaffAvatar person={person} size={24} />,
       remove: () => update({ collaboratorId: undefined }),
+      // Tapping the name opens their profile (2026-11-30); the × removes the filter.
+      open: () => window.dispatchEvent(new CustomEvent("open-collaborator", { detail: { id: person.id }, cancelable: true })),
+      openLabel: `Voir le profil de ${person.name}`,
     });
   }
 
@@ -87,14 +90,14 @@ export function ActiveFilterChips({ hideQuick = false, singleLine = false }: { h
   if (filters.agencyId) {
     const name = agencyName(filters.agencyId) ?? filters.agencyId;
     const place = agencyById(filters.agencyId);
-    chips.push({ key: "agency", label: name, text: name, avatar: <AgencyAvatar agency={place} network={!place} size={24} />, remove: () => update({ agencyId: undefined }) });
+    chips.push({ key: "agency", label: name, text: name, avatar: <AgencyAvatar agency={place} network={!place} size={24} />, remove: () => update({ agencyId: undefined }), open: place ? () => window.dispatchEvent(new CustomEvent("open-agency", { detail: { id: place.id }, cancelable: true })) : undefined, openLabel: `Voir ${name}` });
   }
 
   if (!chips.length) return null;
   return (
     <Box sx={{ display: "flex", flexWrap: singleLine ? "nowrap" : "wrap", gap: singleLine ? 1 : "10px", "& > *": singleLine ? { flexShrink: 0 } : {} }}>
       {chips.map((chip) => (
-        <ActiveChip key={chip.key} label={chip.label} avatar={chip.avatar} onRemove={chip.remove} removeLabel={tr("removeFilter", { label: chip.text })} />
+        <ActiveChip key={chip.key} label={chip.label} avatar={chip.avatar} onRemove={chip.remove} removeLabel={tr("removeFilter", { label: chip.text })} onOpen={chip.open} openLabel={chip.openLabel} />
       ))}
     </Box>
   );
