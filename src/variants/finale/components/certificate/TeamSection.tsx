@@ -379,6 +379,15 @@ export function TeamSection() {
                 }
               />
             ))}
+            {/* 2026-11-30: the rest of this person's reviews, on the page's list (filtered to them). */}
+            {(() => {
+              const count = reviewsForScore(reviews, scoreView, selected.person.id).length;
+              return count > recent.length ? (
+                <CtaButton variant="secondary" onClick={() => seeReviews(scoreView)}>
+                  Voir plus d’avis ({formatCount(count)})
+                </CtaButton>
+              ) : null;
+            })()}
           </Box>
         )}
       </ResponsiveSheet>
