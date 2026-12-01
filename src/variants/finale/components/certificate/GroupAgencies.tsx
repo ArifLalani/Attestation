@@ -9,6 +9,7 @@ import DirectionsOutlined from "@mui/icons-material/DirectionsOutlined";
 import PhoneOutlined from "@mui/icons-material/PhoneOutlined";
 import PlaceOutlined from "@mui/icons-material/PlaceOutlined";
 import StarRounded from "@mui/icons-material/StarRounded";
+import CheckRounded from "@mui/icons-material/CheckRounded";
 import dynamic from "next/dynamic";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
@@ -106,13 +107,21 @@ const sheetLabelSx = { flex: 1, minWidth: 0, overflowWrap: "anywhere" } as const
  * (« Siège ») and its agencies as cards, like the team. A card or a pin opens the agency's summary in a side sheet.
  * The links to each agency's own page are placeholders until those pages exist.
  */
-export function GroupAgencies() {
+export type AgencyListMode = "browse" | "reputation" | null;
+
+export function GroupAgencies({ listMode, onListModeChange }: { listMode: AgencyListMode; onListModeChange: (mode: AgencyListMode) => void }) {
   const th = useTranslations("Hours");
   const tr = useTranslations("Reputation");
-  const { agency, goToSection, setFilters } = useCertificate();
+  const { agency, filters, goToSection, setFilters } = useCertificate();
   const { sector, agencyById, datasetFor, useCase } = useCaseData();
   const [query, setQuery] = useState("");
-  const [allOpen, setAllOpen] = useState(false);
+  const allOpen = listMode !== null;
+  const picking = listMode === "reputation";
+  const closeList = () => onListModeChange(null);
+  const pickAgency = (agencyId: string | undefined) => {
+    setFilters({ ...filters, agencyId });
+    closeList();
+  };
   const [sort, setSort] = useState<ListSort>("az");
   const [openId, setOpenId] = useState<string>();
   const [hoursOpen, setHoursOpen] = useState(false);
@@ -120,7 +129,11 @@ export function GroupAgencies() {
   const [mapVisible, setMapVisible] = useState(false);
   const mapContainer = useRef<HTMLDivElement>(null);
 
-  const locations = useMemo(() => [agency, ...agency.sisterAgencyIds.map(agencyById).filter((item): item is Agency => Boolean(item))], [agency, agencyById]);
+  const showHeadOffice = useCase?.showHeadOffice !== false;
+  const locations = useMemo(() => {
+    const branches = agency.sisterAgencyIds.map(agencyById).filter((item): item is Agency => Boolean(item));
+    return showHeadOffice ? [agency, ...branches] : branches;
+  }, [agency, agencyById, showHeadOffice]);
   const summaries = useMemo(() => new Map(locations.map((location) => [location.id, summarize(datasetFor(location).reviews)])), [locations, datasetFor]);
   const scores = useMemo(() => Object.fromEntries(locations.map((location) => {
     const stats = summaries.get(location.id)!;
@@ -149,7 +162,7 @@ export function GroupAgencies() {
     if (!isHeadOffice) return;
     setFilters({ ...emptyFilters, type: view === "controle" ? "controle" : undefined });
     setOpenId(undefined);
-    setAllOpen(false);
+    closeList();
     window.setTimeout(() => goToSection("avis"), 350);
   };
 
@@ -187,7 +200,7 @@ export function GroupAgencies() {
       {/* The reviews' search bar with only the sort, and the count in a chip; both stay under the header while the cards scroll. */}
       <StickyListTop>
         <ListSearchBar value={query} onChange={setQuery} placeholder="Rechercher une ville, une adresse…" label={`Rechercher dans les ${locations.length} agences`} controls="group-agencies" />
-        <CountChip onClick={() => setAllOpen(true)} label={`Voir toutes les agences (${formatCount(matches.length)})`}>{formatCount(matches.length)} {matches.length > 1 ? "agences" : "agence"}</CountChip>
+        <CountChip onClick={() => onListModeChange("browse")} label={`Voir toutes les agences (${formatCount(matches.length)})`}>{formatCount(matches.length)} {matches.length > 1 ? "agences" : "agence"}</CountChip>
       </StickyListTop>
 
       <Box id="group-agencies" component="ul" sx={{ listStyle: "none", m: 0, p: 0, display: "grid", gridTemplateColumns: { xs: "repeat(2, minmax(0, 1fr))", md: "repeat(4, minmax(0, 1fr))" }, gap: { xs: 1, md: 2 } }}>
@@ -221,13 +234,13 @@ export function GroupAgencies() {
       {/* Toutes les agences (2026-11-30): the section keeps 4 cards; the button opens every agency in a sheet (search, sort, a continuous list). */}
       {matches.length > FIRST && (
         <Box sx={{ display: "flex", justifyContent: "flex-end" }}>
-          <CtaButton variant="secondary" onClick={() => setAllOpen(true)} aria-haspopup="dialog" sx={moreButtonSx}>
+          <CtaButton variant="secondary" onClick={() => onListModeChange("browse")} aria-haspopup="dialog" sx={moreButtonSx}>
             Voir toutes les agences ({formatCount(matches.length)})
           </CtaButton>
         </Box>
       )}
 
-      <ResponsiveSheet side open={allOpen} onClose={() => setAllOpen(false)} title={<SheetTitle title="Les agences" of={agency.name} />} closeLabel="Fermer" fullHeight under header={
+      <ResponsiveSheet side open={allOpen} onClose={closeList} title={<SheetTitle title="Les agences" of={agency.name} />} closeLabel="Fermer" under header={
         <Box sx={{ px: 2, pt: 1.5, pb: 1, display: "flex", flexDirection: "column", gap: 1, borderBottom: `1px solid ${tokens.grisMoyen1}`, flexShrink: 0 }}>
           <ListSearchBar value={query} onChange={setQuery} placeholder="Rechercher une ville, une adresse…" label={`Rechercher dans les ${locations.length} agences`} controls="all-agencies" sort={sort} onSort={setSort} compact />
           <ChipRow>
@@ -236,12 +249,27 @@ export function GroupAgencies() {
         </Box>
       }>
         <Box id="all-agencies" component="ul" sx={{ listStyle: "none", m: 0, p: 0 }}>
+          {picking && !words.length && (
+            <li>
+              <ButtonBase onClick={() => pickAgency(undefined)} aria-pressed={!filters.agencyId} sx={agencyRowSx}>
+                <Typography component="span" sx={{ flex: 1, fontSize: 15, fontWeight: 600, color: tokens.bleuFonce }}>Toutes les agences</Typography>
+                {!filters.agencyId && <CheckRounded sx={{ color: tokens.bleuFonce }} />}
+              </ButtonBase>
+            </li>
+          )}
           {matches.slice(0, listCount).map((location) => {
             const stats = summaries.get(location.id)!;
             const headOffice = location.id === agency.id;
+            const canPick = picking && !headOffice;
             return (
               <li key={location.id}>
-                <ButtonBase onClick={() => setOpenId(location.id)} aria-haspopup="dialog" aria-label={`Voir ${location.name}`} sx={agencyRowSx}>
+                <ButtonBase
+                  onClick={() => canPick ? pickAgency(location.id) : setOpenId(location.id)}
+                  aria-haspopup={canPick ? undefined : "dialog"}
+                  aria-pressed={canPick ? filters.agencyId === location.id : undefined}
+                  aria-label={canPick ? `Sélectionner ${location.name}` : `Voir ${location.name}`}
+                  sx={agencyRowSx}
+                >
                   <Box sx={{ position: "relative", width: 64, height: 64, borderRadius: "10px", overflow: "hidden", flexShrink: 0, bgcolor: tokens.grisClair2 }}>
                     <Image src={location.officePhoto} alt="" fill sizes="64px" style={{ objectFit: "cover" }} />
                   </Box>
@@ -252,7 +280,7 @@ export function GroupAgencies() {
                     <Typography sx={{ fontSize: 12.5, lineHeight: 1.35, color: tokens.gris, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", maxWidth: "100%" }}>{location.address.replace(/, France$/, "")}</Typography>
                     <ScoreChip average={scores[location.id] ?? null} count={stats.count} />
                   </Box>
-                  <Chevron />
+                  {canPick && filters.agencyId === location.id ? <CheckRounded sx={{ color: tokens.bleuFonce }} /> : <Chevron />}
                 </ButtonBase>
               </li>
             );
@@ -267,7 +295,7 @@ export function GroupAgencies() {
         <LoadMore onMore={moreList} shown={Math.min(listCount, matches.length)} total={matches.length} noun="agences" allLabel="Toutes les agences sont affichées" />
       </ResponsiveSheet>
 
-      <ResponsiveSheet side open={Boolean(open)} onClose={() => { setOpenId(undefined); setHoursOpen(false); setAllOpen(false); }} title={isHeadOffice ? "Siège" : "Agence"} closeLabel="Fermer" stacked={allOpen} onBack={allOpen ? () => setOpenId(undefined) : undefined} backLabel="Retour à la liste des agences">
+      <ResponsiveSheet side open={Boolean(open)} onClose={() => { setOpenId(undefined); setHoursOpen(false); closeList(); }} title={isHeadOffice ? "Siège" : "Agence"} closeLabel="Fermer" stacked={allOpen} onBack={allOpen ? () => setOpenId(undefined) : undefined} backLabel="Retour à la liste des agences">
         {open && (
           <Box sx={{ p: 2, display: "flex", flexDirection: "column", gap: 2 }}>
             {/* The summary card: the storefront, the name and the city; then the two scores, as in a team profile. */}

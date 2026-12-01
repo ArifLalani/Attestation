@@ -127,7 +127,7 @@ function derive(count: number, average: number, team: Collaborator[], salt = 0, 
     const index = sourceIds.indexOf(id);
     return newTeam && index >= 0 ? team[index % team.length].id : undefined;
   };
-  let reviews = picked.map((review, index) => {
+  const reviews = picked.map((review, index) => {
     const linked = owner(review.collaboratorId);
     const replier = owner(review.reply?.collaboratorId);
     const reply = review.reply && replier ? { ...review.reply, collaboratorId: replier } : undefined;
@@ -153,6 +153,17 @@ const coreRealEstate = ["transaction", "gestion-locative", "copropriete"];
 
 const lbi = getAgency(mainAgencyId)!;
 const lbiTeam = () => getAgencyDataset(lbi).team;
+
+const lbiGroupSlug = "groupe-la-boite-immo";
+const lbiGroupLink = { name: lbi.name, href: `/fr-fr/variantes/finale/cas/${lbiGroupSlug}` };
+
+export function parentGroupFor(agency: Agency, useCase: UseCase | null) {
+  if (useCase?.parentGroup) return useCase.parentGroup;
+  const lbiScenarios = ["1-sans-logo", "5-sans-equipe", "8-sans-photo", "9-plus-de-5"];
+  if (lbiAgencies.some(({ id }) => id === agency.id) || (useCase && lbiScenarios.includes(useCase.slug))) {
+    return lbiGroupLink;
+  }
+}
 
 /** Six to fourteen more La Boîte Immo agencies around Toulon and Marseille, for Case 9 (more than 5 agencies). */
 const extraPlaces: [string, string, number, number][] = [
@@ -208,6 +219,10 @@ export interface UseCase {
   /** A group (Case 10, 2026-11-30): a head office and its agencies. The hero shows no city, the tab reads « Agences »,
    *  and « Voici où nous trouver » lists the agencies right away, each opening its summary. */
   group?: boolean;
+  /** Some group certificates list branch locations only. */
+  showHeadOffice?: boolean;
+  /** The group certificate linked from an individual agency's network list. */
+  parentGroup?: { name: string; href: string };
   /** The client's own data for its other agencies (Case 10), instead of the small made-up sets. */
   datasetOf?: (agency: Agency) => AgencyDataset | undefined;
   /** Where an agency's own page is (Case 10, 2026-11-30), for « Voir la page de l'agence » and its review links. */
@@ -294,13 +309,28 @@ const nestennCounts = (() => {
 
 /** Each Nestenn agency's reviews, the same on the group's page and on the agency's own page (computed once). */
 const nestennData = new Map<string, AgencyDataset>();
+
+/** Fictional staff for each agency certificate, with IDs scoped to the agency. */
+function nestennDemoTeam(agencyId: string): Collaborator[] {
+  return [
+    { name: "Camille Renaud", role: "Responsable d’agence" },
+    { name: "Nicolas Besson", role: "Négociateur immobilier" },
+    { name: "Sarah Perrin", role: "Négociatrice immobilière" },
+  ].map((member, index) => ({
+    ...member,
+    id: `${agencyId}-demo-${index + 1}`,
+    email: `collaborateur-${index + 1}@example.invalid`,
+    socials: {},
+  }));
+}
+
 function nestennDataset(agency: Agency): AgencyDataset | undefined {
   const real = nestennPlaces.findIndex(([slug]) => `nestenn-${slug}` === agency.id);
   const demo = real < 0 ? nestennDemoPlaces.findIndex(([slug]) => `nestenn-${slug}` === agency.id) : -1;
   if (real < 0 && demo < 0) return undefined;
   const index = real >= 0 ? real : nestennPlaces.length + demo;
   if (!nestennData.has(agency.id)) {
-    const { team, reviews } = derive(nestennCounts[index], 4.25 + ((index * 3) % 8) / 10, [], 10 + index, agency.activities);
+    const { team, reviews } = derive(nestennCounts[index], 4.25 + ((index * 3) % 8) / 10, nestennDemoTeam(agency.id), 10 + index, agency.activities);
     // Each review knows its agency (2026-11-30): the group's agency filter and « Agence » in the review details.
     // Each agency picks the same demo reviews: another author, date and comment (of the same mood) for each copy (2026-11-30),
     // so the 252 agencies don't show the same « Damien Martin » one after the other.
@@ -312,10 +342,8 @@ function nestennDataset(agency: Agency): AgencyDataset | undefined {
     nestennData.set(agency.id, { team, reviews: reviews.map((review, i) => {
       const k = (i * 7919 + index * 104729) % n;
       const pool = pools.get(`${mood(review.rating)}|${review.category}`) ?? [];
-      // A review with the agency's answer keeps its author and words (the answer speaks to them).
-      if (review.reply) return { ...review, agencyId: agency.id };
       const words = review.comment && pool.length ? pool[(i * 104729 + index * 7919 + 13) % pool.length] : undefined;
-      return { ...review, agencyId: agency.id, authorName: source[k].authorName, daysAgo: source[(i * 131 + index * 977 + 7) % n].daysAgo, ...(words && { comment: words.comment, criteria: words.criteria }) };
+      return { ...review, reply: undefined, agencyId: agency.id, authorName: source[k].authorName, daysAgo: source[(i * 131 + index * 977 + 7) % n].daysAgo, ...(words && { comment: words.comment, criteria: words.criteria }) };
     }) });
   }
   return nestennData.get(agency.id);
@@ -380,6 +408,21 @@ const drivingSchoolTeam: Collaborator[] = [
 
 export function buildCase(slug: string): UseCase | null {
   switch (slug) {
+    case lbiGroupSlug: {
+      const branches = lbiAgencies.map((branch) => ({ ...branch, name: `${branch.name} ${branch.city}` }));
+      const reviews = branches.flatMap((branch) => getAgencyDataset(branch).reviews.map((review) => ({ ...review, agencyId: branch.id })));
+      return {
+        slug, title: "Groupe La Boîte Immo", sector: "immobilier", group: true, showHeadOffice: false,
+        agency: {
+          ...lbi, id: lbiGroupSlug, sector: "Groupe d’agences immobilières",
+          coverPhoto: "/images/la-boite-immo-la-pinede-interior.webp",
+          sisterAgencyIds: branches.map((branch) => branch.id),
+        },
+        extraAgencies: branches, dataset: { team: [], reviews }, datasetOf: getAgencyDataset,
+        hero: { kicker: "Un réseau d’agences à vos côtés.", tagline: "Des expériences clients qui comptent." },
+        pageOf: (branch) => `/fr-fr/variantes/finale/${branch.id}`,
+      };
+    }
     case "1-sans-logo":
       return { slug, title: "Cas 1 · Client sans logo", sector: "immobilier", agency: { ...lbi, id: "cas1", logo: "" }, dataset: getAgencyDataset(lbi) };
     case "2-nom-long": {
@@ -451,13 +494,14 @@ export function buildCase(slug: string): UseCase | null {
       // the group's other agencies around it.
       const place = slug.startsWith("10-nestenn-") ? slug.slice("10-".length) : null;
       // A made-up agency's page has the real agencies around it (not the 250).
-      const { agencies, demo } = nestenn();
+      const { agency: groupAgency, agencies, demo } = nestenn();
       const own = [...agencies, ...demo].find((item) => item.id === place);
       if (!own) return null;
       const others = agencies.filter((item) => item !== own);
       return {
         slug, title: `Cas 10 · ${own.name} (agence du groupe)`, sector: "immobilier",
         agency: { ...own, sisterAgencyIds: others.map((item) => item.id) }, extraAgencies: others,
+        parentGroup: { name: groupAgency.name, href: "/fr-fr/variantes/finale/cas/10-nestenn" },
         dataset: nestennDataset(own)!,
         hero: { kicker: "Plus de 400 agences. De vraies expériences.", tagline: "Bien estimer pour mieux décider." },
         datasetOf: nestennDataset, pageOf: nestennPage,

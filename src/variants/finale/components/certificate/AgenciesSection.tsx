@@ -4,6 +4,7 @@ import Box from "@mui/material/Box";
 import ButtonBase from "@mui/material/ButtonBase";
 import Link from "@mui/material/Link";
 import Typography from "@mui/material/Typography";
+import HubOutlined from "@mui/icons-material/HubOutlined";
 import PhoneOutlined from "@mui/icons-material/PhoneOutlined";
 import PlaceOutlined from "@mui/icons-material/PlaceOutlined";
 import dynamic from "next/dynamic";
@@ -15,8 +16,6 @@ import { ResponsiveSheet } from "@/variants/finale/components/ui/ResponsiveSheet
 import { ChipRow, CountChip, ListSearchBar, LoadMore, SheetTitle, sortList, useContinuousCount, type ListSort } from "@/variants/finale/components/ui/ListToolbar";
 import { CtaButton } from "@/variants/finale/components/ui/CtaButton";
 import { FigmaIcon } from "@/variants/finale/components/ui/FigmaIcon";
-import { getAgency } from "@/data/agencies";
-import { getAgencyDataset } from "@/data/reviews";
 import type { Agency } from "@/data/types";
 import { formatCount, formatScore } from "@/lib/format";
 import { isPublic, reviewsForScore, summarize } from "@/lib/scoring";
@@ -26,7 +25,7 @@ import { AgencyPhotos } from "./AgencyPhotos";
 import { HoursSheet } from "./HoursSheet";
 import { OpenStatus, StatusClock } from "./OpenStatus";
 import { CardTitle } from "./ReputationCard";
-import { useCaseData } from "@/variants/finale/cases";
+import { parentGroupFor, useCaseData } from "@/variants/finale/cases";
 import { GroupAgencies } from "./GroupAgencies";
 import DirectionsOutlined from "@mui/icons-material/DirectionsOutlined";
 import { Chevron } from "@/variants/finale/components/ui/Chevron";
@@ -82,9 +81,9 @@ function OpeningHours({ agency }: { agency: Agency }) {
 }
 
 /** A group (Case 10): the list of its agencies right away. Otherwise one location shown beside the map. */
-export function AgenciesSection() {
+export function AgenciesSection(props: React.ComponentProps<typeof GroupAgencies>) {
   const { useCase } = useCaseData();
-  return useCase?.group ? <GroupAgencies /> : <LocationAgencies />;
+  return useCase?.group ? <GroupAgencies {...props} /> : <LocationAgencies />;
 }
 
 /** Nos Agences in option B's layout (map, agency card beside it, the agencies as photo cards) in H's look, with option C's score pins. */
@@ -93,6 +92,7 @@ function LocationAgencies() {
   const tv = useTranslations("VarianteFinale.agencies");
   const { agency, goToSection, setFilters } = useCertificate();
   const { sector, agencyById, datasetFor, useCase } = useCaseData();
+  const parentGroup = parentGroupFor(agency, useCase);
   const [query, setQuery] = useState("");
   const [sort, setSort] = useState<ListSort>("az");
   const [selectedId, setSelectedId] = useState(agency.id);
@@ -243,7 +243,7 @@ function LocationAgencies() {
         </Box>
       </Box>
 
-      <ResponsiveSheet side open={allOpen} onClose={() => setAllOpen(false)} title={<SheetTitle title={`Les ${sector.places}`} of={agency.name} />} closeLabel="Fermer" fullHeight under header={
+      <ResponsiveSheet side open={allOpen} onClose={() => setAllOpen(false)} title={<SheetTitle title={`Les ${sector.places}`} of={agency.name} />} closeLabel="Fermer" under header={
         <Box sx={{ px: 2, pt: 1.5, pb: 1, display: "flex", flexDirection: "column", gap: 1, borderBottom: `1px solid ${tokens.grisMoyen1}`, flexShrink: 0 }}>
           <ListSearchBar compact value={query} onChange={setQuery} placeholder="Rechercher une ville, une adresse…" label={`Rechercher dans les ${locations.length} ${sector.places}`} controls="all-locations" sort={sort} onSort={setSort} />
           <ChipRow>
@@ -252,6 +252,20 @@ function LocationAgencies() {
         </Box>
       }>
         <Box id="all-locations" component="ul" sx={{ listStyle: "none", m: 0, p: 0 }}>
+          {parentGroup && (
+            <li>
+              <ButtonBase href={parentGroup.href} sx={locationRowSx(false)}>
+                <Box sx={{ width: 64, height: 64, display: "grid", placeItems: "center", borderRadius: "10px", flexShrink: 0, bgcolor: tokens.bleu10, color: tokens.bleuFonce }}>
+                  <HubOutlined aria-hidden />
+                </Box>
+                <Box sx={{ flex: 1, minWidth: 0 }}>
+                  <Typography component="h3" sx={{ fontSize: 15, fontWeight: 600, color: tokens.bleuFonce }}>{parentGroup.name}</Typography>
+                  <Typography sx={{ fontSize: 12.5, color: tokens.gris }}>Voir la page du groupe</Typography>
+                </Box>
+                <Chevron />
+              </ButtonBase>
+            </li>
+          )}
           {matches.slice(0, listCount).map((location) => {
             const index = locations.indexOf(location);
             const stats = summaries.get(location.id)!;

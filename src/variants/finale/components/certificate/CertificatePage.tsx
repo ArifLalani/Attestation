@@ -12,6 +12,7 @@ import { CertificateProvider, emptyFilters, sectionIds, useCertificate, type Sec
 import { ReputationCard } from "./ReputationCard";
 import { TeamSection } from "./TeamSection";
 import { AgenciesSection } from "./AgenciesSection";
+import type { AgencyListMode } from "./GroupAgencies";
 import { QualitySection } from "./QualitySection";
 import { BusinessPitch } from "./BusinessPitch";
 import { AskYourAi } from "./AskYourAi";
@@ -57,12 +58,12 @@ export function CertificatePage({ agencyId, caseSlug }: { agencyId: string; case
   const agency = useCase?.agency ?? getAgency(agencyId)!;
   // The scroll spy and the jumps to a section follow the real height of the pinned bar.
   const [headerHeight, setHeaderHeight] = useState<number>(tokens.headerHeight);
+  const [agencyListMode, setAgencyListMode] = useState<AgencyListMode>(null);
   useEffect(() => {
     const header = document.querySelector("header");
     if (!header) return;
     const observer = new ResizeObserver(() => setHeaderHeight(header.offsetHeight));
     observer.observe(header);
-    setHeaderHeight(header.offsetHeight);
     return () => observer.disconnect();
   }, []);
   const dataset = useCase?.dataset;
@@ -83,7 +84,7 @@ export function CertificatePage({ agencyId, caseSlug }: { agencyId: string; case
           <Box id="synthese" sx={sectionSx}>
             <BusinessCard />
             {/* No reviews yet (Case 7): one card explains the label instead of Réputation and the reviews. */}
-            {hasReviews ? <ReputationCard /> : <NoReviewsCard />}
+            {hasReviews ? <ReputationCard agencyOpen={agencyListMode === "reputation"} onOpenAgencies={() => setAgencyListMode("reputation")} /> : <NoReviewsCard />}
           </Box>
           <Box id="avis" sx={sectionSx}>
             {hasReviews && <ReviewsSection />}
@@ -91,7 +92,7 @@ export function CertificatePage({ agencyId, caseSlug }: { agencyId: string; case
             <AskYourAi />
           </Box>
           <Box id="agences" sx={sectionSx}>
-            <AgenciesSection />
+            <AgenciesSection listMode={agencyListMode} onListModeChange={setAgencyListMode} />
             {/* Case 5 (no team) and Case 3 (one person): no Team section. */}
             {hasTeam && <TeamSection />}
           </Box>

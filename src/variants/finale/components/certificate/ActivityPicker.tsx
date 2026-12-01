@@ -50,15 +50,17 @@ const rowSx = (selected: boolean) => ({
  * activities with its score and count for the chosen person and view. An activity under the publication threshold
  * stays listed, greyed, « Pas assez d'avis », and can't be chosen. A side sheet on desktop, a bottom sheet on phones.
  */
-export function ActivityPicker({ open, onClose, selectedId, onSelect, view, collaboratorId }: {
+export function ActivityPicker({ open, onClose, selectedId, onSelect, view, collaboratorId, agencyId }: {
   open: boolean;
   onClose: () => void;
   selectedId?: string;
   onSelect: (id: string | undefined) => void;
   view: ScoreView;
   collaboratorId?: string;
+  agencyId?: string;
 }) {
-  const { agency, reviews } = useCertificate();
+  const { agency, reviews: allReviews } = useCertificate();
+  const reviews = useMemo(() => agencyId ? allReviews.filter((review) => review.agencyId === agencyId) : allReviews, [allReviews, agencyId]);
   const th = useTranslations("VarianteFinale.help");
   const rows = useMemo(() => activitiesWithReviews(agency, reviews).map((activity) => {
     const summary = summarize(reviewsForScore(reviews.filter((review) => review.activity === activity.id), view, collaboratorId));

@@ -19,6 +19,7 @@ import { CollaboratorPicker, useTeamCount } from "./CollaboratorPicker";
 import { ActivityPicker } from "./ActivityPicker";
 import { activitiesWithReviews, activityLabel } from "@/data/activities";
 import { DefinitionsSheet } from "./DefinitionsSheet";
+import { useCaseData } from "@/variants/finale/cases";
 
 const cardSx = {
   bgcolor: tokens.blanc,
@@ -132,19 +133,23 @@ function ScoreNumber({ value, color }: { value: number; color: string }) {
  * the score in its tinted box between two laurels with the verdict under it, the star rows on the right (desktop),
  * and the explanation in an info box whose "En savoir plus" opens a window (desktop) or a sheet (phones).
  */
-export function ReputationCard() {
+export function ReputationCard({ agencyOpen, onOpenAgencies }: { agencyOpen: boolean; onOpenAgencies: () => void }) {
   const t = useTranslations("Reputation");
   const tf = useTranslations("VarianteFinale.reputation");
   const { agency, team, reviews, scoreView, setScoreView, scoreCollaboratorId, setScoreCollaboratorId, filters, setFilters, goToSection } = useCertificate();
+  const { useCase, agencyName } = useCaseData();
+  const showAgency = Boolean(useCase?.group);
+  const scoreAgencyId = showAgency ? filters.agencyId : undefined;
   const teamCount = useTeamCount(scoreView);
   const [pickerOpen, setPickerOpen] = useState(false);
   const [activityOpen, setActivityOpen] = useState(false);
   // 2026-11-27: the score also follows the activité professionnelle. It is the filters’ « Activité professionnelle »
   // (one setting, like the person and Collaborateur): one chosen here, or the ones chosen in the filters.
-  const offered = useMemo(() => activitiesWithReviews(agency, reviews), [agency, reviews]);
+  const agencyReviews = useMemo(() => scoreAgencyId ? reviews.filter((review) => review.agencyId === scoreAgencyId) : reviews, [reviews, scoreAgencyId]);
+  const offered = useMemo(() => activitiesWithReviews(agency, agencyReviews), [agency, agencyReviews]);
   const activityIds = useMemo(() => filters.activities ?? [], [filters.activities]);
   const scoreActivityId = activityIds.length === 1 ? activityIds[0] : undefined;
-  const scoped = useMemo(() => (activityIds.length ? reviews.filter((review) => activityIds.includes(review.activity)) : reviews), [reviews, activityIds]);
+  const scoped = useMemo(() => (activityIds.length ? agencyReviews.filter((review) => activityIds.includes(review.activity)) : agencyReviews), [agencyReviews, activityIds]);
   const setScoreActivity = (id: string | undefined) => {
     const keep = id ? offered.find((activity) => activity.id === id)?.categories.map((item) => item.id) ?? [] : null;
     setFilters({ ...filters, activities: id ? [id] : [], products: keep ? filters.products.filter((item) => keep.includes(item)) : filters.products });
@@ -167,9 +172,9 @@ export function ReputationCard() {
   const solo = team.length === 1;
   const person = solo ? team[0] : team.find((member) => member.id === scoreCollaboratorId);
   // No team (Cases 5 and 10, 2026-11-30): no Collaborateur field. With one field left, it takes the whole right half.
-  const showPerson = team.length > 0;
-  const showActivity = offered.length > 1;
-  const pair = showPerson && showActivity;
+  const showPerson = !showAgency && team.length > 0;
+  const showActivity = showAgency || offered.length > 1;
+  const pair = (showPerson || showAgency) && showActivity;
   const visible = summary.average !== null && isPublic(summary.count, agency.publicThreshold);
   const controle = scoreView === "controle";
   const accent = controle ? tokens.vertOs : tokens.bleu400;
@@ -178,6 +183,7 @@ export function ReputationCard() {
   const openBucket = (stars: StarBucket) => {
     setFilters({
       ...emptyFilters,
+      agencyId: scoreAgencyId,
       activities: activityIds,
       note: { stars, exact: true },
       type: controle ? "controle" : undefined,
@@ -203,18 +209,34 @@ export function ReputationCard() {
       {/* 900–1199 px: the tabs on their own row, the two fields under them, one under each half. */}
       <Box sx={{ display: "grid", rowGap: 1.5, columnGap: { xs: 1.5, md: 3 }, alignItems: "stretch", gridTemplateColumns: { xs: "minmax(0, 1fr)", md: "minmax(0, 1fr) 1px minmax(0, 1fr)" } }}>
         <Box sx={{ gridColumn: { md: "1 / -1", lg: "auto" }, display: "flex", "& > *": { flex: 1, minHeight: 56, boxSizing: "border-box" } }}>
-          <ViewToggle view={scoreView} counts={counts} onChange={setScoreView} />
+          <ViewToggle view={scoreView} counts={counts} onChange={(view) => {
+            setScoreView(view);
+            const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+            document.getElementById("note")?.scrollIntoView({ behavior: reduced ? "instant" : "smooth" });
+          }} />
         </Box>
         <Box aria-hidden sx={{ display: { xs: "none", lg: "block" } }} />
-        {(showPerson || showActivity) && <Box sx={{ display: "grid", gap: 1.5, "& > *": { minHeight: 56, height: "100%" },
+        {(showAgency || showPerson || showActivity) && <Box sx={{ display: "grid", gap: 1.5, "& > *": { minHeight: 56, height: "100%" },
           gridTemplateColumns: pair
             ? { xs: "minmax(0, 1fr)", sm: "minmax(0, 1fr) minmax(0, 1fr)", md: "minmax(0, 1fr) 1px minmax(0, 1fr)", lg: "minmax(0, 1fr) minmax(0, 1fr)" }
             : "minmax(0, 1fr)",
           gridColumn: { md: "1 / -1", lg: "auto" }, columnGap: { md: 3, lg: 1.5 },
           "& > :nth-of-type(2)": { gridColumn: { md: 3, lg: "auto" } } }}>
+          {showAgency && <PickerField
+            label="Agence"
+            avatar={false}
+            valueText={agencyName(scoreAgencyId)}
+            emptyText="Toutes les agences"
+            changeLabel="Changer d’agence"
+            onClick={onOpenAgencies}
+            expanded={agencyOpen}
+            dense
+            opensSide
+          />}
           {showPerson && <PickerField
             label="Collaborateur"
             person={person}
+            avatar={Boolean(person)}
             emptyText={`${t("wholeTeam")} (${teamCount})`}
             changeLabel={t("changeCollaborator")}
             onClick={() => setPickerOpen(true)}
@@ -368,7 +390,7 @@ export function ReputationCard() {
         onSelect={setScoreCollaboratorId}
         view={scoreView}
       />
-      <ActivityPicker open={activityOpen} onClose={() => setActivityOpen(false)} selectedId={scoreActivityId} onSelect={setScoreActivity} view={scoreView} collaboratorId={scoreCollaboratorId} />
+      <ActivityPicker open={activityOpen} onClose={() => setActivityOpen(false)} selectedId={scoreActivityId} onSelect={setScoreActivity} view={scoreView} collaboratorId={scoreCollaboratorId} agencyId={scoreAgencyId} />
       <DefinitionsSheet open={learnMoreOpen} onClose={() => setLearnMoreOpen(false)} initial={scoreView} view={scoreView} />
     </Box>
   );
