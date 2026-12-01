@@ -2,21 +2,19 @@
 
 import Box from "@mui/material/Box";
 import ButtonBase from "@mui/material/ButtonBase";
-import InputBase from "@mui/material/InputBase";
 import Typography from "@mui/material/Typography";
 import { useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
-import { FigmaIcon } from "@/variants/finale/components/ui/FigmaIcon";
 import { RatingChip } from "@/variants/finale/components/ui/RatingChip";
 import { ResponsiveSheet } from "@/variants/finale/components/ui/ResponsiveSheet";
 import { StaffAvatar, TeamAvatar, CheckAvatar } from "@/variants/finale/components/ui/StaffAvatar";
 import { formatCount } from "@/lib/format";
 import { isPublic, reviewsForScore, summarize, type ScoreView } from "@/lib/scoring";
 import { tokens } from "@/theme/theme";
-import { ChoiceChip } from "@/variants/finale/components/ui/FilterChip";
+import { CountChip, ListSearchBar, type ListSort } from "@/variants/finale/components/ui/ListToolbar";
 import { useCertificate } from "@/components/certificate/CertificateContext";
 
-type StaffSort = "alpha" | "za" | "best" | "worst";
+type StaffSort = ListSort;
 
 const normalize = (text: string) =>
   text.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
@@ -51,7 +49,7 @@ export function useCollaboratorChooser({ selectedId, onChoose, view, allowAll = 
   const tp = useTranslations("VarianteFinale.picker");
   const { team, reviews, agency } = useCertificate();
   const [query, setQuery] = useState("");
-  const [sort, setSort] = useState<StaffSort>("alpha");
+  const [sort, setSort] = useState<StaffSort>("az");
   const teamCount = useTeamCount(view);
 
   const people = useMemo(() => {
@@ -59,7 +57,7 @@ export function useCollaboratorChooser({ selectedId, onChoose, view, allowAll = 
       .map((person) => ({ person, summary: summarize(reviewsForScore(reviews, view, person.id)) }))
       .filter(({ summary }) => isPublic(summary.count, agency.publicThreshold));
     const byName = (a: (typeof scored)[number], b: (typeof scored)[number]) => a.person.name.localeCompare(b.person.name, "fr");
-    if (sort === "alpha") scored.sort(byName);
+    if (sort === "az") scored.sort(byName);
     else if (sort === "za") scored.sort((a, b) => byName(b, a));
     else scored.sort((a, b) => (sort === "best" ? 1 : -1) * ((b.summary.average ?? 0) - (a.summary.average ?? 0)) || byName(a, b));
     const needle = normalize(query.trim());
@@ -68,49 +66,16 @@ export function useCollaboratorChooser({ selectedId, onChoose, view, allowAll = 
 
   const choose = onChoose;
 
+  // 2026-11-30: the same search as the team sheet (the sort as an icon in the bar, the number of people in a chip).
   const header = (
-    <Box sx={{ display: "flex", flexDirection: "column", gap: 1.5, px: 2, pt: 2, pb: 1.5, borderBottom: `1px solid ${tokens.grisMoyen1}`, flexShrink: 0 }}>
-      <Box
-        sx={{
-          display: "flex",
-          alignItems: "center",
-          gap: 1,
-          px: 2,
-          height: 48,
-          borderRadius: "8px",
-          bgcolor: tokens.grisClair1,
-          border: `1px solid ${tokens.grisMoyen1}`,
-          transition: "border-color 150ms ease, background-color 150ms ease",
-          "&:focus-within": { borderColor: tokens.bleuFonce, bgcolor: tokens.blanc },
-        }}
-      >
-        <FigmaIcon name="search" />
-        <InputBase
-          value={query}
-          onChange={(event) => setQuery(event.target.value)}
-          placeholder={t("searchPlaceholder")}
-          inputProps={{ "aria-label": t("searchLabel") }}
-          sx={{
-            flex: 1,
-            fontSize: 16,
-            color: tokens.bleuFonce,
-            "& input::placeholder": { color: tokens.gris, opacity: 1 },
-          }}
-        />
-      </Box>
-      <Box role="radiogroup" aria-label={t("sort")} sx={{ display: "flex", gap: 1, overflowX: "auto", scrollbarWidth: "none", mx: -2, px: 2 }}>
-        {(["alpha", "za", "best", "worst"] as const).map((key) => (
-          // Like the chips of the page (2026-11-30): light grey, light blue with a check once chosen.
-          <ChoiceChip key={key} radio selected={sort === key} onClick={() => setSort(key)}>
-            {tp(`sort.${key}`)}
-          </ChoiceChip>
-        ))}
-      </Box>
+    <Box sx={{ px: 2, pt: 1.5, pb: 1, display: "flex", flexDirection: "column", gap: 1, borderBottom: `1px solid ${tokens.grisMoyen1}`, flexShrink: 0 }}>
+      <ListSearchBar compact value={query} onChange={setQuery} placeholder={t("searchPlaceholder")} label={t("searchLabel")} controls="collaborator-list" sort={sort} onSort={setSort} />
+      <CountChip>{people.length} {people.length > 1 ? "collaborateurs" : "collaborateur"}</CountChip>
     </Box>
   );
 
   const list = (
-    <Box component="ul" role="listbox" aria-label={t("title")} sx={{ listStyle: "none", m: 0, py: 1, px: 0 }}>
+    <Box component="ul" id="collaborator-list" role="listbox" aria-label={t("title")} sx={{ listStyle: "none", m: 0, py: 1, px: 0 }}>
       {allowAll && !query && (
         <li>
           <ButtonBase role="option" aria-selected={!selectedId} onClick={() => choose(undefined)} sx={rowSx(!selectedId)}>
