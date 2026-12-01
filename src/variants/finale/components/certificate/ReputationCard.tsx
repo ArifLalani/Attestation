@@ -226,7 +226,7 @@ export function ReputationCard({ agencyOpen, onOpenAgencies }: { agencyOpen: boo
             label="Agence"
             avatar={false}
             valueText={agencyName(scoreAgencyId)}
-            emptyText="Toutes les agences"
+            emptyText={`Toutes les agences (${formatCount(agency.sisterAgencyIds.length)})`}
             changeLabel="Changer d’agence"
             onClick={onOpenAgencies}
             expanded={agencyOpen}

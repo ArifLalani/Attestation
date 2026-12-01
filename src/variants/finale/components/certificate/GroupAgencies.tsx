@@ -252,7 +252,9 @@ export function GroupAgencies({ listMode, onListModeChange }: { listMode: Agency
           {picking && !words.length && (
             <li>
               <ButtonBase onClick={() => pickAgency(undefined)} aria-pressed={!filters.agencyId} sx={agencyRowSx}>
-                <Typography component="span" sx={{ flex: 1, fontSize: 15, fontWeight: 600, color: tokens.bleuFonce }}>Toutes les agences</Typography>
+                <Typography component="span" sx={{ flex: 1, fontSize: 15, fontWeight: 600, color: tokens.bleuFonce }}>
+                  Toutes les agences ({formatCount(agency.sisterAgencyIds.length)})
+                </Typography>
                 {!filters.agencyId && <CheckRounded sx={{ color: tokens.bleuFonce }} />}
               </ButtonBase>
             </li>
