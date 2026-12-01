@@ -15,7 +15,8 @@ import Facebook from "@mui/icons-material/Facebook";
 import Instagram from "@mui/icons-material/Instagram";
 import LinkedIn from "@mui/icons-material/LinkedIn";
 import { useTranslations } from "next-intl";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { closeAllSheets } from "@/variants/finale/components/ui/sheetStack";
 import { ChipRow, CountChip, ListSearchBar, LoadMore, SheetTitle, StickyListTop, sortList, useContinuousCount, type ListSort } from "@/variants/finale/components/ui/ListToolbar";
 import { ReportSheet } from "@/variants/finale/components/reviews/ReportSheet";
 import { ReviewCard, ReviewDetailsContent, ReviewDetailsFooter } from "@/variants/finale/components/reviews/ReviewCard";
@@ -183,6 +184,18 @@ export function TeamSection() {
     : [];
   const recent = selected ? reviewsForScore(reviews, scoreView, selected.person.id).slice().sort((a, b) => a.daysAgo - b.daysAgo).slice(0, 3) : [];
 
+  // A person tapped again in a collaborator list (2026-11-30) opens their profile here.
+  useEffect(() => {
+    const open = (event: Event) => {
+      const id = (event as CustomEvent<{ id: string }>).detail.id;
+      if (!team.some((person) => person.id === id)) return;
+      event.preventDefault();
+      setSelectedId(id);
+    };
+    window.addEventListener("open-collaborator", open);
+    return () => window.removeEventListener("open-collaborator", open);
+  }, [team]);
+
   /** Each score opens the front page's reviews of this person, in that view (all of them, or the controlled ones only). */
   const seeReviews = (view: "global" | "controle") => {
     if (!selected) return;
@@ -192,6 +205,8 @@ export function TeamSection() {
     setSelectedId(undefined);
     // Opened from the team sheet (2026-11-30): it closes too, so the page's reviews show, filtered to this person.
     setAllOpen(false);
+    // And any list it was opened from (the collaborator list of Réputation or Filtres).
+    closeAllSheets();
     // Let the modal release its scroll lock before scrolling to the review section.
     window.setTimeout(() => goToSection("avis"), 350);
   };

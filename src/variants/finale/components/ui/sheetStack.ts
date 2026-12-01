@@ -45,3 +45,8 @@ export function useSheetStack(open: boolean, onClose: () => void) {
     closeAll: () => [...stack].reverse().forEach((entry) => entry.close()),
   };
 }
+
+/** Closes every open sheet, the top one first (2026-11-30: « Tous les avis » from a profile goes back to the page). */
+export function closeAllSheets() {
+  [...stack].reverse().forEach((entry) => entry.close());
+}

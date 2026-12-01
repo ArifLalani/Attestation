@@ -88,7 +88,11 @@ export function useCollaboratorChooser({ selectedId, onChoose, view, allowAll = 
         const selected = person.id === selectedId;
         return (
           <li key={person.id}>
-            <ButtonBase role="option" aria-selected={selected} onClick={() => choose(selected && !allowAll ? undefined : person.id)} sx={rowSx(selected)}>
+            <ButtonBase role="option" aria-selected={selected} onClick={() => {
+              // The person already chosen (2026-11-30): their profile opens over the list (the team section listens).
+              if (selected && allowAll && window.dispatchEvent(new CustomEvent("open-collaborator", { detail: { id: person.id }, cancelable: true })) === false) return;
+              choose(selected && !allowAll ? undefined : person.id);
+            }} sx={rowSx(selected)}>
               {selected ? <CheckAvatar /> : <StaffAvatar person={person} size={40} />}
               <Box sx={{ flex: 1, minWidth: 0 }}>
                 <Typography sx={{ fontSize: 16, fontWeight: 600, lineHeight: 1.3, color: tokens.bleuFonce }}>{person.name}</Typography>
