@@ -190,6 +190,8 @@ export function TeamSection() {
     setScoreCollaboratorId(selected.person.id);
     setReviewSort("recent");
     setSelectedId(undefined);
+    // Opened from the team sheet (2026-11-30): it closes too, so the page's reviews show, filtered to this person.
+    setAllOpen(false);
     // Let the modal release its scroll lock before scrolling to the review section.
     window.setTimeout(() => goToSection("avis"), 350);
   };

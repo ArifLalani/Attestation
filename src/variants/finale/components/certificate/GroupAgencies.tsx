@@ -149,6 +149,7 @@ export function GroupAgencies() {
     if (!isHeadOffice) return;
     setFilters({ ...emptyFilters, type: view === "controle" ? "controle" : undefined });
     setOpenId(undefined);
+    setAllOpen(false);
     window.setTimeout(() => goToSection("avis"), 350);
   };
 
