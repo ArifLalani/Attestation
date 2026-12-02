@@ -165,7 +165,7 @@ export function ReputationCard({ agencyOpen, onOpenAgencies }: { agencyOpen: boo
     // A person or an agency who doesn't do the new activity no longer fits: back to the whole team / every agency.
     if (id) {
       const inActivity = reviews.filter((review) => review.activity === id);
-      if (next.collaboratorId && !isPublic(summarize(reviewsForScore(inActivity, scoreView, next.collaboratorId)).count, agency.publicThreshold)) next.collaboratorId = undefined;
+      if (next.collaboratorId && !inActivity.some((review) => review.collaboratorId === next.collaboratorId)) next.collaboratorId = undefined;
       if (next.agencyId && !inActivity.some((review) => review.agencyId === next.agencyId)) next.agencyId = undefined;
     }
     setFilters(next);

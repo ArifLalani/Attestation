@@ -40,12 +40,20 @@ function useActivityReviews(activities?: string[]) {
   return useMemo(() => key ? reviews.filter((review) => key.split("|").includes(review.activity)) : reviews, [reviews, key]);
 }
 
+/**
+ * Who is listed: without an activity, those with a score (enough reviews to publish one); with an activity (2026-12-02),
+ * everyone with at least one review in it, since each such review was handled by someone: those below the threshold show
+ * their number of reviews without a score.
+ */
+const listed = (count: number, threshold: number, activity: boolean) => (activity ? count > 0 : isPublic(count, threshold));
+
 /** How many people can be chosen (2026-11-30): those with enough reviews for a score, shown as « Toute l’équipe (20) ».
  *  With `activities`, only the people with enough reviews in them. */
 export function useTeamCount(view: ScoreView, activities?: string[]) {
   const { team, agency } = useCertificate();
   const reviews = useActivityReviews(activities);
-  return useMemo(() => team.filter((person) => isPublic(summarize(reviewsForScore(reviews, view, person.id)).count, agency.publicThreshold)).length, [team, reviews, view, agency.publicThreshold]);
+  const key = activities?.join("|") ?? "";
+  return useMemo(() => team.filter((person) => listed(summarize(reviewsForScore(reviews, view, person.id)).count, agency.publicThreshold, Boolean(key))).length, [team, reviews, view, agency.publicThreshold, key]);
 }
 
 /**
@@ -65,14 +73,14 @@ export function useCollaboratorChooser({ selectedId, onChoose, view, allowAll = 
   const people = useMemo(() => {
     const scored = team
       .map((person) => ({ person, summary: summarize(reviewsForScore(reviews, view, person.id)) }))
-      .filter(({ summary }) => isPublic(summary.count, agency.publicThreshold));
+      .filter(({ summary }) => listed(summary.count, agency.publicThreshold, Boolean(activities?.length)));
     const byName = (a: (typeof scored)[number], b: (typeof scored)[number]) => a.person.name.localeCompare(b.person.name, "fr");
     if (sort === "az") scored.sort(byName);
     else if (sort === "za") scored.sort((a, b) => byName(b, a));
     else scored.sort((a, b) => (sort === "best" ? 1 : -1) * ((b.summary.average ?? 0) - (a.summary.average ?? 0)) || byName(a, b));
     const needle = normalize(query.trim());
     return needle ? scored.filter(({ person }) => normalize(person.name).includes(needle)) : scored;
-  }, [team, reviews, view, agency.publicThreshold, sort, query]);
+  }, [team, reviews, view, agency.publicThreshold, sort, query, activities?.length]);
 
   const choose = onChoose;
 
@@ -109,7 +117,7 @@ export function useCollaboratorChooser({ selectedId, onChoose, view, allowAll = 
                   {tp("detail", { role: person.role, count: formatCount(summary.count) })}
                 </Typography>
               </Box>
-              {summary.average !== null && <RatingChip value={summary.average} />}
+              {summary.average !== null && isPublic(summary.count, agency.publicThreshold) && <RatingChip value={summary.average} />}
             </ButtonBase>
           </li>
         );
