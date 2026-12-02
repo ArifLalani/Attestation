@@ -11,6 +11,7 @@ import dynamic from "next/dynamic";
 import { useTranslations } from "next-intl";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { FigmaIcon } from "@/variants/finale/components/ui/FigmaIcon";
+import { CtaButton } from "@/variants/finale/components/ui/CtaButton";
 import type { Agency } from "@/data/types";
 import { formatCount, formatScore } from "@/lib/format";
 import { isPublic, reviewsForScore, summarize } from "@/lib/scoring";
@@ -149,16 +150,21 @@ function LocationAgencies() {
             {!single && <AgencyLetter index={selectedIndex} active size={32} />}
             <Box sx={{ flex: 1, minWidth: 0 }}>
               <Typography component="h3" aria-live="polite" sx={{ fontSize: 17, fontWeight: 600, lineHeight: 1.25, color: tokens.bleuFonce }}>{selected.name} · {selected.city}</Typography>
-              {/* Another pin is chosen: a way back to this page's agency. */}
+              {/* Another pin is chosen: a way back to this page's agency (phones: a link under the name). */}
               {!isCurrent && (
-                <ButtonBase onClick={() => setSelectedId(agency.id)} sx={{ mt: 0.25, fontFamily: "inherit", fontSize: 13, fontWeight: 600, color: tokens.bleu600, "&:hover": { textDecoration: "underline" } }}>
+                <ButtonBase onClick={() => setSelectedId(agency.id)} sx={{ display: { xs: "inline-flex", md: "none" }, mt: 0.25, fontFamily: "inherit", fontSize: 13, fontWeight: 600, color: tokens.bleu600, "&:hover": { textDecoration: "underline" } }}>
                   Revenir à {agency.city}
                 </ButtonBase>
               )}
             </Box>
+            {/* Desktop (2026-12-02): a secondary button on the right of the name. */}
+            {!isCurrent && (
+              <CtaButton variant="secondary" icon={null} onClick={() => setSelectedId(agency.id)} sx={{ display: { xs: "none", md: "inline-flex" }, width: "auto", flexShrink: 0, px: 2 }}>
+                Revenir à {agency.city}
+              </CtaButton>
+            )}
           </Box>
 
-          <OpeningHours key={`hours-${selected.id}`} agency={selected} />
           <ButtonBase
             component="a"
             href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(selected.address)}`}
@@ -171,6 +177,7 @@ function LocationAgencies() {
             <Box component="span" className="line-label">{selected.address.replace(/, France$/, "")}</Box>
             <LineChevron />
           </ButtonBase>
+          <OpeningHours key={`hours-${selected.id}`} agency={selected} />
           <ButtonBase component="a" href={`tel:${selected.phone.replace(/\s/g, "")}`} sx={infoLineSx}>
             <PhoneOutlined aria-hidden className="line-icon" />
             <Box component="span" className="line-label">Appeler<Box component="span" className="line-detail"> · {selected.phone}</Box></Box>
