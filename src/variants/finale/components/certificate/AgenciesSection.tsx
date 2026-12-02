@@ -71,7 +71,7 @@ function OpeningHours({ agency }: { agency: Agency }) {
   const [open, setOpen] = useState(false);
   return (
     <>
-      <ButtonBase onClick={() => setOpen(true)} aria-haspopup="dialog" aria-label={th("open")} sx={{ ...infoLineSx, "& > [role=status]": { flex: 1, minWidth: 0 } }}>
+      <ButtonBase onClick={() => setOpen(true)} aria-haspopup="dialog" aria-label={th("open")} sx={{ ...infoLineSx, "& > [role=status]": { flex: 1, minWidth: 0, gap: 1.25, fontSize: 15, lineHeight: 1.35 } }}>
         <OpenStatus hours={agency.hours} split clock />
         <LineChevron />
       </ButtonBase>
