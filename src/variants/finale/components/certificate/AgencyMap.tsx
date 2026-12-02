@@ -98,7 +98,13 @@ export default function AgencyMap({ agencies, selectedId, onSelect, scores, lett
       cursor="default"
       canvasContextAttributes={{ antialias: true }}
       onError={() => setFailed(true)}
-      onLoad={() => setView((value) => value + 1)}
+      onLoad={(event) => {
+        // 2026-12-02: the credits start folded to their ⓘ (MapLibre opens them until the map is moved, and this one never moves).
+        const credits = event.target.getContainer().querySelector(".maplibregl-ctrl-attrib");
+        credits?.classList.remove("maplibregl-compact-show");
+        credits?.removeAttribute("open");
+        setView((value) => value + 1);
+      }}
       onMoveEnd={() => setView((value) => value + 1)}
     >
       <NavigationControl showCompass={false} position="top-right" />
