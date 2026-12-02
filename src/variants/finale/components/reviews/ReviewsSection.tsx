@@ -17,7 +17,6 @@ import { ReportSheet } from "./ReportSheet";
 import { ReviewCard } from "./ReviewCard";
 import { AllReviewsSheet } from "./AllReviewsSheet";
 import { formatCount } from "@/lib/format";
-import { markReviewSortPicked } from "./ReviewToolbar";
 import { ActiveFilterChips } from "./ActiveFilterChips";
 import { CardTitle } from "@/variants/finale/components/certificate/ReputationCard";
 
@@ -109,7 +108,7 @@ export function ReviewsSection() {
         onClose={() => setPanel(null)}
         anchorEl={panelAnchor}
         value={reviewSort}
-        onChange={(next) => { markReviewSortPicked(); setReviewSort(next); }}
+        onChange={setReviewSort}
         groups={sortGroups.map((group) => ({ title: tv(`sortGroups.${group.key}`), options: group.sorts.map((value) => ({ value, label: tv(`sortShort.${value}`) })) }))}
       />
       <AllReviewsSheet open={allOpen} onClose={() => setAllOpen(false)} onReport={setReporting} />

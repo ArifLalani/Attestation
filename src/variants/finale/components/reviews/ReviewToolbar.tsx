@@ -44,12 +44,8 @@ const divider = <Box component="span" aria-hidden sx={{ width: "1px", height: 22
  * Phones again: tapping the search gives it the whole pill (Filtres and the sort step aside) with a × that ends the typing;
  * leaving the field does the same. What was typed stays as the search.
  */
-/** Whether a sort has been chosen in Trier par (2026-11-30): the sort icon of Tous les avis then shows a dot, whichever it is. */
-let sortPicked = false;
-export const markReviewSortPicked = () => { sortPicked = true; };
-const reviewSortPicked = () => sortPicked;
 
-export function ReviewSearchBar({ compact = false, defaultSort }: { /** Icons only at every width (the Tous les avis sheet). */ compact?: boolean; /** With `compact`: a dot on the sort, like on Filtres, once it is not this one (2026-11-30). */ defaultSort?: string } = {}) {
+export function ReviewSearchBar({ compact = false }: { /** The Tous les avis sheet: Filtres as an icon; the sort as an icon with a dot on phones, in words from tablets. */ compact?: boolean } = {}) {
   const t = useTranslations("Reviews");
   const tv = useTranslations("VarianteFinale.reviews");
   const { filters, reviewSort, openPanel } = useCertificate();
@@ -95,7 +91,8 @@ export function ReviewSearchBar({ compact = false, defaultSort }: { /** Icons on
             <FigmaIcon name="sort-ascending" />
             {/* The chosen sort in words beside the icon, in Tous les avis too from tablets (2026-12-02); phones keep the icon and its dot. */}
             <Box component="span" sx={{ display: { xs: "none", sm: "inline" } }}>{tv(`sortShort.${reviewSort}`)}</Box>
-            {compact && defaultSort && (reviewSortPicked() || reviewSort !== defaultSort) && (
+            {/* Phones (2026-12-02): a sort is always on, so the dot always shows (the words show from tablets). */}
+            {compact && (
               <Box component="span" aria-hidden sx={{ display: { xs: "block", sm: "none" }, position: "absolute", top: 6, right: 6, width: 8, height: 8, borderRadius: "50%", bgcolor: tokens.errorMain, boxShadow: `0 0 0 2px ${tokens.grisClair1}` }} />
             )}
           </ButtonBase>
