@@ -147,12 +147,12 @@ function LocationAgencies() {
         <Box sx={{ display: "flex", flexDirection: "column", minWidth: 0, px: { xs: 0.5, md: 0 } }}>
           {/* The letter, the name and « Revenir à … » on one row; the address under them, as wide as the column (2026-12-02: plain grey
               text, not a link, since Itinéraire already opens the map). */}
-          <Box sx={{ display: "grid", gridTemplateColumns: single ? "minmax(0, 1fr) auto" : "auto minmax(0, 1fr) auto", gridTemplateAreas: single ? '"name btn" "addr addr"' : '"letter name btn" ". addr addr"', alignItems: "center", columnGap: 1.5, rowGap: 0.25, pb: 0.5 }}>
+          <Box sx={{ display: "grid", gridTemplateColumns: single ? "minmax(0, 1fr) auto" : { xs: "auto minmax(0, 1fr)", md: "auto minmax(0, 1fr) auto" }, gridTemplateAreas: single ? '"name btn" "addr addr"' : { xs: '"letter name" ". addr" ". btn"', md: '"letter name btn" ". addr addr"' }, alignItems: "center", columnGap: 1.5, rowGap: 0.25, pb: 0.5 }}>
             {!single && <Box sx={{ gridArea: "letter" }}><AgencyLetter index={selectedIndex} active size={32} /></Box>}
             <Typography component="h3" aria-live="polite" sx={{ gridArea: "name", fontSize: 17, fontWeight: 600, lineHeight: 1.25, color: tokens.bleuFonce }}>{selected.name} · {selected.city}</Typography>
-            {/* Another pin is chosen: a secondary button on the right of the name, back to this page's agency. */}
+            {/* Another pin is chosen: a secondary button on the right of the name (phones: under the name and the address), back to this page's agency. */}
             {!isCurrent && (
-              <CtaButton variant="secondary" icon={null} onClick={() => setSelectedId(agency.id)} sx={{ gridArea: "btn", width: "auto", flexShrink: 0, px: { xs: 1.5, md: 2 }, fontSize: { xs: 13, md: 14 } }}>
+              <CtaButton variant="secondary" icon={null} onClick={() => setSelectedId(agency.id)} sx={{ gridArea: "btn", width: "auto", justifySelf: "start", mt: { xs: 1, md: 0 }, flexShrink: 0, px: 2 }}>
                 Revenir à {agency.city}
               </CtaButton>
             )}
