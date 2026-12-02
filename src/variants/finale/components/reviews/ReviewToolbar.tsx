@@ -91,11 +91,12 @@ export function ReviewSearchBar({ compact = false, defaultSort }: { /** Icons on
             )}
           </ButtonBase>
           <Box component="span" sx={{ display: compact ? "flex" : { xs: "none", sm: "flex" } }}>{divider}</Box>
-          <ButtonBase onClick={() => openPanel("sort")} aria-haspopup="listbox" aria-label={`${t("sort")} : ${tv(`sortShort.${reviewSort}`)}`} sx={compact ? { ...inBarButtonSx, px: 0 } : inBarButtonSx}>
+          <ButtonBase onClick={() => openPanel("sort")} aria-haspopup="listbox" aria-label={`${t("sort")} : ${tv(`sortShort.${reviewSort}`)}`} sx={inBarButtonSx}>
             <FigmaIcon name="sort-ascending" />
-            <Box component="span" sx={{ display: compact ? "none" : { xs: "none", sm: "inline" } }}>{tv(`sortShort.${reviewSort}`)}</Box>
+            {/* The chosen sort in words beside the icon, in Tous les avis too from tablets (2026-12-02); phones keep the icon and its dot. */}
+            <Box component="span" sx={{ display: { xs: "none", sm: "inline" } }}>{tv(`sortShort.${reviewSort}`)}</Box>
             {compact && defaultSort && (reviewSortPicked() || reviewSort !== defaultSort) && (
-              <Box component="span" aria-hidden sx={{ position: "absolute", top: 6, right: 6, width: 8, height: 8, borderRadius: "50%", bgcolor: tokens.errorMain, boxShadow: `0 0 0 2px ${tokens.grisClair1}` }} />
+              <Box component="span" aria-hidden sx={{ display: { xs: "block", sm: "none" }, position: "absolute", top: 6, right: 6, width: 8, height: 8, borderRadius: "50%", bgcolor: tokens.errorMain, boxShadow: `0 0 0 2px ${tokens.grisClair1}` }} />
             )}
           </ButtonBase>
         </>
