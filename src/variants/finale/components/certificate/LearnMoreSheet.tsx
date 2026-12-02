@@ -3,6 +3,8 @@
 import Box from "@mui/material/Box";
 import ButtonBase from "@mui/material/ButtonBase";
 import Collapse from "@mui/material/Collapse";
+import Link from "@mui/material/Link";
+import ChevronRight from "@mui/icons-material/ChevronRight";
 import CheckRounded from "@mui/icons-material/CheckRounded";
 import CloseRounded from "@mui/icons-material/CloseRounded";
 import ExpandMore from "@mui/icons-material/ExpandMore";
@@ -14,7 +16,8 @@ import type { ImportPlatform, ReviewSource } from "@/data/types";
 import { formatCount } from "@/lib/format";
 import type { ScoreView } from "@/lib/scoring";
 import { tokens } from "@/theme/theme";
-import { useCertificate } from "@/components/certificate/CertificateContext";
+import { emptyFilters, useCertificate, type ReviewFilters } from "@/components/certificate/CertificateContext";
+import { closeAllSheets } from "@/variants/finale/components/ui/sheetStack";
 import { SourceIcon } from "@/variants/finale/components/reviews/ReviewCard";
 
 const globalSources: ReviewSource[] = ["os_certified", "import_iso", "os_simple", "import_other"];
@@ -57,6 +60,13 @@ const sourceDetails: Record<ReviewSource, { lead: (count: string) => string; che
 
 const imported = (source: ReviewSource) => source === "import_iso" || source === "import_other";
 
+/** The filters that list exactly one source's reviews: Opinion System or imported, controlled or not. */
+const sourceFilters = (source: ReviewSource): ReviewFilters => ({
+  ...emptyFilters,
+  source: imported(source) ? "imported" : "opinion_system",
+  type: source === "os_certified" || source === "import_iso" ? "controle" : "non_controle",
+});
+
 /**
  * "En savoir plus" content: explains the score of the active tab.
  * `inline` = Figma "En savoir plus — contenu" (1491:38099), the grey band inside the Réputation card on desktop.
@@ -66,8 +76,14 @@ export function LearnMoreContent({ view, inline = false }: { view: ScoreView; in
   const t = useTranslations("LearnMore");
   const ts = useTranslations("Sources");
   const tp = useTranslations("Platforms");
-  const { reviews } = useCertificate();
+  const { reviews, setFilters } = useCertificate();
   const controle = view === "controle";
+  // « Voir ces N avis »: Tous les avis, filtered to that source (the sheets close first).
+  const seeSource = (source: ReviewSource) => {
+    setFilters(sourceFilters(source));
+    closeAllSheets();
+    window.dispatchEvent(new CustomEvent("open-all-reviews"));
+  };
   const [openSource, setOpenSource] = useState<ReviewSource | null>(null);
   const baseId = useId();
 
@@ -155,7 +171,7 @@ export function LearnMoreContent({ view, inline = false }: { view: ScoreView; in
                 </ButtonBase>
                 <Collapse in={isOpen} unmountOnExit>
                   {/* The same grey panel as a review's details, under the line's text. */}
-                  <Box id={panelId} role="region" aria-label={ts(source)} sx={{ ml: "30px", mb: 1.5, p: 1.5, borderRadius: "12px", bgcolor: inline ? tokens.blanc : tokens.grisClair1, border: `1px solid ${tokens.grisMoyen1}`, display: "flex", flexDirection: "column", gap: 1.25 }}>
+                  <Box id={panelId} role="region" aria-label={ts(source)} sx={{ mb: 1.5, p: 1.5, borderRadius: "12px", bgcolor: inline ? tokens.blanc : tokens.grisClair1, border: `1px solid ${tokens.grisMoyen1}`, display: "flex", flexDirection: "column", gap: 1.25 }}>
                     <Typography sx={{ fontSize: 13.5, lineHeight: 1.5 }}><b>{t("count", { count: formatCount(count) })}</b>{details.lead("")}</Typography>
                     {imported(source) && list.length > 0 && (
                       <Box component="ul" aria-label="Par plateforme" sx={{ listStyle: "none", m: 0, p: 0, display: "flex", flexDirection: "column", gap: 0.75 }}>
@@ -180,6 +196,12 @@ export function LearnMoreContent({ view, inline = false }: { view: ScoreView; in
                         </Box>
                       ))}
                     </Box>
+                    {count > 0 && (
+                      <Link component="button" onClick={() => seeSource(source)} sx={{ alignSelf: "flex-start", display: "inline-flex", alignItems: "center", gap: 0.25, fontFamily: "inherit", fontSize: 14, fontWeight: 600, color: tokens.bleu600, textDecoration: "none", "&:hover": { textDecoration: "underline" } }}>
+                        Voir ces {t("count", { count: formatCount(count) })}
+                        <ChevronRight aria-hidden sx={{ fontSize: 18 }} />
+                      </Link>
+                    )}
                   </Box>
                 </Collapse>
               </Box>
