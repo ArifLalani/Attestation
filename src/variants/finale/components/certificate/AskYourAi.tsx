@@ -246,8 +246,6 @@ export function AskYourAi() {
         aria-label={t("cta")}
         sx={{ display: "block", position: "absolute", inset: 0, zIndex: 1, m: 0, p: 0, border: 0, borderRadius: "inherit", bgcolor: "transparent", cursor: "pointer", "&:focus-visible": { outline: `2px solid ${tokens.bleuFonce}`, outlineOffset: -3 } }}
       />
-      {/* A faint green and blue glow behind the tiles. */}
-      <Box aria-hidden sx={{ position: "absolute", top: { xs: "38%", md: "50%" }, right: { xs: 96, sm: 120, md: "25%" }, width: { xs: 220, md: 360 }, height: { xs: 220, md: 360 }, transform: "translate(50%, -50%)", borderRadius: "50%", background: "radial-gradient(circle, rgba(67, 182, 163, 0.14) 0, rgba(44, 149, 255, 0.07) 45%, transparent 70%)", pointerEvents: "none" }} />
 
       <Box sx={{ gridArea: "pitch", position: "relative", minWidth: 0, display: "flex", flexDirection: "column", justifyContent: "center", gap: { xs: 1, md: 1.5 }, pl: { xs: 2, sm: 3, md: 4.5 }, pr: { xs: 0, md: 4.5 }, pt: { xs: 2.5, sm: 3, md: 4.5 }, pb: { xs: 2.5, sm: 2, md: 4.5 } }}>
         <Typography id={titleId} component="h2" sx={{ fontSize: { xs: 18, sm: 22, md: 28 }, "@media (max-width:374.95px)": { fontSize: 16 }, fontWeight: 700, lineHeight: 1.2, letterSpacing: { xs: "-0.3px", md: "-0.5px" }, textWrap: "balance" }}>{t("heading", { name: agency.name })}</Typography>
