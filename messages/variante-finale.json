@@ -174,7 +174,7 @@
       "sourceLine": {
         "os_certified": "via Opinion System · Certifié",
         "os_simple": "via Opinion System · Interne",
-        "import_iso": "Importé · Certifié ISO 20488",
+        "import_iso": "via {platform} · Certifié ISO 20488",
         "import_other": "via {platform}"
       },
       "moreActions": "Plus d’actions sur l’avis de {name}",
@@ -210,7 +210,7 @@
       },
       "source": {
         "os": "L’avis a été recueilli par un questionnaire Opinion System, envoyé par l’agence à son client.",
-        "import_iso": "L’avis a été importé d’une plateforme certifiée ISO 20488, la norme des avis en ligne : il compte comme un avis contrôlé.",
+        "import_iso": "L’avis a été importé depuis {source}, une plateforme certifiée ISO 20488, la norme des avis en ligne : il compte comme un avis contrôlé.",
         "import_other": "L’avis a été importé depuis {source}, une source non certifiée ISO : il compte dans le score global uniquement."
       },
       "questionnaire": {

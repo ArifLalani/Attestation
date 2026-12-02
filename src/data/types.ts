@@ -4,7 +4,8 @@ export type ReviewStatus = "controle" | "non_controle";
 export type ReviewSource = "os_certified" | "os_simple" | "import_iso" | "import_other";
 
 /** Platform of an imported review that isn't ISO-approved (source "import_other"). */
-export type ImportPlatform = "google" | "facebook" | "pagesjaunes";
+/** Non-ISO platforms (Google, Facebook, Pages Jaunes) and ISO 20488 certified ones (Avis Vérifiés, Immodvisor: demo names). */
+export type ImportPlatform = "google" | "facebook" | "pagesjaunes" | "avisverifies" | "immodvisor";
 
 export type Product =
   | "vente"

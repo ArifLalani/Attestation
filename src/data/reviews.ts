@@ -99,6 +99,11 @@ function platformOf(reviewId: string): ImportPlatform {
   return createRng(seedFrom(`platform-${reviewId}`)).weighted<ImportPlatform>(["google", "facebook", "pagesjaunes"], [6, 2.5, 1.5]);
 }
 
+/** ISO imports (2026-12-02): they come from a platform too, a certified one. Own seed, so the rest of the data doesn't move. */
+function isoPlatformOf(reviewId: string): ImportPlatform {
+  return createRng(seedFrom(`iso-platform-${reviewId}`)).weighted<ImportPlatform>(["avisverifies", "immodvisor"], [6, 4]);
+}
+
 /** The agency manager answers reviews that aren't linked to a staff member. */
 const managerOf = (seeds: TeamMemberSeed[]) => seeds.find((seed) => seed.role.startsWith("Direct")) ?? seeds[0];
 
@@ -174,6 +179,7 @@ export function getAgencyDataset(agency: Agency): AgencyDataset {
       review.comment = [at(openings[mood], 1), at(middles[mood][product], 2), closing].filter(Boolean).join(" ");
     }
     if (source === "import_other") review.platform = platformOf(id);
+    if (source === "import_iso") review.platform = isoPlatformOf(id);
     reviews.push(review);
   };
 

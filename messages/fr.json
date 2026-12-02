@@ -486,7 +486,9 @@
   "Platforms": {
     "google": "Google",
     "facebook": "Facebook",
-    "pagesjaunes": "Pages Jaunes"
+    "pagesjaunes": "Pages Jaunes",
+    "avisverifies": "Avis Vérifiés",
+    "immodvisor": "Immodvisor"
   },
   "Assistant": {
     "title": "Assistant IA",

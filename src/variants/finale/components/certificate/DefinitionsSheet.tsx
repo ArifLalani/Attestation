@@ -135,20 +135,12 @@ function Items({ items, highlight }: { items: Item[]; /** The item reached from 
   );
 }
 
-/** Where each « D'où viennent ces avis ? » row leads: its definition, and the item to tint in it. */
-const sourceTarget: Record<ReviewSource, [DefinitionKey, number]> = {
-  os_certified: ["questionnaire", 0],
-  os_simple: ["questionnaire", 1],
-  import_iso: ["source", 1],
-  import_other: ["source", 1],
-};
-
 /** The text of one definition. */
-function DefinitionBody({ name, view, focus, onGo }: { name: DefinitionKey; view: "global" | "controle"; focus?: number; onGo: (key: DefinitionKey, focus?: number) => void }) {
+function DefinitionBody({ name, view, focus }: { name: DefinitionKey; view: "global" | "controle"; focus?: number }) {
   const t = useTranslations("VarianteFinale.definitions");
   const th = useTranslations("VarianteFinale.help");
   const tf = useTranslations("VarianteFinale.filters");
-  if (name === "global" || name === "controle") return <LearnMoreContent view={name} onSource={(source) => onGo(...sourceTarget[source])} />;
+  if (name === "global" || name === "controle") return <LearnMoreContent view={name} />;
   if (name === "type" || name === "source" || name === "product" || name === "criterion") {
     // The filter explanations of Type and Source also define them in a review.
     const items = (tf.raw(`help.${name}`) as { items: Item[] }).items;
@@ -213,7 +205,7 @@ function DefinitionPage({ name, review, view, heading, focus, onGo, back }: { na
           {own.note && <Typography sx={{ mt: 1.25, pt: 1.25, borderTop: `1px solid ${tokens.bleu20}`, fontSize: 14, lineHeight: 1.5, color: tokens.bleuFonce }}>{own.note}</Typography>}
         </Box>
       )}
-      <DefinitionBody name={name} view={view} focus={focus} onGo={onGo} />
+      <DefinitionBody name={name} view={view} focus={focus} />
       {links.length > 0 && (
         <Box>
           <Typography sx={{ fontSize: 13, fontWeight: 600, color: tokens.gris, mb: 0.5 }}>{t("seeAlso")}</Typography>
