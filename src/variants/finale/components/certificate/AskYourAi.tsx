@@ -6,8 +6,6 @@ import Radio from "@mui/material/Radio";
 import Snackbar from "@mui/material/Snackbar";
 import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
-import AutoAwesome from "@mui/icons-material/AutoAwesome";
-import ChevronRight from "@mui/icons-material/ChevronRight";
 import { useTranslations } from "next-intl";
 import { useId, useState } from "react";
 import { useCertificate } from "@/components/certificate/CertificateContext";
@@ -229,11 +227,10 @@ export function AskYourAi() {
         bgcolor: tokens.blanc,
         color: tokens.bleuFonce,
         display: "grid",
-        gridTemplateColumns: { xs: "minmax(0, 1fr) auto", sm: "minmax(0, 1fr) auto", md: "minmax(0, 1fr) minmax(0, 1fr)" },
-        gridTemplateRows: { xs: "auto", sm: "auto auto", md: "1fr auto auto 1fr" },
-        // The « Demandez à votre IA › » line nudges its chevron when the card is hovered.
-        "&:hover .ask-ai-link svg:last-of-type": { transform: "translateX(3px)" },
-        gridTemplateAreas: { xs: '"pitch tiles"', sm: '"pitch tiles" "pills pills"', md: '"pitch ." "pitch tiles" "pitch pills" "pitch ."' },
+        // Phones and tablets (2026-12-02): one column, the title, the tiles in a row, the button. Desktop: two halves.
+        gridTemplateColumns: { xs: "minmax(0, 1fr)", md: "minmax(0, 1fr) minmax(0, 1fr)" },
+        gridTemplateRows: { xs: "auto", md: "1fr auto auto 1fr" },
+        gridTemplateAreas: { xs: '"pitch" "tiles" "cta"', md: '"pitch ." "pitch tiles" "pitch cta" "pitch ."' },
       }}
     >
       {/* 2026-11-26: no yellow button and no chevron on the right, on every screen size: the whole card opens the sheet, and the
@@ -247,17 +244,12 @@ export function AskYourAi() {
         sx={{ display: "block", position: "absolute", inset: 0, zIndex: 1, m: 0, p: 0, border: 0, borderRadius: "inherit", bgcolor: "transparent", cursor: "pointer", "&:focus-visible": { outline: `2px solid ${tokens.bleuFonce}`, outlineOffset: -3 } }}
       />
 
-      <Box sx={{ gridArea: "pitch", position: "relative", minWidth: 0, display: "flex", flexDirection: "column", justifyContent: "center", gap: { xs: 1, md: 1.5 }, pl: { xs: 2, sm: 3, md: 4.5 }, pr: { xs: 0, md: 4.5 }, pt: { xs: 2.5, sm: 3, md: 4.5 }, pb: { xs: 2.5, sm: 2, md: 4.5 } }}>
+      <Box sx={{ gridArea: "pitch", position: "relative", minWidth: 0, display: "flex", flexDirection: "column", justifyContent: "center", gap: { xs: 1, md: 1.5 }, px: { xs: 2, sm: 3, md: 4.5 }, pt: { xs: 2.5, sm: 3, md: 4.5 }, pb: { xs: 0, md: 4.5 } }}>
         <Typography id={titleId} component="h2" sx={{ fontSize: { xs: 18, sm: 22, md: 28 }, "@media (max-width:374.95px)": { fontSize: 16 }, fontWeight: 700, lineHeight: 1.2, letterSpacing: { xs: "-0.3px", md: "-0.5px" }, textWrap: "balance" }}>{t("heading", { name: agency.name })}</Typography>
-        <Typography component="p" className="ask-ai-link" aria-hidden sx={{ display: { xs: "flex", md: "none" }, alignItems: "center", gap: 0.75, fontSize: { xs: 10.5, md: 12 }, fontWeight: 600, letterSpacing: { xs: "0.04em", sm: "0.08em" }, whiteSpace: "nowrap", textTransform: "uppercase", color: tokens.vertOs, "& svg": { transition: "transform 150ms ease" } }}>
-          <AutoAwesome sx={{ fontSize: 15 }} />
-          {t("eyebrow")}
-          <ChevronRight sx={{ fontSize: 16, ml: -0.5 }} />
-        </Typography>
         <Typography sx={{ display: { xs: "none", sm: "block" }, fontSize: 14, lineHeight: 1.6, color: tokens.gris }}>Choisissez votre IA et une question : elle lit cette page ({reads}) et vous répond en quelques secondes.</Typography>
       </Box>
 
-      {/* Phones and tablets: 3 + 2 tiles (logos only on phones); from 900 px: the 5 in a row, every other one a little lower. */}
+      {/* The 5 in a row: logos only on phones, with their names from tablets; from 900 px every other one a little lower. */}
       <Box
         component="ul"
         aria-label={t("listLabel")}
@@ -266,21 +258,16 @@ export function AskYourAi() {
           position: "relative",
           zIndex: 2,
           alignSelf: "center",
-          justifySelf: "center",
+          justifySelf: { xs: "stretch", md: "center" },
           listStyle: "none",
           m: 0,
-          pl: { xs: 1, sm: 2, md: 4.5 },
-          // The same 16 px on the right as the title has on the left (2026-11-27: the tiles were 2 px from the edge on phones).
-          pr: { xs: 2, sm: 3, md: 4.5 },
-          pt: { xs: 2.5, sm: 2, md: 0 },
-          pb: { xs: 2.5, sm: 0, md: 1.75 },
+          px: { xs: 2, sm: 3, md: 4.5 },
+          pt: { xs: 2, sm: 2.5, md: 0 },
+          pb: { xs: 0, md: 1.75 },
           display: "flex",
-          flexWrap: { xs: "wrap", md: "nowrap" },
-          justifyContent: "center",
-          width: { xs: 46 * 3 + 6 * 2 + 8 + 16, sm: 66 * 3 + 8 * 2 + 16 + 24, md: "auto" },
+          flexWrap: "nowrap",
+          justifyContent: { xs: "space-between", md: "center" },
           gap: { xs: 0.75, sm: 1, md: 1.25 },
-          // Small phones: smaller tiles, so the title keeps room.
-          "@media (max-width:374.95px)": { width: 38 * 3 + 5 * 2 + 8 + 12, gap: "5px", pl: 1, pr: "12px", "& li": { width: 38 }, "& .MuiButtonBase-root": { height: 38, borderRadius: "10px" }, "& svg": { fontSize: 18 } },
         }}
       >
         {aiModels.map((model, index) => (
@@ -313,26 +300,12 @@ export function AskYourAi() {
         ))}
       </Box>
 
-      {/* Desktop (2026-12-02): « Demandez à votre IA » as a button under the tiles, the width of the right half (like Lire les avis
-          in Démarche Qualité), instead of the line under the title and the question pills. */}
-      <Box sx={{ gridArea: "pills", position: "relative", zIndex: 2, display: { xs: "none", md: "flex" }, justifyContent: "center", px: 4.5, pt: 3.5 }}>
+      {/* 2026-12-02: « Demandez à votre IA » as a yellow button under the tiles (desktop: the width of the right half, like Lire les
+          avis in Démarche Qualité), instead of the line under the title and the question pills. */}
+      <Box sx={{ gridArea: "cta", position: "relative", zIndex: 2, display: "flex", justifyContent: "center", px: { xs: 2, sm: 3, md: 4.5 }, pt: { xs: 2, sm: 2.5, md: 3.5 }, pb: { xs: 2, sm: 3, md: 0 } }}>
         <CtaButton onClick={() => openAssistant()} aria-haspopup="dialog" sx={{ width: "100%", px: 2.5 }}>
           {t("eyebrow")}
         </CtaButton>
-      </Box>
-
-      <Box component="ul" aria-label={t("questionsLabel")} sx={{ gridArea: "pills", position: "relative", zIndex: 2, listStyle: "none", m: 0, px: { sm: 3, md: 4.5 }, pt: { sm: 0.5, md: 3 }, pb: { sm: 3, md: 0 }, display: { xs: "none", sm: "flex", md: "none" }, flexWrap: "wrap", justifyContent: { xs: "flex-start", md: "center" }, gap: 1 }}>
-        {list.map((item) => (
-          <li key={item.key}>
-            <ButtonBase
-              onClick={() => { setQuestion(item.key); openAssistant(); }}
-              aria-haspopup="dialog"
-              sx={{ px: { xs: 1.25, md: 1.5 }, py: { xs: 0.75, md: 1 }, borderRadius: "8px", fontFamily: "inherit", fontSize: { xs: 12, md: 12.5 }, fontWeight: 500, color: tokens.bleuFonce, bgcolor: tokens.grisClair1, border: `1px solid ${tokens.grisMoyen1}`, transition: "background-color 150ms ease", "&:hover": { bgcolor: tokens.bleu10 }, "&.Mui-focusVisible": { outline: `3px solid ${tokens.bleuFonce}`, outlineOffset: 2 } }}
-            >
-              {item.label}
-            </ButtonBase>
-          </li>
-        ))}
       </Box>
 
       <AskYourAiSheet list={list} reads={reads} question={question} setQuestion={setQuestion} onCopied={() => setCopied(true)} />
