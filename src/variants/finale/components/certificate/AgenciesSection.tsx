@@ -150,16 +150,10 @@ function LocationAgencies() {
             {!single && <AgencyLetter index={selectedIndex} active size={32} />}
             <Box sx={{ flex: 1, minWidth: 0 }}>
               <Typography component="h3" aria-live="polite" sx={{ fontSize: 17, fontWeight: 600, lineHeight: 1.25, color: tokens.bleuFonce }}>{selected.name} · {selected.city}</Typography>
-              {/* Another pin is chosen: a way back to this page's agency (phones: a link under the name). */}
-              {!isCurrent && (
-                <ButtonBase onClick={() => setSelectedId(agency.id)} sx={{ display: { xs: "inline-flex", md: "none" }, mt: 0.25, fontFamily: "inherit", fontSize: 13, fontWeight: 600, color: tokens.bleu600, "&:hover": { textDecoration: "underline" } }}>
-                  Revenir à {agency.city}
-                </ButtonBase>
-              )}
             </Box>
-            {/* Desktop (2026-12-02): a secondary button on the right of the name. */}
+            {/* Another pin is chosen (2026-12-02): a secondary button on the right of the name, back to this page's agency. */}
             {!isCurrent && (
-              <CtaButton variant="secondary" icon={null} onClick={() => setSelectedId(agency.id)} sx={{ display: { xs: "none", md: "inline-flex" }, width: "auto", flexShrink: 0, px: 2 }}>
+              <CtaButton variant="secondary" icon={null} onClick={() => setSelectedId(agency.id)} sx={{ width: "auto", flexShrink: 0, px: { xs: 1.5, md: 2 }, fontSize: { xs: 13, md: 14 } }}>
                 Revenir à {agency.city}
               </CtaButton>
             )}
