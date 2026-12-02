@@ -57,7 +57,7 @@ export function ReviewsSection() {
   // Whose reviews, when a filter is on: the person alone (from Réputation or a profile), or just « filtered ».
   const person = team.find((member) => member.id === filters.collaboratorId)?.name;
   const filtered = countActiveFilters(filters) > 0;
-  const of = !filtered ? `${total} avis` : person && countActiveFilters(filters) === 1 ? `${total} avis de ${person}` : `${total} avis filtrés`;
+  const of = !filtered ? `${total} avis` : person && countActiveFilters(filters) === 1 ? `${total} avis ${/^[aeiouyhàâéèêîïôûAEIOUYHÉÈÊÎÔ]/.test(person) ? "d’" : "de "}${person}` : `${total} avis filtrés`;
   const lead = list.length > PAGE_SIZE ? `Les ${PAGE_SIZE} derniers des ${of}, du plus récent au plus ancien.` : list.length > 1 ? `Les ${of}, du plus récent au plus ancien.` : "";
 
 

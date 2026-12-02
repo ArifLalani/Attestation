@@ -88,13 +88,13 @@ export function CertificatePage({ agencyId, caseSlug }: { agencyId: string; case
           </Box>
           <Box id="avis" sx={sectionSx}>
             {hasReviews && <ReviewsSection />}
-            {/* Under the reviews: ask an AI about this agency. */}
-            <AskYourAi />
           </Box>
           <Box id="agences" sx={sectionSx}>
             <AgenciesSection listMode={agencyListMode} onListModeChange={setAgencyListMode} />
             {/* Case 5 (no team) and Case 3 (one person): no Team section. */}
             {hasTeam && <TeamSection />}
+            {/* 2026-12-02: ask an AI about this agency, after the team and before Démarche Qualité. */}
+            <AskYourAi />
           </Box>
           <Box id="qualite" sx={sectionSx}>
             <QualitySection />
