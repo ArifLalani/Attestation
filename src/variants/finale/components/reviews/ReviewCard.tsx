@@ -423,8 +423,6 @@ const outlinedSx = {
   ...framedSx,
   borderRadius: "16px",
   boxShadow: "none",
-  // A very light grey (2026-12-02), so each review stands out a little from the white card around it.
-  bgcolor: "#f9fafc",
   border: "1px solid #d6e4f3",
   px: { xs: 2, md: 2.5 },
   transition: "box-shadow 200ms ease, transform 200ms ease, border-color 200ms ease",
