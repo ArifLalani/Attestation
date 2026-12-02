@@ -168,7 +168,7 @@ function LocationAgencies() {
             <LineChevron />
           </ButtonBase>
           {/* No reviews yet (Case 3): no « Tous les avis (0) » line. */}
-          {globalSummary.count > 0 && (
+          {(globalSummary.count > 0 || !isCurrent) && (
             <ButtonBase
               {...(reviewLink ? { component: "a" as const, ...reviewLink } : {})}
               onClick={isCurrent ? () => {
@@ -186,7 +186,8 @@ function LocationAgencies() {
                     <FigmaIcon name="star-small" />
                   </Box>
                 )}
-                {tv("globalReviews", { count: formatCount(globalSummary.count) })}
+                {/* Another agency (2026-12-02): « Voir sa page », its reviews are on its own page. */}
+                {isCurrent ? tv("globalReviews", { count: formatCount(globalSummary.count) }) : <>Voir sa page{globalSummary.count > 0 && <Box component="span" className="line-detail">· {formatCount(globalSummary.count)} avis</Box>}</>}
               </Box>
               <LineChevron />
             </ButtonBase>
