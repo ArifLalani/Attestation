@@ -150,7 +150,7 @@ export function TeamSection() {
   const t = useTranslations("Team");
   const tr = useTranslations("Reputation");
   const tv = useTranslations("VarianteFinale.team");
-  const { team, reviews, agency, scoreView, setScoreCollaboratorId, setFilters, setReviewSort, goToSection } = useCertificate();
+  const { team, reviews, agency, scoreView, setScoreCollaboratorId, setFilters, setReviewSort } = useCertificate();
   const { sector, useCase } = useCaseData();
   const [allOpen, setAllOpen] = useState(false);
   const [query, setQuery] = useState("");
@@ -196,19 +196,18 @@ export function TeamSection() {
     return () => window.removeEventListener("open-collaborator", open);
   }, [team]);
 
-  /** Each score opens the front page's reviews of this person, in that view (all of them, or the controlled ones only). */
+  /** Each score opens « Tous les avis » on this person's reviews, in that view (all of them, or the controlled ones only). */
   const seeReviews = (view: "global" | "controle") => {
     if (!selected) return;
     setFilters({ ...emptyFilters, collaboratorId: selected.person.id, type: view === "controle" ? "controle" : undefined });
     setScoreCollaboratorId(selected.person.id);
     setReviewSort("recent");
     setSelectedId(undefined);
-    // Opened from the team sheet (2026-11-30): it closes too, so the page's reviews show, filtered to this person.
+    // The team sheet and any list the profile was opened from (Réputation, Filtres) close, and « Tous les avis » opens on
+    // this person's reviews (2026-12-02), instead of the 3 reviews on the page.
     setAllOpen(false);
-    // And any list it was opened from (the collaborator list of Réputation or Filtres).
     closeAllSheets();
-    // Let the modal release its scroll lock before scrolling to the review section.
-    window.setTimeout(() => goToSection("avis"), 350);
+    window.dispatchEvent(new CustomEvent("open-all-reviews"));
   };
 
   return (

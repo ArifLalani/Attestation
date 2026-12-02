@@ -96,6 +96,12 @@ export function ReviewsSection() {
   const [visible, setVisible] = useState(PAGE_SIZE);
   const [reporting, setReporting] = useState<Review | null>(null);
   const [allOpen, setAllOpen] = useState(false);
+  // « Tous les avis » opened from elsewhere (2026-12-02: a team profile's scores and « Voir plus d’avis »).
+  useEffect(() => {
+    const open = () => setAllOpen(true);
+    window.addEventListener("open-all-reviews", open);
+    return () => window.removeEventListener("open-all-reviews", open);
+  }, []);
   const [listKey, setListKey] = useState({ filters, reviewSort });
   const sectionRef = useRef<HTMLElement>(null);
   const toolbarRef = useRef<HTMLDivElement>(null);
