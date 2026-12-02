@@ -57,7 +57,7 @@ export function AllReviewsSheet({ open, onClose, onReport }: { open: boolean; on
     <ResponsiveSheet open={open} onClose={onClose} title={title} closeLabel="Fermer" header={header} fullHeight under dialogWidth={880}>
       <Box sx={{ p: { xs: 1.5, md: 2 }, display: "flex", flexDirection: "column", gap: { xs: 1, md: 1.5 }, bgcolor: tokens.grisClair1, minHeight: "100%" }}>
         {ready ? list.slice(0, count).map((review) => (
-          <ReviewCard key={review.id} review={review} onReport={onReport} outlined />
+          <ReviewCard key={review.id} review={review} onReport={onReport} outlined inlineDetails />
         )) : [0, 1, 2].map((item) => (
           <Box key={item} aria-hidden sx={{ height: 220, borderRadius: "16px", bgcolor: tokens.blanc, border: `1px solid ${tokens.grisMoyen1}` }} />
         ))}

@@ -4,6 +4,9 @@ import Box from "@mui/material/Box";
 import ButtonBase from "@mui/material/ButtonBase";
 import Rating from "@mui/material/Rating";
 import Typography from "@mui/material/Typography";
+import Collapse from "@mui/material/Collapse";
+import useMediaQuery from "@mui/material/useMediaQuery";
+import ExpandMore from "@mui/icons-material/ExpandMore";
 import FlagOutlined from "@mui/icons-material/FlagOutlined";
 import Star from "@mui/icons-material/Star";
 import ThumbUp from "@mui/icons-material/ThumbUp";
@@ -176,19 +179,23 @@ function BlockTitle({ title, onHelp }: { title: string; onHelp: (anchor: HTMLEle
 }
 
 /** A section of the review details: a thin rule above, its title with the ⓘ, then its content. */
-function DetailSection({ title, onHelp, tappable = false, children }: { title: string; onHelp: (anchor: HTMLElement) => void; /** The whole content opens the explanation, like its ⓘ (Niveaux, Répartition, 2026-11-30). */ tappable?: boolean; children: React.ReactNode }) {
+function DetailSection({ title, onHelp, tappable = false, first = false, children }: { title: string; onHelp: (anchor: HTMLElement) => void; /** The whole content opens the explanation, like its ⓘ (Niveaux, Répartition, 2026-11-30). */ tappable?: boolean; /** At the top of a column: no rule above. */ first?: boolean; children: React.ReactNode }) {
   return (
-    <Box component="section" sx={{ borderTop: `1px solid ${tokens.grisMoyen1}`, pt: 2, mt: 2 }}>
+    <Box component="section" sx={first ? {} : { borderTop: `1px solid ${tokens.grisMoyen1}`, pt: 2, mt: 2 }}>
       <BlockTitle title={title} onHelp={onHelp} />
       {tappable ? (
-        <ButtonBase
-          onClick={(event) => onHelp(event.currentTarget)}
-          aria-haspopup="dialog"
-          aria-label={`Comprendre : ${title}`}
-          sx={{ display: "block", width: "calc(100% + 12px)", m: -0.75, p: 0.75, textAlign: "left", borderRadius: "8px", fontFamily: "inherit", "&:hover": { bgcolor: tokens.grisClair1 }, ...focusSx }}
-        >
-          {children}
-        </ButtonBase>
+        <Box sx={{ position: "relative" }}>
+          {/* Keep the section action separate from any buttons inside its content. */}
+          <ButtonBase
+            onClick={(event) => onHelp(event.currentTarget)}
+            aria-haspopup="dialog"
+            aria-label={`Comprendre : ${title}`}
+            sx={{ position: "absolute", inset: -6, borderRadius: "8px", "&:hover": { bgcolor: tokens.grisClair1 }, ...focusSx }}
+          />
+          <Box sx={{ position: "relative", pointerEvents: "none", "& button": { pointerEvents: "auto" } }}>
+            {children}
+          </Box>
+        </Box>
       ) : children}
     </Box>
   );
@@ -231,7 +238,7 @@ function Fact({ label, value, children, onOpen }: { label: string; value: string
  * The details of a review, shown in its sheet: one flat column of sections split by thin rules (no boxes in boxes).
  * Opinion System surveys: Niveaux, Répartition des notes, then Informations. Imports: Informations only.
  */
-function ReviewDetails({ review, onHelp }: { review: Review; onHelp: (group: HelpGroup, anchor: HTMLElement, focus?: string) => void }) {
+function ReviewDetails({ review, onHelp, inline = false }: { review: Review; onHelp: (group: HelpGroup, anchor: HTMLElement, focus?: string) => void; /** Open in the card (Tous les avis on desktop): side by side when the card is wide. */ inline?: boolean }) {
   const t = useTranslations("Reviews.detail");
   const tr = useTranslations("Reviews");
   const tv = useTranslations("VarianteFinale.reviews");
@@ -249,10 +256,8 @@ function ReviewDetails({ review, onHelp }: { review: Review; onHelp: (group: Hel
   const reviewType = tr(controle ? "controle" : "nonControle");
   const questionnaire = survey && t(survey.questionnaire === "controle" ? "questionnaireControle" : "questionnaireSimple");
 
-  return (
-    <>
-      {survey && (
-        <DetailSection tappable title={tv("levels")} onHelp={(anchor) => onHelp("levels", anchor)}>
+  const levels = survey && (
+        <DetailSection tappable first={inline} title={tv("levels")} onHelp={(anchor) => onHelp("levels", anchor)}>
           {/* Two plain figures side by side, short labels under them. */}
           <Box sx={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr) minmax(0, 1fr)" }}>
             {[
@@ -273,8 +278,8 @@ function ReviewDetails({ review, onHelp }: { review: Review; onHelp: (group: Hel
             ))}
           </Box>
         </DetailSection>
-      )}
-      {survey && (
+  );
+  const breakdown = survey && (
         <DetailSection tappable title={t("breakdown")} onHelp={(anchor) => onHelp("breakdown", anchor)}>
           <Box sx={{ display: "flex", flexDirection: "column", gap: 1.5 }}>
             {survey.scores.map((score) => (
@@ -291,8 +296,9 @@ function ReviewDetails({ review, onHelp }: { review: Review; onHelp: (group: Hel
             ))}
           </Box>
         </DetailSection>
-      )}
-      <DetailSection title={tv("info")} onHelp={(anchor) => onHelp("details", anchor)}>
+  );
+  const info = (
+      <DetailSection first={inline} title={tv("info")} onHelp={(anchor) => onHelp("details", anchor)}>
         {/* Two columns of facts, label above value, so nothing has to share a line. */}
         <Box sx={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr) minmax(0, 1fr)", columnGap: 2, rowGap: 2 }}>
           <Fact label={t("source")} value={sourceName} onOpen={(anchor) => onHelp("details", anchor, "source")}>
@@ -330,7 +336,27 @@ function ReviewDetails({ review, onHelp }: { review: Review; onHelp: (group: Hel
           </Fact>
         </Box>
       </DetailSection>
-    </>
+  );
+
+  if (!inline) return <>{levels}{breakdown}{info}</>;
+  // In the card (2026-12-02, back from the first version): a light grey panel; on a wide card Niveaux and Répartition on
+  // the left, Informations on the right, so it reads across instead of down.
+  return (
+    <Box
+      sx={{
+        p: 2,
+        borderRadius: "16px",
+        bgcolor: tokens.grisClair1,
+        border: `1px solid ${tokens.grisMoyen1}`,
+        display: "grid",
+        gridTemplateColumns: "minmax(0, 1fr)",
+        rowGap: 2,
+        "@container review (min-width: 640px)": survey ? { gridTemplateColumns: "minmax(0, 1fr) minmax(0, 1fr)", columnGap: 4, "& > .details-info": { borderLeft: `1px solid ${tokens.grisMoyen1}`, borderTop: "none", pt: 0, pl: 4 } } : {},
+      }}
+    >
+      {survey && <Box sx={{ minWidth: 0 }}>{levels}{breakdown}</Box>}
+      <Box className="details-info" sx={{ minWidth: 0, ...(survey ? { borderTop: `1px solid ${tokens.grisMoyen1}`, pt: 2 } : {}) }}>{info}</Box>
+    </Box>
   );
 }
 
@@ -471,7 +497,7 @@ export function ReviewDetailsFooter({ review, onReport }: { review: Review; onRe
  * then Utile, Signaler and Détails. Détails opens the review’s details in a bottom sheet (phones) or a side sheet (desktop);
  * inside another panel (a team profile), `onOpenDetails` lets that panel show them as its second page, with a back arrow.
  */
-export function ReviewCard({ review, onReport, framed = true, outlined = false, onOpenDetails, detailsBackLabel }: { review: Review; onReport: (review: Review) => void; framed?: boolean; outlined?: boolean; onOpenDetails?: (review: Review) => void; /** Opened from another panel: a back arrow instead of the close button. */ detailsBackLabel?: string }) {
+export function ReviewCard({ review, onReport, framed = true, outlined = false, onOpenDetails, detailsBackLabel, inlineDetails = false }: { review: Review; onReport: (review: Review) => void; framed?: boolean; outlined?: boolean; onOpenDetails?: (review: Review) => void; /** Opened from another panel: a back arrow instead of the close button. */ detailsBackLabel?: string; /** Desktop: Détails opens under the review, in the card (Tous les avis, 2026-12-02). */ inlineDetails?: boolean }) {
   const t = useTranslations("Reviews");
   const tv = useTranslations("VarianteFinale.reviews");
   const tc = useTranslations("Criteria");
@@ -481,12 +507,23 @@ export function ReviewCard({ review, onReport, framed = true, outlined = false, 
   // The sheet is only built once Détails has been opened (phone sheets stay mounted after closing).
   const [detailsUsed, setDetailsUsed] = useState(false);
   const [readAll, setReadAll] = useState(false);
+  const desktop = useMediaQuery("(min-width:900px)", { noSsr: true });
+  const inline = inlineDetails && desktop;
+  const [expanded, setExpanded] = useState(false);
+  const [help, setHelp] = useState<HelpRequest | null>(null);
+  const [helpOpen, setHelpOpen] = useState(false);
+  const openHelp = (group: HelpGroup, anchor: HTMLElement, focus?: string) => {
+    setHelp({ group, anchor, focus });
+    setHelpOpen(true);
+  };
+  const detailsId = `review-details-${review.id}`;
   const long = (review.comment?.length ?? 0) > 220;
   // Under the stars: where the review comes from, and for Opinion System whether the questionnaire was internal or certified.
   const sourceLine = tv(`sourceLine.${review.source}`, { platform: review.platform ? tPlatform(review.platform) : ts(review.source) });
   const sourceAlt = review.platform ? t("sourceIcon.platform", { platform: tPlatform(review.platform) }) : t(`sourceIcon.${review.source}`);
 
   const openDetails = () => {
+    if (inline) return setExpanded(!expanded);
     if (onOpenDetails) return onOpenDetails(review);
     if (detailsUsed) return setDetailsOpen(true);
     // First time: build the sheet closed, then open it on the next frame so it slides in (a sheet created already open just appears).
@@ -498,6 +535,8 @@ export function ReviewCard({ review, onReport, framed = true, outlined = false, 
   const onCardClick = (event: React.MouseEvent<HTMLElement>) => {
     const target = event.target as HTMLElement;
     if (!event.currentTarget.contains(target) || target.closest("button, a, input, [role=button]")) return;
+    // Inside the open details (in the card): reading them, not closing them.
+    if (target.closest(`#${CSS.escape(detailsId)}`)) return;
     if (window.getSelection()?.toString()) return;
     openDetails();
   };
@@ -559,17 +598,28 @@ export function ReviewCard({ review, onReport, framed = true, outlined = false, 
 
       {review.reply && <ReviewReplyBlock review={review} />}
 
+      {inline && (
+        <Collapse in={expanded} unmountOnExit timeout={250}>
+          <Box id={detailsId}>
+            <ReviewDetails review={review} onHelp={openHelp} inline />
+          </Box>
+        </Collapse>
+      )}
+
       {/* Actions under a thin rule: Utile and Signaler on the left, Détails on the right. */}
       <Box sx={{ borderTop: `1px solid ${tokens.grisMoyen1}`, pt: 0.75, mt: 0.25 }}>
         <ReviewActions review={review} onReport={onReport}>
           <ButtonBase
             onClick={openDetails}
-            aria-haspopup="dialog"
-            aria-label={tv("openDetails", { name: review.authorName })}
+            aria-haspopup={inline ? undefined : "dialog"}
+            aria-expanded={inline ? expanded : undefined}
+            aria-controls={inline && expanded ? detailsId : undefined}
+            aria-label={inline ? undefined : tv("openDetails", { name: review.authorName })}
             sx={{ ...quietActionSx, ml: "auto", gap: 0.25, pr: 0.5, color: tokens.bleu600, "&:hover": { bgcolor: tokens.bleu5 } }}
           >
-            {t("details")}
-            <Chevron color="inherit" />
+            {inline && expanded ? t("less") : t("details")}
+            {/* In the card: a chevron down that turns up when open; elsewhere the sheet's chevron right. */}
+            {inline ? <ExpandMore sx={{ fontSize: "18px !important", transition: "transform 200ms ease", transform: expanded ? "rotate(180deg)" : "none" }} /> : <Chevron color="inherit" />}
           </ButtonBase>
         </ReviewActions>
       </Box>
@@ -588,6 +638,7 @@ export function ReviewCard({ review, onReport, framed = true, outlined = false, 
           <ReviewDetailsContent review={review} />
         </ResponsiveSheet>
       )}
+      {inline && <DefinitionsSheet open={helpOpen} onClose={() => setHelpOpen(false)} initial={definitionFor(review, help)} review={review} view={review.status === "controle" ? "controle" : "global"} />}
     </Box>
   );
 }
