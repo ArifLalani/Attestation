@@ -137,7 +137,7 @@ function ScoreNumber({ value, color }: { value: number; color: string }) {
 export function ReputationCard({ agencyOpen, onOpenAgencies }: { agencyOpen: boolean; onOpenAgencies: () => void }) {
   const t = useTranslations("Reputation");
   const tf = useTranslations("VarianteFinale.reputation");
-  const { agency, team, reviews, scoreView, setScoreView, scoreCollaboratorId, filters, setFilters, goToSection } = useCertificate();
+  const { agency, team, reviews, scoreView, setScoreView, scoreCollaboratorId, filters, setFilters } = useCertificate();
   const { useCase, agencyName } = useCaseData();
   const showAgency = Boolean(useCase?.group);
   const scoreAgencyId = showAgency ? filters.agencyId : undefined;
@@ -206,7 +206,8 @@ export function ReputationCard({ agencyOpen, onOpenAgencies }: { agencyOpen: boo
       type: controle ? "controle" : undefined,
       collaboratorId: scoreCollaboratorId,
     });
-    goToSection("avis");
+    // 2026-12-02: the page keeps its 3 latest reviews; these open in « Tous les avis ».
+    window.dispatchEvent(new CustomEvent("open-all-reviews"));
   };
   const scoreBoxBackground = controle
     ? "linear-gradient(120deg, rgba(67, 182, 163, 0.01) 0%, rgba(38, 128, 112, 0.10) 100%)"

@@ -112,7 +112,7 @@ export type AgencyListMode = "browse" | "reputation" | null;
 export function GroupAgencies({ listMode, onListModeChange }: { listMode: AgencyListMode; onListModeChange: (mode: AgencyListMode) => void }) {
   const th = useTranslations("Hours");
   const tr = useTranslations("Reputation");
-  const { agency, filters, goToSection, setFilters } = useCertificate();
+  const { agency, filters, setFilters } = useCertificate();
   const { sector, agencyById, datasetFor, useCase } = useCaseData();
   const [query, setQuery] = useState("");
   const allOpen = listMode !== null;
@@ -171,7 +171,8 @@ export function GroupAgencies({ listMode, onListModeChange }: { listMode: Agency
     setFilters({ ...emptyFilters, type: view === "controle" ? "controle" : undefined });
     setOpenId(undefined);
     closeList();
-    window.setTimeout(() => goToSection("avis"), 350);
+    // 2026-12-02: the page keeps its 3 latest reviews; these open in « Tous les avis ».
+    window.dispatchEvent(new CustomEvent("open-all-reviews"));
   };
 
   // An agency's name in a review's details (2026-11-30) opens its sheet here.

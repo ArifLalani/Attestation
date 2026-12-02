@@ -10,14 +10,13 @@ import { useCertificate } from "@/components/certificate/CertificateContext";
 import { SortSheet } from "@/variants/finale/components/certificate/SortSheet";
 import { CtaButton } from "@/variants/finale/components/ui/CtaButton";
 import type { Review } from "@/data/types";
-import { applyFilters, countActiveFilters, emptyFilters, sortReviews, type ReviewSort } from "@/lib/reviewFilters";
+import { emptyFilters, sortReviews, type ReviewSort } from "@/lib/reviewFilters";
 import { tokens } from "@/theme/theme";
 import { FiltersSheet } from "./FiltersSheet";
 import { ReportSheet } from "./ReportSheet";
 import { ReviewCard } from "./ReviewCard";
 import { AllReviewsSheet } from "./AllReviewsSheet";
 import { formatCount } from "@/lib/format";
-import { ActiveFilterChips } from "./ActiveFilterChips";
 import { CardTitle } from "@/variants/finale/components/certificate/ReputationCard";
 
 const endButtonSx = { width: { xs: "100%", sm: "auto" }, minWidth: { sm: 180 }, px: 2.5, bgcolor: tokens.blanc } as const;
@@ -41,7 +40,7 @@ const cardSx = { bgcolor: tokens.blanc, borderRadius: "20px", boxShadow: tokens.
 export function ReviewsSection() {
   const t = useTranslations("Reviews");
   const tv = useTranslations("VarianteFinale.reviews");
-  const { reviews, team, filters, setFilters, reviewSort, setReviewSort, panel, setPanel, panelAnchor } = useCertificate();
+  const { reviews, setFilters, reviewSort, setReviewSort, panel, setPanel, panelAnchor } = useCertificate();
   const [reporting, setReporting] = useState<Review | null>(null);
   const [allOpen, setAllOpen] = useState(false);
   // « Tous les avis » opened from elsewhere (2026-12-02: a team profile's scores and « Voir plus d’avis »).
@@ -50,24 +49,19 @@ export function ReviewsSection() {
     window.addEventListener("open-all-reviews", open);
     return () => window.removeEventListener("open-all-reviews", open);
   }, []);
-  // The page shows the latest reviews (2026-12-02), whatever sort is chosen in « Tous les avis ».
-  const list = useMemo(() => sortReviews(applyFilters(reviews, filters), "recent"), [reviews, filters]);
+  // The page always shows the company's 3 latest reviews (2026-12-02): the filters and the sort only change « Tous les avis ».
+  const list = useMemo(() => sortReviews(reviews, "recent"), [reviews]);
   const total = formatCount(list.length);
-  // Whose reviews, when a filter is on: the person alone (from Réputation or a profile), or just « filtered ».
-  const person = team.find((member) => member.id === filters.collaboratorId)?.name;
-  const filtered = countActiveFilters(filters) > 0;
-  const of = !filtered ? `${total} avis` : person && countActiveFilters(filters) === 1 ? `${total} avis ${/^[aeiouyhàâéèêîïôûAEIOUYHÉÈÊÎÔ]/.test(person) ? "d’" : "de "}${person}` : `${total} avis filtrés`;
-  const lead = list.length > PAGE_SIZE ? `Les ${PAGE_SIZE} derniers des ${of}, du plus récent au plus ancien.` : list.length > 1 ? `Les ${of}, du plus récent au plus ancien.` : "";
+  const lead = list.length > PAGE_SIZE ? `Les ${PAGE_SIZE} derniers des ${total} avis, du plus récent au plus ancien.` : list.length > 1 ? `Les ${total} avis, du plus récent au plus ancien.` : "";
 
 
   return (
     <Box component="section" aria-labelledby="reviews-heading" sx={{ ...cardSx, display: "flex", flexDirection: "column" }}>
       {/* One white Avis card (2026-12-02: a preview of the latest reviews): the title and a line saying which reviews these
-          are, any active filter as a removable chip, the 3 latest reviews, then « Voir tous les avis » and Déposer un avis. */}
+          are, the 3 latest reviews, then « Voir tous les avis » and Déposer un avis. */}
       <Box sx={{ px: { xs: 1.5, md: 3 }, pt: { xs: 1.5, md: 3 }, display: "flex", flexDirection: "column", gap: 1 }}>
         <CardTitle id="reviews-heading" eyebrow={t("eyebrow")} heading="Ce que nos clients disent en ce moment" />
         {lead && <Typography sx={{ fontSize: 14, lineHeight: 1.5, color: tokens.gris }}>{lead}</Typography>}
-        {filtered && <ActiveFilterChips />}
       </Box>
 
       {/* Then the reviews, each an outlined card close to the edges (8 px on phones, 16 px on desktop), and Afficher plus / moins. */}

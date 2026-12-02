@@ -44,7 +44,8 @@ function OpenFromLink() {
       setFilters({ ...emptyFilters, type: "controle" });
       setScoreView("controle");
     }
-    const timer = window.setTimeout(() => goToSection("avis"), 300);
+    // #avis-controles opens « Tous les avis » on them (2026-12-02: the page keeps its 3 latest reviews).
+    const timer = window.setTimeout(() => (hash === "#avis-controles" ? window.dispatchEvent(new CustomEvent("open-all-reviews")) : goToSection("avis")), 300);
     return () => window.clearTimeout(timer);
     // Once, on arrival.
     // eslint-disable-next-line react-hooks/exhaustive-deps
