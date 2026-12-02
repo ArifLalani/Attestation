@@ -251,7 +251,7 @@ export function AskYourAi() {
 
       <Box sx={{ gridArea: "pitch", position: "relative", minWidth: 0, display: "flex", flexDirection: "column", justifyContent: "center", gap: { xs: 1, md: 1.5 }, pl: { xs: 2, sm: 3, md: 4.5 }, pr: { xs: 0, md: 4.5 }, pt: { xs: 2.5, sm: 3, md: 4.5 }, pb: { xs: 2.5, sm: 2, md: 4.5 } }}>
         <Typography id={titleId} component="h2" sx={{ fontSize: { xs: 18, sm: 22, md: 28 }, "@media (max-width:374.95px)": { fontSize: 16 }, fontWeight: 700, lineHeight: 1.2, letterSpacing: { xs: "-0.3px", md: "-0.5px" }, textWrap: "balance" }}>{t("heading", { name: agency.name })}</Typography>
-        <Typography component="p" className="ask-ai-link" aria-hidden sx={{ display: "flex", alignItems: "center", gap: 0.75, fontSize: { xs: 10.5, md: 12 }, fontWeight: 600, letterSpacing: { xs: "0.04em", sm: "0.08em" }, whiteSpace: "nowrap", textTransform: "uppercase", color: tokens.vertOs, "& svg": { transition: "transform 150ms ease" } }}>
+        <Typography component="p" className="ask-ai-link" aria-hidden sx={{ display: { xs: "flex", md: "none" }, alignItems: "center", gap: 0.75, fontSize: { xs: 10.5, md: 12 }, fontWeight: 600, letterSpacing: { xs: "0.04em", sm: "0.08em" }, whiteSpace: "nowrap", textTransform: "uppercase", color: tokens.vertOs, "& svg": { transition: "transform 150ms ease" } }}>
           <AutoAwesome sx={{ fontSize: 15 }} />
           {t("eyebrow")}
           <ChevronRight sx={{ fontSize: 16, ml: -0.5 }} />
@@ -315,7 +315,14 @@ export function AskYourAi() {
         ))}
       </Box>
 
-      <Box component="ul" aria-label={t("questionsLabel")} sx={{ gridArea: "pills", position: "relative", zIndex: 2, listStyle: "none", m: 0, px: { sm: 3, md: 4.5 }, pt: { sm: 0.5, md: 3 }, pb: { sm: 3, md: 0 }, display: { xs: "none", sm: "flex" }, flexWrap: "wrap", justifyContent: { xs: "flex-start", md: "center" }, gap: 1 }}>
+      {/* Desktop (2026-12-02): « Demandez à votre IA » as a button under the tiles, instead of the line under the title and the question pills. */}
+      <Box sx={{ gridArea: "pills", position: "relative", zIndex: 2, display: { xs: "none", md: "flex" }, justifyContent: "center", px: 4.5, pt: 3.5 }}>
+        <CtaButton variant="secondary" onClick={() => openAssistant()} aria-haspopup="dialog" sx={{ width: "auto", minWidth: 240, px: 2.5, bgcolor: tokens.blanc }}>
+          {t("eyebrow")}
+        </CtaButton>
+      </Box>
+
+      <Box component="ul" aria-label={t("questionsLabel")} sx={{ gridArea: "pills", position: "relative", zIndex: 2, listStyle: "none", m: 0, px: { sm: 3, md: 4.5 }, pt: { sm: 0.5, md: 3 }, pb: { sm: 3, md: 0 }, display: { xs: "none", sm: "flex", md: "none" }, flexWrap: "wrap", justifyContent: { xs: "flex-start", md: "center" }, gap: 1 }}>
         {list.map((item) => (
           <li key={item.key}>
             <ButtonBase
