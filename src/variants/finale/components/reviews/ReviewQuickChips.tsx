@@ -25,7 +25,8 @@ export function ReviewQuickChips() {
     <Box
       role="group"
       aria-label={tv("quickFilters")}
-      sx={{ display: "flex", gap: 1, overflowX: "auto", flexWrap: "nowrap", mx: -2, px: 2, py: 0.25, scrollbarWidth: "none", "&::-webkit-scrollbar": { display: "none" }, "&:empty": { display: "none" }, "& > *": { flexShrink: 0 } }}
+      // Desktop only (2026-12-02): on phones the row took too much of the sheet; Filtres has them all.
+      sx={{ display: { xs: "none", md: "flex" }, gap: 1, overflowX: "auto", flexWrap: "nowrap", mx: -2, px: 2, py: 0.25, scrollbarWidth: "none", "&::-webkit-scrollbar": { display: "none" }, "&:empty": { display: "none !important" }, "& > *": { flexShrink: 0 } }}
     >
       {filters.type !== "controle" && (
         <ChoiceChip
