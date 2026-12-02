@@ -54,8 +54,9 @@ export function AllReviewsSheet({ open, onClose, onReport }: { open: boolean; on
   );
 
   return (
-    <ResponsiveSheet open={open} onClose={onClose} title={title} closeLabel="Fermer" header={header} fullHeight under dialogWidth={880}>
-      <Box sx={{ p: { xs: 1.5, md: 2 }, display: "flex", flexDirection: "column", gap: { xs: 1, md: 1.5 }, bgcolor: tokens.grisClair1, minHeight: "100%" }}>
+    <ResponsiveSheet open={open} onClose={onClose} title={title} closeLabel="Fermer" header={header} fullHeight under dialogWidth={960}>
+      <Box sx={{ p: { xs: 1.5, md: 2 }, display: "flex", flexDirection: "column", gap: { xs: 1, md: 1.5 }, // A little darker than before (2026-12-02), so the white reviews stand out.
+        bgcolor: "#eaeff5", minHeight: "100%" }}>
         {ready ? list.slice(0, count).map((review) => (
           <ReviewCard key={review.id} review={review} onReport={onReport} outlined inlineDetails />
         )) : [0, 1, 2].map((item) => (
