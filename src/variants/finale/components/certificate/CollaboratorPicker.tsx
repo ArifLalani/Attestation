@@ -11,7 +11,7 @@ import { StaffAvatar, TeamAvatar, CheckAvatar } from "@/variants/finale/componen
 import { formatCount } from "@/lib/format";
 import { isPublic, reviewsForScore, summarize, type ScoreView } from "@/lib/scoring";
 import { tokens } from "@/theme/theme";
-import { CountChip, ListSearchBar, type ListSort } from "@/variants/finale/components/ui/ListToolbar";
+import { ListSearchBar, type ListSort } from "@/variants/finale/components/ui/ListToolbar";
 import { useCertificate } from "@/components/certificate/CertificateContext";
 
 type StaffSort = ListSort;
@@ -76,11 +76,10 @@ export function useCollaboratorChooser({ selectedId, onChoose, view, allowAll = 
 
   const choose = onChoose;
 
-  // 2026-11-30: the same search as the team sheet (the sort as an icon in the bar, the number of people in a chip).
+  // 2026-11-30: the same search as the team sheet (the sort as an icon in the bar). No count chip (2026-12-02): « Tous les collaborateurs (N) » says it.
   const header = (
-    <Box sx={{ px: 2, pt: 1.5, pb: 1, display: "flex", flexDirection: "column", gap: 1, borderBottom: `1px solid ${tokens.grisMoyen1}`, flexShrink: 0 }}>
+    <Box sx={{ px: 2, py: 1.5, display: "flex", flexDirection: "column", gap: 1, borderBottom: `1px solid ${tokens.grisMoyen1}`, flexShrink: 0 }}>
       <ListSearchBar compact value={query} onChange={setQuery} placeholder={t("searchPlaceholder")} label={t("searchLabel")} controls="collaborator-list" sort={sort} onSort={setSort} />
-      <CountChip>{people.length} {people.length > 1 ? "collaborateurs" : "collaborateur"}</CountChip>
     </Box>
   );
 
