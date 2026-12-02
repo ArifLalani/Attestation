@@ -14,7 +14,7 @@ import { FigmaIcon } from "@/variants/finale/components/ui/FigmaIcon";
 import { CtaButton } from "@/variants/finale/components/ui/CtaButton";
 import type { Agency } from "@/data/types";
 import { formatCount, formatScore } from "@/lib/format";
-import { isPublic, reviewsForScore, summarize } from "@/lib/scoring";
+import { isPublic, summarize } from "@/lib/scoring";
 import { tokens } from "@/theme/theme";
 import { emptyFilters, useCertificate } from "@/components/certificate/CertificateContext";
 import { HoursSheet } from "./HoursSheet";
@@ -98,18 +98,19 @@ function LocationAgencies() {
   const [mapVisible, setMapVisible] = useState(false);
   const mapContainer = useRef<HTMLDivElement>(null);
   const locations = useMemo(() => [agency, ...agency.sisterAgencyIds.map(agencyById).filter((item): item is Agency => Boolean(item))], [agency, agencyById]);
-  const summaries = useMemo(() => new Map(locations.map((location) => [location.id, summarize(reviewsForScore(datasetFor(location).reviews, "controle"))])), [locations, datasetFor]);
+  const summaries = useMemo(() => new Map(locations.map((location) => [location.id, summarize(datasetFor(location).reviews)])), [locations, datasetFor]);
   // Case 6: a single location. Case 9: more than 5.
   const single = locations.length === 1;
   const many = locations.length > LETTERS;
-  // The score shown on each pin (hidden under the publication threshold).
+  // The score shown on each pin (hidden under the publication threshold). 2026-12-02: every review, the same score and count as
+  // the agency's « Tous les avis » line (it was the Avis Contrôlés only, so a pin could say 4,6 and the line 4,3).
   const scores = useMemo(() => Object.fromEntries(locations.map((location) => {
     const stats = summaries.get(location.id)!;
     return [location.id, isPublic(stats.count, location.publicThreshold) ? stats.average : null];
   })), [locations, summaries]);
   const selected = locations.find((location) => location.id === selectedId) ?? agency;
   const selectedIndex = locations.indexOf(selected);
-  const globalSummary = useMemo(() => summarize(datasetFor(selected).reviews), [selected, datasetFor]);
+  const globalSummary = summaries.get(selected.id)!;
   const isCurrent = selected.id === agency.id;
   const reviewLink = isCurrent ? undefined : {
     // A Nestenn agency (Case 10) has its own page; the demo agencies use the normal one.
