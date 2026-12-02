@@ -18,6 +18,8 @@ import { ReviewCard } from "./ReviewCard";
 import { AllReviewsSheet } from "./AllReviewsSheet";
 import { formatCount } from "@/lib/format";
 import { CardTitle } from "@/variants/finale/components/certificate/ReputationCard";
+import { ActiveChip } from "@/variants/finale/components/ui/FilterChip";
+import { StaffAvatar } from "@/variants/finale/components/ui/StaffAvatar";
 
 const endButtonSx = { width: { xs: "100%", sm: "auto" }, minWidth: { sm: 180 }, px: 2.5, bgcolor: tokens.blanc } as const;
 const PAGE_SIZE = 3;
@@ -40,7 +42,7 @@ const cardSx = { bgcolor: tokens.blanc, borderRadius: "20px", boxShadow: tokens.
 export function ReviewsSection() {
   const t = useTranslations("Reviews");
   const tv = useTranslations("VarianteFinale.reviews");
-  const { reviews, setFilters, reviewSort, setReviewSort, panel, setPanel, panelAnchor } = useCertificate();
+  const { reviews, team, filters, setFilters, reviewSort, setReviewSort, panel, setPanel, panelAnchor } = useCertificate();
   const [reporting, setReporting] = useState<Review | null>(null);
   const [allOpen, setAllOpen] = useState(false);
   // « Tous les avis » opened from elsewhere (2026-12-02: a team profile's scores and « Voir plus d’avis »).
@@ -49,10 +51,13 @@ export function ReviewsSection() {
     window.addEventListener("open-all-reviews", open);
     return () => window.removeEventListener("open-all-reviews", open);
   }, []);
-  // The page always shows the company's 3 latest reviews (2026-12-02): the filters and the sort only change « Tous les avis ».
-  const list = useMemo(() => sortReviews(reviews, "recent"), [reviews]);
+  // The page always shows the 3 latest reviews (2026-12-02): the filters and the sort only change « Tous les avis ». One
+  // exception: the person chosen in Réputation (or a profile) — then their 3 latest, their name in the line and their chip.
+  const person = team.find((member) => member.id === filters.collaboratorId);
+  const list = useMemo(() => sortReviews(person ? reviews.filter((review) => review.collaboratorId === person.id) : reviews, "recent"), [reviews, person]);
   const total = formatCount(list.length);
-  const lead = list.length > PAGE_SIZE ? `Les ${PAGE_SIZE} derniers des ${total} avis, du plus récent au plus ancien.` : list.length > 1 ? `Les ${total} avis, du plus récent au plus ancien.` : "";
+  const of = person ? `${total} avis ${/^[aeiouyhàâéèêîïôû]/i.test(person.name) ? "d’" : "de "}${person.name}` : `${total} avis`;
+  const lead = list.length > PAGE_SIZE ? `Les ${PAGE_SIZE} derniers des ${of}, du plus récent au plus ancien.` : list.length > 1 ? `Les ${of}, du plus récent au plus ancien.` : "";
 
 
   return (
@@ -62,6 +67,19 @@ export function ReviewsSection() {
       <Box sx={{ px: { xs: 1.5, md: 3 }, pt: { xs: 1.5, md: 3 }, display: "flex", flexDirection: "column", gap: 1 }}>
         <CardTitle id="reviews-heading" eyebrow={t("eyebrow")} heading="Ce que nos clients disent en ce moment" />
         {lead && <Typography sx={{ fontSize: 14, lineHeight: 1.5, color: tokens.gris }}>{lead}</Typography>}
+        {person && (
+          <Box sx={{ display: "flex" }}>
+            {/* The name opens their profile; the × goes back to every review (and to the whole team in Réputation). */}
+            <ActiveChip
+              label={person.name}
+              avatar={<StaffAvatar person={person} size={24} />}
+              onRemove={() => setFilters({ ...filters, collaboratorId: undefined })}
+              removeLabel={`Retirer le filtre ${person.name}`}
+              onOpen={() => window.dispatchEvent(new CustomEvent("open-collaborator", { detail: { id: person.id }, cancelable: true }))}
+              openLabel={`Voir le profil de ${person.name}`}
+            />
+          </Box>
+        )}
       </Box>
 
       {/* Then the reviews, each an outlined card close to the edges (8 px on phones, 16 px on desktop), and Afficher plus / moins. */}
