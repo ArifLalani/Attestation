@@ -85,7 +85,7 @@ export function ReviewsSection() {
       {/* Then the reviews, each an outlined card close to the edges (8 px on phones, 16 px on desktop), and Afficher plus / moins. */}
       <Box sx={{ p: { xs: 1.5, md: 2 }, display: "flex", flexDirection: "column", gap: { xs: 1, md: 1.5 } }}>
         {list.slice(0, PAGE_SIZE).map((review) => (
-          <ReviewCard key={review.id} review={review} onReport={setReporting} outlined />
+          <ReviewCard key={review.id} review={review} onReport={setReporting} outlined inlineDetails />
         ))}
         {!list.length && (
           <Box sx={{ py: 5, px: 2, display: "flex", flexDirection: "column", alignItems: "center", gap: 1.5, textAlign: "center" }}>
