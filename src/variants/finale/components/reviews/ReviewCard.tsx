@@ -280,7 +280,7 @@ function ReviewDetails({ review, onHelp, inline = false }: { review: Review; onH
         </DetailSection>
   );
   const breakdown = survey && (
-        <DetailSection tappable title={t("breakdown")} onHelp={(anchor) => onHelp("breakdown", anchor)}>
+        <DetailSection tappable first={inline} title={t("breakdown")} onHelp={(anchor) => onHelp("breakdown", anchor)}>
           <Box sx={{ display: "flex", flexDirection: "column", gap: 1.5 }}>
             {survey.scores.map((score) => (
               <Box key={score.label}>
@@ -298,7 +298,7 @@ function ReviewDetails({ review, onHelp, inline = false }: { review: Review; onH
         </DetailSection>
   );
   const info = (
-      <DetailSection first={inline} title={tv("info")} onHelp={(anchor) => onHelp("details", anchor)}>
+      <DetailSection first={inline && !survey} title={tv("info")} onHelp={(anchor) => onHelp("details", anchor)}>
         {/* Two columns of facts, label above value, so nothing has to share a line. */}
         <Box sx={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr) minmax(0, 1fr)", columnGap: 2, rowGap: 2 }}>
           <Fact label={t("source")} value={sourceName} onOpen={(anchor) => onHelp("details", anchor, "source")}>
@@ -339,8 +339,8 @@ function ReviewDetails({ review, onHelp, inline = false }: { review: Review; onH
   );
 
   if (!inline) return <>{levels}{breakdown}{info}</>;
-  // In the card (2026-12-02, back from the first version): a light grey panel; on a wide card Niveaux and Répartition on
-  // the left, Informations on the right, so it reads across instead of down.
+  // In the card (2026-12-02, back from the first version): a light grey panel; on a wide card Niveaux and Informations on
+  // the left, Répartition des notes on the right, so it reads across instead of down.
   return (
     <Box
       sx={{
@@ -351,11 +351,11 @@ function ReviewDetails({ review, onHelp, inline = false }: { review: Review; onH
         display: "grid",
         gridTemplateColumns: "minmax(0, 1fr)",
         rowGap: 2,
-        "@container review (min-width: 640px)": survey ? { gridTemplateColumns: "minmax(0, 1fr) minmax(0, 1fr)", columnGap: 4, "& > .details-info": { borderLeft: `1px solid ${tokens.grisMoyen1}`, borderTop: "none", pt: 0, pl: 4 } } : {},
+        "@container review (min-width: 640px)": survey ? { gridTemplateColumns: "minmax(0, 1fr) minmax(0, 1fr)", columnGap: 4, "& > .details-side": { borderLeft: `1px solid ${tokens.grisMoyen1}`, borderTop: "none", pt: 0, pl: 4 } } : {},
       }}
     >
-      {survey && <Box sx={{ minWidth: 0 }}>{levels}{breakdown}</Box>}
-      <Box className="details-info" sx={{ minWidth: 0, ...(survey ? { borderTop: `1px solid ${tokens.grisMoyen1}`, pt: 2 } : {}) }}>{info}</Box>
+      <Box sx={{ minWidth: 0 }}>{levels}{info}</Box>
+      {survey && <Box className="details-side" sx={{ minWidth: 0, borderTop: `1px solid ${tokens.grisMoyen1}`, pt: 2 }}>{breakdown}</Box>}
     </Box>
   );
 }
