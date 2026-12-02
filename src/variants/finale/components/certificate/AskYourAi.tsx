@@ -300,10 +300,10 @@ export function AskYourAi() {
         ))}
       </Box>
 
-      {/* 2026-12-02: « Demandez à votre IA » as a yellow button under the tiles (desktop: the width of the right half, like Lire les
+      {/* 2026-12-02: « Demandez à votre IA » as a secondary (outlined) button under the tiles (desktop: the width of the right half, like Lire les
           avis in Démarche Qualité), instead of the line under the title and the question pills. */}
       <Box sx={{ gridArea: "cta", position: "relative", zIndex: 2, display: "flex", justifyContent: "center", px: { xs: 2, sm: 3, md: 4.5 }, pt: { xs: 2, sm: 2.5, md: 3.5 }, pb: { xs: 2, sm: 3, md: 0 } }}>
-        <CtaButton onClick={() => openAssistant()} aria-haspopup="dialog" sx={{ width: "100%", px: 2.5 }}>
+        <CtaButton variant="secondary" onClick={() => openAssistant()} aria-haspopup="dialog" sx={{ width: "100%", px: 2.5, bgcolor: tokens.blanc }}>
           {t("eyebrow")}
         </CtaButton>
       </Box>
