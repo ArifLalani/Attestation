@@ -6,7 +6,6 @@ import Typography from "@mui/material/Typography";
 import ChevronRight from "@mui/icons-material/ChevronRight";
 import DirectionsOutlined from "@mui/icons-material/DirectionsOutlined";
 import PhoneOutlined from "@mui/icons-material/PhoneOutlined";
-import PlaceOutlined from "@mui/icons-material/PlaceOutlined";
 import dynamic from "next/dynamic";
 import { useTranslations } from "next-intl";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -146,31 +145,20 @@ function LocationAgencies() {
         </Box>
 
         <Box sx={{ display: "flex", flexDirection: "column", minWidth: 0, px: { xs: 0.5, md: 0 } }}>
-          <Box sx={{ display: "flex", alignItems: "center", gap: 1.5, pb: 0.5 }}>
-            {!single && <AgencyLetter index={selectedIndex} active size={32} />}
-            <Box sx={{ flex: 1, minWidth: 0 }}>
-              <Typography component="h3" aria-live="polite" sx={{ fontSize: 17, fontWeight: 600, lineHeight: 1.25, color: tokens.bleuFonce }}>{selected.name} · {selected.city}</Typography>
-            </Box>
-            {/* Another pin is chosen (2026-12-02): a secondary button on the right of the name, back to this page's agency. */}
+          {/* The letter, the name and « Revenir à … » on one row; the address under them, as wide as the column (2026-12-02: plain grey
+              text, not a link, since Itinéraire already opens the map). */}
+          <Box sx={{ display: "grid", gridTemplateColumns: single ? "minmax(0, 1fr) auto" : "auto minmax(0, 1fr) auto", gridTemplateAreas: single ? '"name btn" "addr addr"' : '"letter name btn" ". addr addr"', alignItems: "center", columnGap: 1.5, rowGap: 0.25, pb: 0.5 }}>
+            {!single && <Box sx={{ gridArea: "letter" }}><AgencyLetter index={selectedIndex} active size={32} /></Box>}
+            <Typography component="h3" aria-live="polite" sx={{ gridArea: "name", fontSize: 17, fontWeight: 600, lineHeight: 1.25, color: tokens.bleuFonce }}>{selected.name} · {selected.city}</Typography>
+            {/* Another pin is chosen: a secondary button on the right of the name, back to this page's agency. */}
             {!isCurrent && (
-              <CtaButton variant="secondary" icon={null} onClick={() => setSelectedId(agency.id)} sx={{ width: "auto", flexShrink: 0, px: { xs: 1.5, md: 2 }, fontSize: { xs: 13, md: 14 } }}>
+              <CtaButton variant="secondary" icon={null} onClick={() => setSelectedId(agency.id)} sx={{ gridArea: "btn", width: "auto", flexShrink: 0, px: { xs: 1.5, md: 2 }, fontSize: { xs: 13, md: 14 } }}>
                 Revenir à {agency.city}
               </CtaButton>
             )}
+            <Typography sx={{ gridArea: "addr", fontSize: 14, lineHeight: 1.4, color: "#456379" }}>{selected.address.replace(/, France$/, "")}</Typography>
           </Box>
 
-          <ButtonBase
-            component="a"
-            href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(selected.address)}`}
-            target="_blank"
-            rel="noopener"
-            aria-label={t("addressMapsLink", { address: selected.address })}
-            sx={infoLineSx}
-          >
-            <PlaceOutlined aria-hidden className="line-icon" />
-            <Box component="span" className="line-label">{selected.address.replace(/, France$/, "")}</Box>
-            <LineChevron />
-          </ButtonBase>
           <OpeningHours key={`hours-${selected.id}`} agency={selected} />
           <ButtonBase component="a" href={`tel:${selected.phone.replace(/\s/g, "")}`} sx={infoLineSx}>
             <PhoneOutlined aria-hidden className="line-icon" />
