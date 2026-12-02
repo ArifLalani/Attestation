@@ -10,14 +10,16 @@ import { useCertificate } from "@/components/certificate/CertificateContext";
 import { SortSheet } from "@/variants/finale/components/certificate/SortSheet";
 import { CtaButton } from "@/variants/finale/components/ui/CtaButton";
 import type { Review } from "@/data/types";
-import { applyFilters, emptyFilters, sortReviews, type ReviewSort } from "@/lib/reviewFilters";
+import { applyFilters, countActiveFilters, emptyFilters, sortReviews, type ReviewSort } from "@/lib/reviewFilters";
 import { tokens } from "@/theme/theme";
 import { FiltersSheet } from "./FiltersSheet";
 import { ReportSheet } from "./ReportSheet";
 import { ReviewCard } from "./ReviewCard";
 import { AllReviewsSheet } from "./AllReviewsSheet";
 import { formatCount } from "@/lib/format";
-import { markReviewSortPicked, ReviewFilterSummary } from "./ReviewToolbar";
+import { markReviewSortPicked } from "./ReviewToolbar";
+import { ActiveFilterChips } from "./ActiveFilterChips";
+import { CardTitle } from "@/variants/finale/components/certificate/ReputationCard";
 
 const endButtonSx = { width: { xs: "100%", sm: "auto" }, minWidth: { sm: 180 }, px: 2.5, bgcolor: tokens.blanc } as const;
 const PAGE_SIZE = 3;
@@ -40,7 +42,7 @@ const cardSx = { bgcolor: tokens.blanc, borderRadius: "20px", boxShadow: tokens.
 export function ReviewsSection() {
   const t = useTranslations("Reviews");
   const tv = useTranslations("VarianteFinale.reviews");
-  const { reviews, filters, setFilters, reviewSort, setReviewSort, panel, setPanel, panelAnchor } = useCertificate();
+  const { reviews, team, filters, setFilters, reviewSort, setReviewSort, panel, setPanel, panelAnchor } = useCertificate();
   const [reporting, setReporting] = useState<Review | null>(null);
   const [allOpen, setAllOpen] = useState(false);
   // « Tous les avis » opened from elsewhere (2026-12-02: a team profile's scores and « Voir plus d’avis »).
@@ -49,31 +51,24 @@ export function ReviewsSection() {
     window.addEventListener("open-all-reviews", open);
     return () => window.removeEventListener("open-all-reviews", open);
   }, []);
-  const list = useMemo(() => sortReviews(applyFilters(reviews, filters), reviewSort), [reviews, filters, reviewSort]);
+  // The page shows the latest reviews (2026-12-02), whatever sort is chosen in « Tous les avis ».
+  const list = useMemo(() => sortReviews(applyFilters(reviews, filters), "recent"), [reviews, filters]);
+  const total = formatCount(list.length);
+  // Whose reviews, when a filter is on: the person alone (from Réputation or a profile), or just « filtered ».
+  const person = team.find((member) => member.id === filters.collaboratorId)?.name;
+  const filtered = countActiveFilters(filters) > 0;
+  const of = !filtered ? `${total} avis` : person && countActiveFilters(filters) === 1 ? `${total} avis de ${person}` : `${total} avis filtrés`;
+  const lead = list.length > PAGE_SIZE ? `Les ${PAGE_SIZE} derniers des ${of}, du plus récent au plus ancien.` : list.length > 1 ? `Les ${of}, du plus récent au plus ancien.` : "";
 
 
   return (
     <Box component="section" aria-labelledby="reviews-heading" sx={{ ...cardSx, display: "flex", flexDirection: "column" }}>
-      {/* One white Avis card: the title; the count with the active filters; the first reviews. */}
-      <Box sx={{ px: { xs: 1.5, md: 3 }, pt: { xs: 1.5, md: 3 } }}>
-        {/* Title and the yellow Déposer un avis. */}
-        <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 2, minHeight: { sm: 45 } }}>
-          <Box sx={{ display: "flex", alignItems: "center", gap: 1.25, flexWrap: "wrap" }}>
-            <Typography id="reviews-heading" component="h2" sx={{ fontSize: 16, fontWeight: 700, color: tokens.vertOs, letterSpacing: "0.8px", textTransform: "uppercase", lineHeight: "normal" }}>
-              {t("eyebrow")}
-            </Typography>
-          </Box>
-          {/* Tablet and desktop only: on phones it sits under Afficher plus d’avis. */}
-          <CtaButton onClick={() => setPanel("reviewRequest")} sx={{ display: { xs: "none", sm: "inline-flex" }, width: "auto", flexShrink: 0, px: 2.5 }}>
-            {t("leaveReview")}
-          </CtaButton>
-        </Box>
-      </Box>
-
-      {/* 2026-12-02: no search, sort or suggested filters here: they are in « Tous les avis ». The section shows the number of
-          reviews with any active filters (from Réputation, a profile…), the first 3, and the button to every review. */}
-      <Box sx={{ px: { xs: 1.5, md: 3 }, pt: { xs: 1.5, md: 2 } }}>
-        <ReviewFilterSummary onCount={() => setAllOpen(true)} />
+      {/* One white Avis card (2026-12-02: a preview of the latest reviews): the title and a line saying which reviews these
+          are, any active filter as a removable chip, the 3 latest reviews, then « Voir tous les avis » and Déposer un avis. */}
+      <Box sx={{ px: { xs: 1.5, md: 3 }, pt: { xs: 1.5, md: 3 }, display: "flex", flexDirection: "column", gap: 1 }}>
+        <CardTitle id="reviews-heading" eyebrow={t("eyebrow")} heading="Ce que nos clients disent en ce moment" />
+        {lead && <Typography sx={{ fontSize: 14, lineHeight: 1.5, color: tokens.gris }}>{lead}</Typography>}
+        {filtered && <ActiveFilterChips />}
       </Box>
 
       {/* Then the reviews, each an outlined card close to the edges (8 px on phones, 16 px on desktop), and Afficher plus / moins. */}
@@ -93,19 +88,17 @@ export function ReviewsSection() {
           </Box>
         )}
 
-        {/* Tous les avis (2026-11-30): the section keeps its first 3; the button opens every review in a sheet, 20 at a time. */}
-        {list.length > PAGE_SIZE && (
-          <Box sx={{ display: "flex", justifyContent: "flex-end", mt: 0.5 }}>
+        {/* Every button at the foot (2026-12-02): side by side on the right from tablets, one under the other on phones. */}
+        <Box sx={{ display: "flex", flexDirection: { xs: "column", sm: "row" }, justifyContent: "flex-end", gap: { xs: 1, sm: 1.5 }, mt: 0.5 }}>
+          {list.length > PAGE_SIZE && (
             <CtaButton variant="secondary" onClick={() => setAllOpen(true)} aria-haspopup="dialog" sx={endButtonSx}>
-              Voir tous les avis ({formatCount(list.length)})
+              Voir tous les avis ({total})
             </CtaButton>
-          </Box>
-        )}
-
-        {/* Phones: Déposer un avis, full width, under Afficher plus / moins. */}
-        <CtaButton onClick={() => setPanel("reviewRequest")} sx={{ display: { xs: "inline-flex", sm: "none" } }}>
-          {t("leaveReview")}
-        </CtaButton>
+          )}
+          <CtaButton onClick={() => setPanel("reviewRequest")} sx={{ width: { xs: "100%", sm: "auto" }, px: 2.5 }}>
+            {t("leaveReview")}
+          </CtaButton>
+        </Box>
       </Box>
 
       <FiltersSheet />
