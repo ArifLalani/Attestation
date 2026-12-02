@@ -507,7 +507,8 @@ export function ReviewCard({ review, onReport, framed = true, outlined = false, 
   // The sheet is only built once Détails has been opened (phone sheets stay mounted after closing).
   const [detailsUsed, setDetailsUsed] = useState(false);
   const [readAll, setReadAll] = useState(false);
-  const desktop = useMediaQuery("(min-width:900px)", { noSsr: true });
+  // Measured after the first render, so the page from the server and the first render agree (no mixed-up Détails button).
+  const desktop = useMediaQuery("(min-width:900px)");
   const inline = inlineDetails && desktop;
   const [expanded, setExpanded] = useState(false);
   const [help, setHelp] = useState<HelpRequest | null>(null);
