@@ -36,7 +36,7 @@ const sectionSx = {
  * #avis-controles lands on them with the controlled reviews only and the Avis Contrôlés score.
  */
 function OpenFromLink() {
-  const { setFilters, setScoreView, goToSection } = useCertificate();
+  const { setFilters, setScoreView } = useCertificate();
   useEffect(() => {
     const hash = window.location.hash;
     if (hash !== "#avis" && hash !== "#avis-controles") return;
@@ -45,8 +45,34 @@ function OpenFromLink() {
       setScoreView("controle");
     }
     // #avis-controles opens « Tous les avis » on them (2026-12-02: the page keeps its 3 latest reviews).
-    const timer = window.setTimeout(() => (hash === "#avis-controles" ? window.dispatchEvent(new CustomEvent("open-all-reviews")) : goToSection("avis")), 300);
-    return () => window.clearTimeout(timer);
+    if (hash === "#avis-controles") {
+      const timer = window.setTimeout(() => window.dispatchEvent(new CustomEvent("open-all-reviews")), 300);
+      return () => window.clearTimeout(timer);
+    }
+    // #avis (« Voir sa page » from another agency, 2026-12-02): land on Les avis and stay there while the page settles. The fonts
+    // and the hero photo change the heights above after the first jump, and a tab opened in the background cannot run a smooth
+    // scroll; so the jump waits until the tab is visible and is redone for 2 s, until the visitor scrolls themselves.
+    let stopped = false;
+    const stop = () => { stopped = true; };
+    const land = () => {
+      const target = document.getElementById("avis");
+      if (stopped || !target || document.hidden) return;
+      // The section's own scroll margin keeps it under the pinned bar, as with the tabs.
+      target.scrollIntoView({ block: "start", behavior: "instant" });
+    };
+    const timers = [100, 400, 900, 1500, 2000].map((delay) => window.setTimeout(land, delay));
+    const onVisible = () => { if (!document.hidden) window.setTimeout(land, 50); };
+    document.addEventListener("visibilitychange", onVisible);
+    window.addEventListener("wheel", stop, { passive: true });
+    window.addEventListener("touchstart", stop, { passive: true });
+    window.addEventListener("keydown", stop);
+    return () => {
+      timers.forEach((timer) => window.clearTimeout(timer));
+      document.removeEventListener("visibilitychange", onVisible);
+      window.removeEventListener("wheel", stop);
+      window.removeEventListener("touchstart", stop);
+      window.removeEventListener("keydown", stop);
+    };
     // Once, on arrival.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
