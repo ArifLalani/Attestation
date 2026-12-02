@@ -128,6 +128,9 @@ export function BusinessCard() {
   const [copied, setCopied] = useState(false);
   const [nameOpen, setNameOpen] = useState(false);
   const nameRef = useRef<HTMLHeadingElement>(null);
+  // The whole name, always (2026-12-02): a long one wraps and steps down in size instead of being cut with « … ».
+  const n = agency.name.length;
+  const nameSize = { xs: n <= 14 ? 24 : n <= 24 ? 20 : n <= 40 ? 18 : 16, md: n <= 22 ? 28 : n <= 40 ? 24 : 20 };
   const scoreRef = useRef<HTMLButtonElement>(null);
   const reflectionRef = useRef<HTMLSpanElement>(null);
   const heroRef = useRef<HTMLElement>(null);
@@ -331,11 +334,10 @@ export function BusinessCard() {
               <LogoInitials name={agency.name} fontSize={{ xs: 16, md: 18 }} />
             )}
           </Box>
-          <Box sx={{ gridArea: "name", position: "relative", alignSelf: "center", minWidth: 0, fontSize: { xs: 24, md: 28 } }}>
+          <Box sx={{ gridArea: "name", position: "relative", alignSelf: "center", minWidth: 0, fontSize: nameSize }}>
             <Typography ref={nameRef} component="h1" title={agency.name} sx={{
-              fontSize: "inherit", fontWeight: 700, lineHeight: 1.08, letterSpacing: "-0.04em", color: tokens.bleuFonce,
-              // One line, cut with … (Case 2, 2026-11-26): the full name is in the agency sheet the name opens.
-              whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis",
+              fontSize: "inherit", fontWeight: 700, lineHeight: 1.12, letterSpacing: n <= 22 ? "-0.04em" : "-0.02em", color: tokens.bleuFonce,
+              overflowWrap: "anywhere",
             }}>
               {agency.name}
             </Typography>
