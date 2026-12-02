@@ -316,7 +316,7 @@ export function AskYourAi() {
       {/* Desktop (2026-12-02): « Demandez à votre IA » as a button under the tiles, the width of the right half (like Lire les avis
           in Démarche Qualité), instead of the line under the title and the question pills. */}
       <Box sx={{ gridArea: "pills", position: "relative", zIndex: 2, display: { xs: "none", md: "flex" }, justifyContent: "center", px: 4.5, pt: 3.5 }}>
-        <CtaButton variant="secondary" onClick={() => openAssistant()} aria-haspopup="dialog" sx={{ width: "100%", px: 2.5, bgcolor: tokens.blanc }}>
+        <CtaButton onClick={() => openAssistant()} aria-haspopup="dialog" sx={{ width: "100%", px: 2.5 }}>
           {t("eyebrow")}
         </CtaButton>
       </Box>
