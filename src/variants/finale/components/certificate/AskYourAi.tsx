@@ -14,7 +14,6 @@ import { useCertificate } from "@/components/certificate/CertificateContext";
 import { tokens } from "@/theme/theme";
 import { AiLogo, aiModels, type AiModel } from "@/variants/finale/components/ui/AiLogo";
 import { CtaButton } from "@/variants/finale/components/ui/CtaButton";
-import { appGradientWide } from "@/variants/finale/appGradient";
 import { ResponsiveSheet } from "@/variants/finale/components/ui/ResponsiveSheet";
 import { useAiQuestions, type AiQuestion } from "@/variants/finale/cases";
 
@@ -226,8 +225,9 @@ export function AskYourAi() {
         borderRadius: "20px",
         overflow: "hidden",
         boxShadow: tokens.shadowCardSoft,
-        background: appGradientWide,
-        color: tokens.blanc,
+        // A white card like the others (2026-12-02), the text in the page's navy.
+        bgcolor: tokens.blanc,
+        color: tokens.bleuFonce,
         display: "grid",
         gridTemplateColumns: { xs: "minmax(0, 1fr) auto", sm: "minmax(0, 1fr) auto", md: "minmax(0, 1fr) minmax(0, 1fr)" },
         gridTemplateRows: { xs: "auto", sm: "auto auto", md: "1fr auto auto 1fr" },
@@ -244,19 +244,19 @@ export function AskYourAi() {
         onClick={() => openAssistant()}
         aria-haspopup="dialog"
         aria-label={t("cta")}
-        sx={{ display: "block", position: "absolute", inset: 0, zIndex: 1, m: 0, p: 0, border: 0, borderRadius: "inherit", bgcolor: "transparent", cursor: "pointer", "&:focus-visible": { outline: "2px solid #6dd3c1", outlineOffset: -3 } }}
+        sx={{ display: "block", position: "absolute", inset: 0, zIndex: 1, m: 0, p: 0, border: 0, borderRadius: "inherit", bgcolor: "transparent", cursor: "pointer", "&:focus-visible": { outline: `2px solid ${tokens.bleuFonce}`, outlineOffset: -3 } }}
       />
-      {/* A soft green and blue glow behind the tiles. */}
-      <Box aria-hidden sx={{ position: "absolute", top: { xs: "38%", md: "50%" }, right: { xs: 96, sm: 120, md: "25%" }, width: { xs: 220, md: 360 }, height: { xs: 220, md: 360 }, transform: "translate(50%, -50%)", borderRadius: "50%", background: "radial-gradient(circle, rgba(109, 211, 193, 0.28) 0, rgba(44, 149, 255, 0.12) 45%, transparent 70%)", pointerEvents: "none" }} />
+      {/* A faint green and blue glow behind the tiles. */}
+      <Box aria-hidden sx={{ position: "absolute", top: { xs: "38%", md: "50%" }, right: { xs: 96, sm: 120, md: "25%" }, width: { xs: 220, md: 360 }, height: { xs: 220, md: 360 }, transform: "translate(50%, -50%)", borderRadius: "50%", background: "radial-gradient(circle, rgba(67, 182, 163, 0.14) 0, rgba(44, 149, 255, 0.07) 45%, transparent 70%)", pointerEvents: "none" }} />
 
       <Box sx={{ gridArea: "pitch", position: "relative", minWidth: 0, display: "flex", flexDirection: "column", justifyContent: "center", gap: { xs: 1, md: 1.5 }, pl: { xs: 2, sm: 3, md: 4.5 }, pr: { xs: 0, md: 4.5 }, pt: { xs: 2.5, sm: 3, md: 4.5 }, pb: { xs: 2.5, sm: 2, md: 4.5 } }}>
         <Typography id={titleId} component="h2" sx={{ fontSize: { xs: 18, sm: 22, md: 28 }, "@media (max-width:374.95px)": { fontSize: 16 }, fontWeight: 700, lineHeight: 1.2, letterSpacing: { xs: "-0.3px", md: "-0.5px" }, textWrap: "balance" }}>{t("heading", { name: agency.name })}</Typography>
-        <Typography component="p" className="ask-ai-link" aria-hidden sx={{ display: "flex", alignItems: "center", gap: 0.75, fontSize: { xs: 10.5, md: 12 }, fontWeight: 600, letterSpacing: { xs: "0.04em", sm: "0.08em" }, whiteSpace: "nowrap", textTransform: "uppercase", color: "#6dd3c1", "& svg": { transition: "transform 150ms ease" } }}>
+        <Typography component="p" className="ask-ai-link" aria-hidden sx={{ display: "flex", alignItems: "center", gap: 0.75, fontSize: { xs: 10.5, md: 12 }, fontWeight: 600, letterSpacing: { xs: "0.04em", sm: "0.08em" }, whiteSpace: "nowrap", textTransform: "uppercase", color: tokens.vertOs, "& svg": { transition: "transform 150ms ease" } }}>
           <AutoAwesome sx={{ fontSize: 15 }} />
           {t("eyebrow")}
           <ChevronRight sx={{ fontSize: 16, ml: -0.5 }} />
         </Typography>
-        <Typography sx={{ display: { xs: "none", sm: "block" }, fontSize: 14, lineHeight: 1.6, color: "rgba(255, 255, 255, 0.82)" }}>Choisissez votre IA et une question : elle lit cette page ({reads}) et vous répond en quelques secondes.</Typography>
+        <Typography sx={{ display: { xs: "none", sm: "block" }, fontSize: 14, lineHeight: 1.6, color: tokens.gris }}>Choisissez votre IA et une question : elle lit cette page ({reads}) et vous répond en quelques secondes.</Typography>
       </Box>
 
       {/* Phones and tablets: 3 + 2 tiles (logos only on phones); from 900 px: the 5 in a row, every other one a little lower. */}
@@ -300,11 +300,12 @@ export function AskYourAi() {
                 bgcolor: tokens.blanc,
                 color: tokens.bleuFonce,
                 fontFamily: "inherit",
-                boxShadow: "0 10px 24px rgba(0, 0, 0, 0.25)",
+                border: `1px solid ${tokens.grisMoyen1}`,
+                boxShadow: "0 6px 16px rgba(4, 27, 68, 0.08)",
                 transform: { md: index % 2 ? "translateY(14px)" : "none" },
                 transition: "box-shadow 200ms ease",
-                "&:hover": { boxShadow: "0 14px 30px rgba(0, 0, 0, 0.35), 0 0 0 2px #6dd3c1" },
-                "&.Mui-focusVisible": { outline: "3px solid #6dd3c1", outlineOffset: 2 },
+                "&:hover": { boxShadow: `0 10px 24px rgba(4, 27, 68, 0.14), 0 0 0 2px ${tokens.vertOs}` },
+                "&.Mui-focusVisible": { outline: `3px solid ${tokens.bleuFonce}`, outlineOffset: 2 },
               }}
             >
               <AiLogo model={model} sx={{ fontSize: { xs: 22, sm: 24, md: 30 } }} />
@@ -320,7 +321,7 @@ export function AskYourAi() {
             <ButtonBase
               onClick={() => { setQuestion(item.key); openAssistant(); }}
               aria-haspopup="dialog"
-              sx={{ px: { xs: 1.25, md: 1.5 }, py: { xs: 0.75, md: 1 }, borderRadius: "8px", fontFamily: "inherit", fontSize: { xs: 12, md: 12.5 }, fontWeight: 500, color: tokens.blanc, bgcolor: "rgba(255, 255, 255, 0.1)", border: "1px solid rgba(255, 255, 255, 0.22)", transition: "background-color 150ms ease", "&:hover": { bgcolor: "rgba(255, 255, 255, 0.18)" }, "&.Mui-focusVisible": { outline: "3px solid #6dd3c1", outlineOffset: 2 } }}
+              sx={{ px: { xs: 1.25, md: 1.5 }, py: { xs: 0.75, md: 1 }, borderRadius: "8px", fontFamily: "inherit", fontSize: { xs: 12, md: 12.5 }, fontWeight: 500, color: tokens.bleuFonce, bgcolor: tokens.grisClair1, border: `1px solid ${tokens.grisMoyen1}`, transition: "background-color 150ms ease", "&:hover": { bgcolor: tokens.bleu10 }, "&.Mui-focusVisible": { outline: `3px solid ${tokens.bleuFonce}`, outlineOffset: 2 } }}
             >
               {item.label}
             </ButtonBase>
