@@ -114,7 +114,8 @@ function LocationAgencies() {
   const isCurrent = selected.id === agency.id;
   const reviewLink = isCurrent ? undefined : {
     // A Nestenn agency (Case 10) has its own page; the demo agencies use the normal one.
-    href: `${useCase?.pageOf?.(selected) ?? `/fr-fr/variantes/finale/${selected.id}`}#avis`,
+    // « Voir sa page » (2026-12-02): the top of its page, no jump to Les avis.
+    href: useCase?.pageOf?.(selected) ?? `/fr-fr/variantes/finale/${selected.id}`,
     ...(!useCase?.pageOf?.(selected) && { target: "_blank", rel: "noopener" }),
   };
 
