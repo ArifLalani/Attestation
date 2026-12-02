@@ -147,7 +147,7 @@ export function ResponsiveSheet({ open, onClose, title, closeLabel, actions, hea
         slotProps={{
           // Slides in even when the sheet appears together with its content (MUI skips the slide on a first render).
           transition: { appear: true },
-          backdrop: { sx: { bgcolor: stacked ? "transparent" : "rgba(4, 27, 68, 0.18)" } },
+          backdrop: { sx: { bgcolor: stacked ? "transparent" : "rgba(4, 27, 68, 0.36)" } },
           // No transition on the paper itself: MUI slides it in and out. A transition set here would cancel the slide and the sheet would just appear.
           paper: { role: "dialog", "aria-labelledby": titleId, sx: { maxWidth: "100vw", boxShadow: "-12px 0 40px rgba(4, 27, 68, 0.16)", overflow: "hidden" } },
         }}
