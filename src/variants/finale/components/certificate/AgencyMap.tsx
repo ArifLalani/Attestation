@@ -25,7 +25,7 @@ setWorkerUrl(new URL("maplibre-gl/dist/maplibre-gl-worker.mjs", import.meta.url)
 /** Case 9: pins closer than this (in pixels) merge into one numbered bubble; tapping it zooms in until they split. */
 const CLUSTER_RADIUS = 64;
 
-export default function AgencyMap({ agencies, selectedId, onSelect, scores, letters = true, cluster = false }: {
+export default function AgencyMap({ agencies, selectedId, onSelect, scores, letters = true, cluster = false, focusFirst = false }: {
   agencies: Agency[];
   selectedId: string;
   onSelect: (id: string) => void;
@@ -34,6 +34,8 @@ export default function AgencyMap({ agencies, selectedId, onSelect, scores, lett
   letters?: boolean;
   /** Case 9 (more than 5 agencies): nearby pins are grouped. */
   cluster?: boolean;
+  /** An agency's page (2026-12-02): opens zoomed in on the first agency (this page's); the others are found by zooming out. */
+  focusFirst?: boolean;
 }) {
   // Bumped when the map loads or zooms, so the groups are measured again.
   const [view, setView] = useState(0);
@@ -89,7 +91,7 @@ export default function AgencyMap({ agencies, selectedId, onSelect, scores, lett
   return (
     <Map
       key={attempt} ref={map}
-      initialViewState={{ bounds, fitBoundsOptions: { padding: 48, maxZoom: 12 } }}
+      initialViewState={focusFirst ? { longitude: agencies[0].geo.lng, latitude: agencies[0].geo.lat, zoom: 13 } : { bounds, fitBoundsOptions: { padding: 48, maxZoom: 12 } }}
       mapStyle="https://tiles.openfreemap.org/styles/positron"
       attributionControl={{ compact: true }}
       style={{ width: "100%", height: "100%" }}
