@@ -92,7 +92,7 @@ export function AgenciesSection(props: React.ComponentProps<typeof GroupAgencies
 function LocationAgencies() {
   const t = useTranslations("Agencies");
   const tv = useTranslations("VarianteFinale.agencies");
-  const { agency, goToSection, setFilters } = useCertificate();
+  const { agency, setFilters } = useCertificate();
   const { sector, agencyById, datasetFor, useCase } = useCaseData();
   const [selectedId, setSelectedId] = useState(agency.id);
   const [mapVisible, setMapVisible] = useState(false);
@@ -172,8 +172,9 @@ function LocationAgencies() {
             <ButtonBase
               {...(reviewLink ? { component: "a" as const, ...reviewLink } : {})}
               onClick={isCurrent ? () => {
+                // 2026-12-02: opens the Tous les avis panel (every review, no filter) instead of scrolling to Les avis.
                 setFilters(emptyFilters);
-                goToSection("avis");
+                window.dispatchEvent(new Event("open-all-reviews"));
               } : undefined}
               sx={infoLineSx}
             >
