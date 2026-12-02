@@ -4,6 +4,8 @@ import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import ButtonBase from "@mui/material/ButtonBase";
 import Typography from "@mui/material/Typography";
+import MyLocationOutlined from "@mui/icons-material/MyLocationOutlined";
+import ZoomOutMapOutlined from "@mui/icons-material/ZoomOutMapOutlined";
 import Map, { Marker, NavigationControl, type MapRef } from "react-map-gl/maplibre";
 import { setWorkerUrl } from "maplibre-gl";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -24,8 +26,17 @@ setWorkerUrl(new URL("maplibre-gl/dist/maplibre-gl-worker.mjs", import.meta.url)
  */
 /** Case 9: pins closer than this (in pixels) merge into one numbered bubble; tapping it zooms in until they split. */
 const CLUSTER_RADIUS = 64;
+/** An agency's page opens this close to it: the streets and the town's name. */
+const FOCUS_ZOOM = 13;
+/** 2026-12-02: the map moves. One finger (or the mouse wheel) still scrolls the page; two fingers (or Ctrl + wheel) move the map,
+ *  and MapLibre says so in French when someone tries. Dragging with the mouse, the + / − buttons and double-click work as usual. */
+const gestureHelp = {
+  "CooperativeGesturesHandler.WindowsHelpText": "Utilisez Ctrl + molette pour zoomer sur la carte",
+  "CooperativeGesturesHandler.MacHelpText": "Utilisez ⌘ + molette pour zoomer sur la carte",
+  "CooperativeGesturesHandler.MobileHelpText": "Utilisez deux doigts pour déplacer la carte",
+};
 
-export default function AgencyMap({ agencies, selectedId, onSelect, scores, letters = true, cluster = false, focusFirst = false }: {
+export default function AgencyMap({ agencies, selectedId, onSelect, scores, letters = true, cluster = false, focusFirst = false, places = "agences" }: {
   agencies: Agency[];
   selectedId: string;
   onSelect: (id: string) => void;
@@ -36,11 +47,15 @@ export default function AgencyMap({ agencies, selectedId, onSelect, scores, lett
   cluster?: boolean;
   /** An agency's page (2026-12-02): opens zoomed in on the first agency (this page's); the others are found by zooming out. */
   focusFirst?: boolean;
+  /** « agences », « établissements »… for the button. */
+  places?: string;
 }) {
   // Bumped when the map loads or zooms, so the groups are measured again.
   const [view, setView] = useState(0);
   const t = useTranslations("Agencies");
   const map = useRef<MapRef>(null);
+  // An agency's page: true once the map is zoomed out far enough to show the network (the button then offers to recentre).
+  const [zoomedOut, setZoomedOut] = useState(false);
   const reduced = usePrefersReducedMotion();
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
@@ -56,6 +71,10 @@ export default function AgencyMap({ agencies, selectedId, onSelect, scores, lett
   useEffect(() => {
     if (selected) map.current?.flyTo({ center: [selected.geo.lng, selected.geo.lat], duration: reduced ? 0 : 700 });
   }, [selected, reduced]);
+
+  // « Voir les N agences » fits the whole network; « Centrer sur … » goes back close to the agency shown.
+  const showAll = () => map.current?.fitBounds(bounds, { padding: 56, maxZoom: 12, duration: reduced ? 0 : 700 });
+  const focusSelected = () => { if (selected) map.current?.flyTo({ center: [selected.geo.lng, selected.geo.lat], zoom: FOCUS_ZOOM, duration: reduced ? 0 : 700 }); };
 
   // Groups of agencies in screen space (the selected one is never grouped). Without clustering, one group per agency.
   const groups = useMemo(() => {
@@ -91,13 +110,14 @@ export default function AgencyMap({ agencies, selectedId, onSelect, scores, lett
   return (
     <Map
       key={attempt} ref={map}
-      initialViewState={focusFirst ? { longitude: agencies[0].geo.lng, latitude: agencies[0].geo.lat, zoom: 13 } : { bounds, fitBoundsOptions: { padding: 48, maxZoom: 12 } }}
+      initialViewState={focusFirst ? { longitude: agencies[0].geo.lng, latitude: agencies[0].geo.lat, zoom: FOCUS_ZOOM } : { bounds, fitBoundsOptions: { padding: 48, maxZoom: 12 } }}
       mapStyle="https://tiles.openfreemap.org/styles/positron"
       attributionControl={{ compact: true }}
       style={{ width: "100%", height: "100%" }}
-      // Fixed: no dragging, pinching or double-tap zoom, so a finger scrolling the page over the map never gets caught by it.
-      dragPan={false} scrollZoom={false} dragRotate={false} touchPitch={false} touchZoomRotate={false} doubleClickZoom={false} boxZoom={false} keyboard={false}
-      cursor="default"
+      cooperativeGestures
+      locale={gestureHelp}
+      // No rotating or tilting: the map stays north-up and flat.
+      dragRotate={false} touchPitch={false} pitchWithRotate={false} maxPitch={0} boxZoom={false}
       canvasContextAttributes={{ antialias: true }}
       onError={() => setFailed(true)}
       onLoad={(event) => {
@@ -105,17 +125,32 @@ export default function AgencyMap({ agencies, selectedId, onSelect, scores, lett
         const credits = event.target.getContainer().querySelector(".maplibregl-ctrl-attrib");
         credits?.classList.remove("maplibregl-compact-show");
         credits?.removeAttribute("open");
+        event.target.touchZoomRotate.disableRotation();
         setView((value) => value + 1);
       }}
-      onMoveEnd={() => setView((value) => value + 1)}
+      onMoveEnd={(event) => {
+        setZoomedOut(event.target.getZoom() < FOCUS_ZOOM - 0.75);
+        setView((value) => value + 1);
+      }}
     >
       <NavigationControl showCompass={false} position="top-right" />
+      {/* An agency's page with a network: one button to see every agency, then to come back close to the one shown. */}
+      {focusFirst && agencies.length > 1 && (
+        <ButtonBase
+          onClick={zoomedOut ? focusSelected : showAll}
+          sx={{ position: "absolute", left: 10, bottom: 10, zIndex: 4, height: 36, px: 1.5, gap: 0.75, borderRadius: "8px", bgcolor: tokens.blanc, color: tokens.bleuFonce, fontFamily: "inherit", fontSize: 13, fontWeight: 600, boxShadow: "0 2px 8px rgba(4, 27, 68, 0.2)", "&:hover": { bgcolor: tokens.grisClair1 }, "&.Mui-focusVisible": { outline: `3px solid ${tokens.bleu600}`, outlineOffset: 2 } }}
+        >
+          {zoomedOut ? <MyLocationOutlined sx={{ fontSize: 18 }} /> : <ZoomOutMapOutlined sx={{ fontSize: 18 }} />}
+          {zoomedOut ? `Centrer sur ${selected?.city ?? agencies[0].city}` : `Voir les ${agencies.length} ${places}`}
+        </ButtonBase>
+      )}
       {groups.map(({ members }) => {
+        // A group sits above every pin, the selected one included, so it can always be tapped (it zooms in until they split).
         if (members.length > 1) {
           const lng = members.reduce((sum, agency) => sum + agency.geo.lng, 0) / members.length;
           const lat = members.reduce((sum, agency) => sum + agency.geo.lat, 0) / members.length;
           return (
-            <Marker key={`group-${members[0].id}`} longitude={lng} latitude={lat} anchor="center" style={{ zIndex: 1 }}>
+            <Marker key={`group-${members[0].id}`} longitude={lng} latitude={lat} anchor="center" style={{ zIndex: 3 }}>
               <ButtonBase
                 aria-label={`${members.length} agences : ${members.map((agency) => agency.city).join(", ")}. Zoomer`}
                 onClick={() => zoomTo(members)}

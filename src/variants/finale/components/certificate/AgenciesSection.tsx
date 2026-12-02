@@ -99,9 +99,9 @@ function LocationAgencies() {
   const mapContainer = useRef<HTMLDivElement>(null);
   const locations = useMemo(() => [agency, ...agency.sisterAgencyIds.map(agencyById).filter((item): item is Agency => Boolean(item))], [agency, agencyById]);
   const summaries = useMemo(() => new Map(locations.map((location) => [location.id, summarize(datasetFor(location).reviews)])), [locations, datasetFor]);
-  // Case 6: a single location. Case 9: more than 5.
+  // Case 6: a single location. Case 9: more than 5. 2026-12-02: pins that touch are grouped on every network (the map now zooms out,
+  // and on a phone the agencies of one town overlap).
   const single = locations.length === 1;
-  const many = locations.length > LETTERS;
   // The score shown on each pin (hidden under the publication threshold). 2026-12-02: every review, the same score and count as
   // the agency's « Tous les avis » line (it was the Avis Contrôlés only, so a pin could say 4,6 and the line 4,3).
   const scores = useMemo(() => Object.fromEntries(locations.map((location) => {
@@ -136,14 +136,14 @@ function LocationAgencies() {
         {single
           ? "Retrouvez l’adresse, les horaires et l’itinéraire."
           : sector.place === "agence"
-            ? `Trouvez l’agence ${agency.name} la plus proche de chez vous : dézoomez la carte pour voir les autres.`
-            : `Trouvez l’établissement ${agency.name} le plus proche de chez vous : dézoomez la carte pour voir les autres.`}
+            ? `Trouvez l’agence ${agency.name} la plus proche de chez vous.`
+            : `Trouvez l’établissement ${agency.name} le plus proche de chez vous.`}
       </Typography>
       {/* The map on the left, the agency's lines on the right (under the map on phones).
           From 1200 px the two columns match Démarche Qualité below (two equal halves, 32 px apart), so their edges line up. */}
       <Box sx={{ display: "grid", gridTemplateColumns: { xs: "minmax(0, 1fr)", md: "minmax(0, 1.35fr) minmax(0, 1fr)", lg: "minmax(0, 1fr) minmax(0, 1fr)" }, columnGap: { xs: 2, lg: 4 }, rowGap: 2, alignItems: "stretch" }}>
         <Box ref={mapContainer} role="region" aria-label={t("mapLabel")} sx={{ height: { xs: 240, sm: 360, md: "auto" }, position: { md: "relative" }, "& > *": { position: { md: "absolute !important" }, inset: { md: 0 } }, borderRadius: { xs: "12px", sm: "16px" }, overflow: "hidden", bgcolor: tokens.grisClair2, border: `1px solid ${tokens.grisMoyen1}` }}>
-          {mapVisible ? <AgencyMap agencies={locations} selectedId={selected.id} onSelect={setSelectedId} scores={scores} letters={!single} cluster={many} focusFirst /> : <Box sx={{ height: "100%", display: "grid", placeItems: "center", fontSize: 14, color: tokens.gris }}>{t("mapLoading")}</Box>}
+          {mapVisible ? <AgencyMap agencies={locations} selectedId={selected.id} onSelect={setSelectedId} scores={scores} letters={!single} cluster={!single} focusFirst places={sector.places} /> : <Box sx={{ height: "100%", display: "grid", placeItems: "center", fontSize: 14, color: tokens.gris }}>{t("mapLoading")}</Box>}
         </Box>
 
         <Box sx={{ display: "flex", flexDirection: "column", minWidth: 0, px: { xs: 0.5, md: 0 } }}>
