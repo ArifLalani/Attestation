@@ -33,9 +33,18 @@ const rowSx = (selected: boolean) => ({
 });
 
 
-/** How many people can be chosen (2026-11-30): those with enough reviews for a score, shown as « Toute l’équipe (20) ». */
-export function useTeamCount(view: ScoreView) {
-  const { team, reviews, agency } = useCertificate();
+/** The reviews of the chosen activités professionnelles (2026-12-02: Réputation picks the activity first), all of them without one. */
+function useActivityReviews(activities?: string[]) {
+  const { reviews } = useCertificate();
+  const key = activities?.join("|") ?? "";
+  return useMemo(() => key ? reviews.filter((review) => key.split("|").includes(review.activity)) : reviews, [reviews, key]);
+}
+
+/** How many people can be chosen (2026-11-30): those with enough reviews for a score, shown as « Toute l’équipe (20) ».
+ *  With `activities`, only the people with enough reviews in them. */
+export function useTeamCount(view: ScoreView, activities?: string[]) {
+  const { team, agency } = useCertificate();
+  const reviews = useActivityReviews(activities);
   return useMemo(() => team.filter((person) => isPublic(summarize(reviewsForScore(reviews, view, person.id)).count, agency.publicThreshold)).length, [team, reviews, view, agency.publicThreshold]);
 }
 
@@ -44,13 +53,14 @@ export function useTeamCount(view: ScoreView) {
  * then "Toute l'équipe" and the staff above the publication threshold (`list`, scrolls).
  * `allowAll={false}` leaves out "Toute l'équipe" (Déposer un avis): tapping the chosen person again clears the choice.
  */
-export function useCollaboratorChooser({ selectedId, onChoose, view, allowAll = true }: { selectedId?: string; onChoose: (id: string | undefined) => void; view: ScoreView; allowAll?: boolean }) {
+export function useCollaboratorChooser({ selectedId, onChoose, view, allowAll = true, activities }: { selectedId?: string; onChoose: (id: string | undefined) => void; view: ScoreView; allowAll?: boolean; /** Only the people who do these activities, with their reviews in them. */ activities?: string[] }) {
   const t = useTranslations("Collaborators");
   const tp = useTranslations("VarianteFinale.picker");
-  const { team, reviews, agency } = useCertificate();
+  const { team, agency } = useCertificate();
+  const reviews = useActivityReviews(activities);
   const [query, setQuery] = useState("");
   const [sort, setSort] = useState<StaffSort>("az");
-  const teamCount = useTeamCount(view);
+  const teamCount = useTeamCount(view, activities);
 
   const people = useMemo(() => {
     const scored = team
@@ -126,6 +136,7 @@ export function CollaboratorPicker({
   side = false,
   allowAll = true,
   title,
+  activities,
 }: {
   open: boolean;
   onClose: () => void;
@@ -136,12 +147,15 @@ export function CollaboratorPicker({
   allowAll?: boolean;
   /** Sheet title ("Sélectionner un collaborateur" by default). */
   title?: string;
+  /** Only the people who do these activités professionnelles (Réputation, 2026-12-02). */
+  activities?: string[];
 }) {
   const t = useTranslations("Collaborators");
   const { header, list } = useCollaboratorChooser({
     selectedId,
     view,
     allowAll,
+    activities,
     onChoose: (id) => {
       onSelect(id);
       onClose();

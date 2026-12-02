@@ -365,10 +365,13 @@ function nestenn(): { agency: Agency; agencies: Agency[]; demo: Agency[] } {
     coverPhoto: `/images/nestenn/agence-${slug}.jpg`, officePhoto: `/images/nestenn/agence-${slug}.jpg`, photos: [`/images/nestenn/agence-${slug}.jpg`],
     memberSince: "janvier 2017", sisterAgencyIds: [], activities: coreRealEstate,
   }));
-  const demo: Agency[] = nestennDemoPlaces.map(([slug, place, address, phone, mailbox, lat, lng, photo]) => ({
+  // Not every agency does everything (2026-12-02), so choosing an activity in Réputation narrows the agencies:
+  // one in three has no copropriété, one in five no gestion locative.
+  const demoActivities = (index: number) => coreRealEstate.filter((id) => !(id === "copropriete" && index % 3 === 1) && !(id === "gestion-locative" && index % 5 === 2));
+  const demo: Agency[] = nestennDemoPlaces.map(([slug, place, address, phone, mailbox, lat, lng, photo], index) => ({
     ...lbi, ...common, id: `nestenn-${slug}`, name: `Nestenn Immobilier ${place}`, city: place.replace(/ (Centre|Gare|Nord|Sud)$/, ""), address, phone, email: `${mailbox}@nestenn.com`, geo: { lat, lng },
     coverPhoto: `/images/nestenn/agence-${photo}.jpg`, officePhoto: `/images/nestenn/agence-${photo}.jpg`, photos: [`/images/nestenn/agence-${photo}.jpg`],
-    memberSince: "janvier 2017", sisterAgencyIds: [], activities: coreRealEstate,
+    memberSince: "janvier 2017", sisterAgencyIds: [], activities: demoActivities(index),
   }));
   const agency: Agency = {
     ...lbi, ...common, id: "cas10", name: "Nestenn Immobilier", sector: "Groupe d’entreprises immobilières", city: "La Garde", address: "1110 Chemin des Plantades, 83130 La Garde, France", geo: { lat: 43.1335, lng: 6.03 },

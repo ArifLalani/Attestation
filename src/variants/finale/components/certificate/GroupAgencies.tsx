@@ -134,13 +134,21 @@ export function GroupAgencies({ listMode, onListModeChange }: { listMode: Agency
     const branches = agency.sisterAgencyIds.map(agencyById).filter((item): item is Agency => Boolean(item));
     return showHeadOffice ? [agency, ...branches] : branches;
   }, [agency, agencyById, showHeadOffice]);
-  const summaries = useMemo(() => new Map(locations.map((location) => [location.id, summarize(datasetFor(location).reviews)])), [locations, datasetFor]);
+  // Choosing for Réputation (2026-12-02): only the agencies that do the chosen activité professionnelle, with their
+  // score in it. Browsing: every agency, its whole score.
+  const activityKey = picking ? (filters.activities ?? []).join("|") : "";
+  const placeReviews = useMemo(() => new Map(locations.map((location) => {
+    const all = datasetFor(location).reviews;
+    return [location.id, activityKey ? all.filter((review) => activityKey.split("|").includes(review.activity)) : all];
+  })), [locations, datasetFor, activityKey]);
+  const summaries = useMemo(() => new Map(locations.map((location) => [location.id, summarize(placeReviews.get(location.id)!)])), [locations, placeReviews]);
+  const pickable = useMemo(() => activityKey ? locations.filter((location) => placeReviews.get(location.id)!.length) : locations, [locations, placeReviews, activityKey]);
   const scores = useMemo(() => Object.fromEntries(locations.map((location) => {
     const stats = summaries.get(location.id)!;
     return [location.id, isPublic(stats.count, location.publicThreshold) ? stats.average : null];
   })), [locations, summaries]);
   const words = normalize(query).split(" ").filter(Boolean);
-  const found = words.length ? locations.filter((location) => words.every((word) => normalize(`${location.name} ${location.city} ${location.address}`).includes(word))) : locations;
+  const found = words.length ? pickable.filter((location) => words.every((word) => normalize(`${location.name} ${location.city} ${location.address}`).includes(word))) : pickable;
   // A → Z by default, the head office first in a name sort.
   const matches = sortList(found, sort, (location) => location.name, (location) => scores[location.id] ?? null, (location) => location.id === agency.id);
   // The section: Meilleures notes first (2026-11-30), no sort to choose; the sheet: A → Z by default, with the sort.
@@ -253,7 +261,7 @@ export function GroupAgencies({ listMode, onListModeChange }: { listMode: Agency
             <li>
               <ButtonBase onClick={() => pickAgency(undefined)} aria-pressed={!filters.agencyId} sx={agencyRowSx}>
                 <Typography component="span" sx={{ flex: 1, fontSize: 15, fontWeight: 600, color: tokens.bleuFonce }}>
-                  Toutes les agences ({formatCount(agency.sisterAgencyIds.length)})
+                  Toutes les agences ({formatCount(pickable.filter((location) => location.id !== agency.id).length)})
                 </Typography>
                 {!filters.agencyId && <CheckRounded sx={{ color: tokens.bleuFonce }} />}
               </ButtonBase>
