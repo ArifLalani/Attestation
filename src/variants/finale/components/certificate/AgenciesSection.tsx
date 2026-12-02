@@ -6,6 +6,7 @@ import Typography from "@mui/material/Typography";
 import ChevronRight from "@mui/icons-material/ChevronRight";
 import DirectionsOutlined from "@mui/icons-material/DirectionsOutlined";
 import PhoneOutlined from "@mui/icons-material/PhoneOutlined";
+import PlaceOutlined from "@mui/icons-material/PlaceOutlined";
 import dynamic from "next/dynamic";
 import { useTranslations } from "next-intl";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -34,7 +35,8 @@ function AgencyLetter({ index, active, size = 28 }: { index: number; active?: bo
 
 /**
  * 2026-12-02: the agency's details as list lines, like the hero's on desktop: an icon, the label (a grey detail after it),
- * a chevron at the end, a thin divider under each line instead of a box around it.
+ * a chevron at the end, a thin divider between the lines instead of a box around them. Option A (2026-12-02): the text in the
+ * secondary grey (only « Fermé » keeps its colour), a divider above every line, the address included.
  */
 const infoLineSx = {
   width: "100%",
@@ -47,12 +49,10 @@ const infoLineSx = {
   fontFamily: "inherit",
   fontSize: 15,
   lineHeight: 1.35,
-  color: tokens.bleuFonce,
+  color: tokens.gris,
   textDecoration: "none",
-  borderBottom: `1px solid ${tokens.grisMoyen1}`,
-  "&:last-of-type": { borderBottom: "none" },
+  borderTop: `1px solid ${tokens.grisMoyen1}`,
   "& .line-label": { flex: 1, minWidth: 0, overflowWrap: "anywhere" },
-  "& .line-detail": { color: "#456379" },
   "& .line-icon": { fontSize: 20, flexShrink: 0, color: tokens.bleuFonce },
   "& .line-chevron": { flexShrink: 0, fontSize: 18, color: "#456379", transition: "transform 150ms ease" },
   "&:hover .line-label": { textDecoration: "underline", textUnderlineOffset: "3px" },
@@ -70,7 +70,7 @@ function OpeningHours({ agency }: { agency: Agency }) {
   const [open, setOpen] = useState(false);
   return (
     <>
-      <ButtonBase onClick={() => setOpen(true)} aria-haspopup="dialog" aria-label={th("open")} sx={{ ...infoLineSx, "& > [role=status]": { flex: 1, minWidth: 0, gap: 1.25, fontSize: 15, lineHeight: 1.35 } }}>
+      <ButtonBase onClick={() => setOpen(true)} aria-haspopup="dialog" aria-label={th("open")} sx={{ ...infoLineSx, "& > [role=status]": { flex: 1, minWidth: 0, gap: 1.25, fontSize: 15, lineHeight: 1.35, color: tokens.gris } }}>
         <OpenStatus hours={agency.hours} split clock />
         <LineChevron />
       </ButtonBase>
@@ -145,18 +145,15 @@ function LocationAgencies() {
         </Box>
 
         <Box sx={{ display: "flex", flexDirection: "column", minWidth: 0, px: { xs: 0.5, md: 0 } }}>
-          {/* The letter, the name and « Revenir à … » on one row; the address under them, as wide as the column (2026-12-02: plain grey
-              text, not a link, since Itinéraire already opens the map). */}
-          <Box sx={{ display: "grid", gridTemplateColumns: single ? "minmax(0, 1fr) auto" : { xs: "auto minmax(0, 1fr)", md: "auto minmax(0, 1fr) auto" }, gridTemplateAreas: single ? '"name btn" "addr addr"' : { xs: '"letter name" ". addr" ". btn"', md: '"letter name btn" ". addr addr"' }, alignItems: "center", columnGap: 1.5, rowGap: 0.25, pb: 0.5 }}>
-            {!single && <Box sx={{ gridArea: "letter" }}><AgencyLetter index={selectedIndex} active size={32} /></Box>}
-            <Typography component="h3" aria-live="polite" sx={{ gridArea: "name", fontSize: 17, fontWeight: 600, lineHeight: 1.25, color: tokens.bleuFonce }}>{selected.name} · {selected.city}</Typography>
-            {/* Another pin is chosen: a secondary button on the right of the name (phones: under the name and the address), back to this page's agency. */}
-            {!isCurrent && (
-              <CtaButton variant="secondary" icon={null} onClick={() => setSelectedId(agency.id)} sx={{ gridArea: "btn", width: "auto", justifySelf: "start", mt: { xs: 1, md: 0 }, flexShrink: 0, px: 2 }}>
-                Revenir à {agency.city}
-              </CtaButton>
-            )}
-            <Typography sx={{ gridArea: "addr", fontSize: 14, lineHeight: 1.4, color: "#456379" }}>{selected.address.replace(/, France$/, "")}</Typography>
+          <Box sx={{ display: "flex", alignItems: "center", gap: 1.5, pb: 1.25 }}>
+            {!single && <AgencyLetter index={selectedIndex} active size={32} />}
+            <Typography component="h3" aria-live="polite" sx={{ flex: 1, minWidth: 0, fontSize: 17, fontWeight: 600, lineHeight: 1.25, color: tokens.bleuFonce }}>{selected.name} · {selected.city}</Typography>
+          </Box>
+
+          {/* The address: a line like the others but not a link (Itinéraire opens the map), so no chevron. */}
+          <Box sx={{ ...infoLineSx, cursor: "default" }}>
+            <PlaceOutlined aria-hidden className="line-icon" />
+            <Box component="span" className="line-label" sx={{ textDecoration: "none !important" }}>{selected.address.replace(/, France$/, "")}</Box>
           </Box>
 
           <OpeningHours key={`hours-${selected.id}`} agency={selected} />
@@ -192,6 +189,14 @@ function LocationAgencies() {
               </Box>
               <LineChevron />
             </ButtonBase>
+          )}
+
+          {/* Another pin is chosen (option A, 2026-12-02): the way back closes the list, full width, on every screen size.
+              On desktop it sits at the foot of the column, level with the bottom of the map. */}
+          {!isCurrent && (
+            <CtaButton variant="secondary" icon={null} onClick={() => setSelectedId(agency.id)} sx={{ width: "100%", mt: 1.5 }}>
+              Revenir à {agency.city}
+            </CtaButton>
           )}
         </Box>
       </Box>
