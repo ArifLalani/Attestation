@@ -159,7 +159,7 @@ export function GroupAgencies({ listMode, onListModeChange }: { listMode: Agency
   // An agency's own page (2026-11-30): « Voir la page » opens it at the top, the scores open it on its reviews.
   const page = open && !isHeadOffice ? useCase?.pageOf?.(open) : undefined;
 
-  // « Voir tous ses avis » (2026-12-03): Tous les avis on this page, filtered to this agency (the head office: every review),
+  // « Voir tous les avis » (2026-12-03): Tous les avis on this page, filtered to this agency (the head office: every review),
   // over the agency's sheet like a profile's. The back arrow returns to the agency and puts the filters back; the × closes all.
   const seeAllReviews = () => {
     if (!open) return;
@@ -296,13 +296,13 @@ export function GroupAgencies({ listMode, onListModeChange }: { listMode: Agency
           <InfoLine icon={<StatusClock hours={open.hours} size={18} />}><OpenStatus hours={open.hours} split /></InfoLine>
         </ProfileLines>
       </ProfileCard>
-            {/* As in a profile (2026-12-03): « Voir tous (N) › » beside the title on desktop and the button under the reviews,
+            {/* As in a profile (2026-12-03): « Voir tous les avis (N) › » beside the title on desktop and the button under the reviews,
                 both opening Tous les avis on this page filtered to this agency, over the sheet with a back arrow. */}
             <ReviewsHead title="Avis récents" count={openReviews.length} onClick={seeAllReviews} />
             {recent.map((review) => <ReviewCard key={review.id} review={review} onReport={setReporting} outlined inlineDetails />)}
             {/* Every review of this agency: Tous les avis on this page, over the sheet (not its page, already scrolled). */}
             <CtaButton variant="secondary" onClick={seeAllReviews} aria-haspopup="dialog" sx={reviewsFootSx}>
-              Voir tous ses avis ({formatCount(openReviews.length)})
+              Voir tous les avis ({formatCount(openReviews.length)})
             </CtaButton>
     </Box>
   );

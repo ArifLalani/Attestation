@@ -302,7 +302,7 @@ export function TeamSection() {
           <Box sx={{ p: 2, display: "flex", flexDirection: "column", gap: 2.5 }}>
             {/* 2026-12-03 (option A): the profile card, as in an agency's sheet. The portrait (left on desktop, centred on
                 phones), the name, the job and agency, the rating line (text); the round actions (e-mail, the networks) under it on
-                phones, on its right on desktop. Every review of theirs opens from « Voir tous ses avis » under the latest ones. */}
+                phones, on its right on desktop. Every review of theirs opens from « Voir tous les avis » under the latest ones. */}
             <ProfileCard
               portrait={<StaffAvatar person={selected.person} size={120} />}
               actions={
@@ -336,12 +336,12 @@ export function TeamSection() {
                 detailsBackLabel={tv("backToProfile")}
               />
             ))}
-            {/* 2026-12-03: « Voir tous ses avis » opens Tous les avis filtered to this person (every review of theirs). */}
+            {/* 2026-12-03: « Voir tous les avis » opens Tous les avis filtered to this person (every review of theirs). */}
             {(() => {
               const count = reviewsForScore(reviews, "global", selected.person.id).length;
               return count > 0 ? (
                 <CtaButton variant="secondary" onClick={() => seeReviews("global")} aria-haspopup="dialog" sx={reviewsFootSx}>
-                  Voir tous ses avis ({formatCount(count)})
+                  Voir tous les avis ({formatCount(count)})
                 </CtaButton>
               ) : null;
             })()}

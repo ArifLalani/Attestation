@@ -16,7 +16,7 @@ import { tokens } from "@/theme/theme";
  * 2026-12-03 (option A): the profile card of an agency's sheet and of Profil du collaborateur.
  * The storefront across the top (an agency) or the portrait (a person); the name, a details line, one rating line (text,
  * not a link) and, for an agency, its open status; then round action buttons: under it on phones, on its right on desktop.
- * The only way to the agency's page is « Sa page »; a person's reviews open from « Voir tous ses avis » under the card.
+ * The only way to the agency's page is « Sa page »; a person's reviews open from « Voir tous les avis » under the card.
  */
 
 type Score = { average: number | null; count: number };
@@ -120,7 +120,7 @@ export function ProfileName({ children }: { children: ReactNode }) {
 }
 
 /**
- * The reviews' title in a profile or agency sheet (2026-12-03), with « Voir tous (N) › » on its right on desktop: the same place as
+ * The reviews' title in a profile or agency sheet (2026-12-03), with « Voir tous les avis (N) › » on its right on desktop: the same place as
  * the button under the reviews, reachable without scrolling past them.
  */
 export function ReviewsHead({ title, count, href, onClick }: { title: string; count: number; href?: string; onClick?: () => void }) {
@@ -136,7 +136,7 @@ export function ReviewsHead({ title, count, href, onClick }: { title: string; co
             "&.Mui-focusVisible": { outline: `2px solid ${tokens.bleu600}`, outlineOffset: 2 },
           }}
         >
-          Voir tous ({formatCount(count)})
+          Voir tous les avis ({formatCount(count)})
           <ChevronRightRounded aria-hidden />
         </ButtonBase>
       )}
