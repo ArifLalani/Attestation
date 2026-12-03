@@ -22,8 +22,8 @@ import { CtaButton } from "@/variants/finale/components/ui/CtaButton";
 import { FigmaIcon } from "@/variants/finale/components/ui/FigmaIcon";
 import { ResponsiveSheet } from "@/variants/finale/components/ui/ResponsiveSheet";
 import { HoursSheet } from "./HoursSheet";
-import { OpenStatus } from "./OpenStatus";
-import { ProfileCard, ProfileName, RatingSummary, RoundAction, profileMetaSx } from "./ProfileCard";
+import { OpenStatus, StatusClock } from "./OpenStatus";
+import { InfoLine, ProfileCard, ProfileLines, ProfileName, RatingSummary, RoundAction } from "./ProfileCard";
 import OpenInNewRounded from "@mui/icons-material/OpenInNewRounded";
 import ScheduleOutlined from "@mui/icons-material/ScheduleOutlined";
 import DirectionsOutlined from "@mui/icons-material/DirectionsOutlined";
@@ -276,9 +276,11 @@ export function GroupAgencies({ listMode, onListModeChange }: { listMode: Agency
         }
       >
         <ProfileName>{open.name}</ProfileName>
-        <Typography sx={profileMetaSx}><PlaceOutlined aria-hidden />{open.sector} · {open.address.replace(/, France$/, "")}</Typography>
-        <RatingSummary global={openScores[0]} controle={openScores[1]} />
-        <Box sx={{ mt: 0.25, fontSize: 14 }}><OpenStatus hours={open.hours} split /></Box>
+        <ProfileLines>
+          <InfoLine icon={<PlaceOutlined />}>{open.sector} · {open.address.replace(/, France$/, "")}</InfoLine>
+          <RatingSummary global={openScores[0]} controle={openScores[1]} />
+          <InfoLine icon={<StatusClock hours={open.hours} size={18} />}><OpenStatus hours={open.hours} split /></InfoLine>
+        </ProfileLines>
       </ProfileCard>
             <Typography component="h3" sx={{ fontSize: 18, fontWeight: 600, color: tokens.bleuFonce }}>Avis récents</Typography>
             {recent.map((review) => <ReviewCard key={review.id} review={review} onReport={setReporting} outlined inlineDetails />)}

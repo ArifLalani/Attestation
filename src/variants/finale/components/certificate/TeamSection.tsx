@@ -29,7 +29,7 @@ import { tokens } from "@/theme/theme";
 import { useCaseData, placeLabel } from "@/variants/finale/cases";
 import { emptyFilters, useCertificate } from "@/components/certificate/CertificateContext";
 import { CardTitle } from "./ReputationCard";
-import { ProfileCard, ProfileName, RatingSummary, RoundAction, profileMetaSx } from "./ProfileCard";
+import { InfoLine, ProfileCard, ProfileLines, ProfileName, RatingSummary, RoundAction } from "./ProfileCard";
 import { Chevron } from "@/variants/finale/components/ui/Chevron";
 import { RatingChip } from "@/variants/finale/components/ui/RatingChip";
 
@@ -296,8 +296,10 @@ export function TeamSection() {
               }
             >
               <ProfileName>{selected.person.name}</ProfileName>
-              <Typography sx={profileMetaSx}><WorkOutlineOutlined aria-hidden />{selected.person.role} · {tv("agency")} {agency.city}</Typography>
-              <RatingSummary centered global={scores[0]} controle={scores[1]} />
+              <ProfileLines centered>
+                <InfoLine icon={<WorkOutlineOutlined />}>{selected.person.role} · {tv("agency")} {agency.city}</InfoLine>
+                <RatingSummary global={scores[0]} controle={scores[1]} />
+              </ProfileLines>
             </ProfileCard>
             <Typography component="h3" sx={{ fontSize: 18, fontWeight: 600, color: tokens.bleuFonce }}>{t("recentReviews")}</Typography>
             {!recent.length && (

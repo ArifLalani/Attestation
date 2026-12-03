@@ -20,36 +20,50 @@ import { tokens } from "@/theme/theme";
 
 type Score = { average: number | null; count: number };
 
-/** A grey details line under the name: an outlined 15 px icon, then the text. */
-export const profileMetaSx = { display: "flex", alignItems: "flex-start", gap: "5px", fontSize: 13, color: tokens.gris, lineHeight: 1.4, "& svg": { fontSize: 15, flexShrink: 0, mt: "2px" } } as const;
-
-/** One score of the rating summary: the review type's icon, the score, its stars, then what it counts. */
-function SummaryLine({ score, controlled }: { score: Score; controlled: boolean }) {
-  const color = controlled ? tokens.vertOs : tokens.bleuFonce;
+/**
+ * A line of the card under the name (2026-12-03): an 18 px icon, then 14 px text. Every line is built the same way
+ * (details, the two scores, the status) so the icons sit in one column and the text in another.
+ */
+export function InfoLine({ icon, children, color = tokens.gris, nowrap = false }: { icon: ReactNode; children: ReactNode; color?: string; nowrap?: boolean }) {
   return (
-    <Box sx={{ display: "flex", alignItems: "center", gap: 0.75, flexShrink: 0, whiteSpace: "nowrap", color }}>
-      <FigmaIcon name={controlled ? "rv-controle" : "rv-all"} size={18} />
-      <Box component="span" sx={{ fontSize: 16, fontWeight: 700 }}>{score.average !== null ? formatScore(score.average) : "—"}</Box>
+    <Box sx={{ display: "flex", alignItems: "flex-start", gap: 1, fontSize: 14, lineHeight: "20px", color, textAlign: "left", ...(nowrap && { whiteSpace: "nowrap" }) }}>
+      <Box component="span" aria-hidden sx={{ width: 18, height: 20, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center", "& svg": { fontSize: 18 } }}>{icon}</Box>
+      <Box component="span" sx={{ minWidth: 0, display: "flex", alignItems: "center", flexWrap: "wrap", columnGap: 0.75 }}>{children}</Box>
+    </Box>
+  );
+}
+
+/** The lines under the name, together: left-aligned, and centred as a block on phones when the card is centred. */
+export function ProfileLines({ children, centered = false }: { children: ReactNode; centered?: boolean }) {
+  return (
+    <Box sx={{ display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 0.75, mt: 0.5, alignSelf: centered ? { xs: "center", md: "flex-start" } : "stretch" }}>
+      {children}
+    </Box>
+  );
+}
+
+/** One score: the review type's icon, then the score, its stars and what it counts, all in the 14 px text. */
+function ScoreLine({ score, controlled }: { score: Score; controlled: boolean }) {
+  return (
+    <InfoLine nowrap color={controlled ? tokens.vertOs : tokens.bleuFonce} icon={<FigmaIcon name={controlled ? "rv-controle" : "rv-all"} size={18} />}>
+      <Box component="span" sx={{ fontWeight: 700 }}>{score.average !== null ? formatScore(score.average) : "—"}</Box>
       {score.average !== null && (
         <Rating value={displayScore(score.average)} precision={0.1} readOnly aria-hidden icon={<StarRounded fontSize="inherit" />} emptyIcon={<StarRounded fontSize="inherit" />} sx={{ fontSize: 16, "& .MuiRating-iconFilled": { color: tokens.rating }, "& .MuiRating-iconEmpty": { color: "#8ea6ba", opacity: 0.48 } }} />
       )}
       <Box component="span" sx={{ fontWeight: controlled ? 500 : 400, color: controlled ? tokens.vertOs : tokens.gris }}>
         {controlled ? `${formatCount(score.count)} Avis Contrôlés` : `Tous les avis (${formatCount(score.count)})`}
       </Box>
-    </Box>
+    </InfoLine>
   );
 }
 
-/**
- * « [icon] 4,9 ★★★★★ Tous les avis (385) » and « [seal] 5,0 ★★★★★ 126 Avis Contrôlés », the same build for both.
- * One under the other, on desktop and phones. Not a link.
- */
-export function RatingSummary({ global, controle, centered = false }: { global: Score; controle: Score; centered?: boolean }) {
+/** « [icon] 4,9 ★★★★★ Tous les avis (385) » and « [seal] 5,0 ★★★★★ 126 Avis Contrôlés ». Text, not links. */
+export function RatingSummary({ global, controle }: { global: Score; controle: Score }) {
   return (
-    <Box sx={{ display: "flex", flexDirection: "column", alignItems: "flex-start", alignSelf: centered ? { xs: "center", md: "flex-start" } : undefined, gap: 0.5, mt: 0.5, fontSize: 14, lineHeight: 1.3 }}>
-      <SummaryLine score={global} controlled={false} />
-      <SummaryLine score={controle} controlled />
-    </Box>
+    <>
+      <ScoreLine score={global} controlled={false} />
+      <ScoreLine score={controle} controlled />
+    </>
   );
 }
 
