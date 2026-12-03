@@ -33,6 +33,31 @@ export function ContactPill({ href, icon, label, external = false }: { href: str
  * picture at full width, then the scores under a line.
  */
 export function HeaderCard({ media, round, name, meta, contact, scores }: { media: ReactNode; round: boolean; name: ReactNode; meta: ReactNode; contact?: ReactNode; scores: ReactNode }) {
+  // An agency (2026-12-03): the storefront fills the card's whole height on its left edge, wider than a portrait.
+  // Phones: it fills the left of the top part (name, sector, address); the contact, then the scores, under it.
+  if (!round) {
+    return (
+      <Box sx={{
+        borderRadius: "16px", overflow: "hidden", bgcolor: tokens.blanc, boxShadow: tokens.shadowCard,
+        display: "grid", alignItems: "center",
+        gridTemplateColumns: { xs: "112px minmax(0, 1fr)", md: "200px minmax(0, 1fr) 1px minmax(max-content, 230px)" },
+        gridTemplateAreas: {
+          xs: `"media who" "contact contact" "div div" "scores scores"`,
+          md: `"media who div scores" "media contact div scores"`,
+        },
+        columnGap: { xs: 1.75, md: 2.5 },
+      }}>
+        <Box sx={{ gridArea: "media", alignSelf: "stretch", position: "relative", minHeight: { xs: 112, md: 160 }, bgcolor: tokens.grisClair2 }}>{media}</Box>
+        <Box sx={{ gridArea: "who", alignSelf: { xs: "center", md: contact ? "end" : "center" }, minWidth: 0, display: "flex", flexDirection: "column", gap: 0.25, py: { xs: 1.5, md: 0 }, pt: { md: 2 }, pr: { xs: 1.5, md: 0 } }}>
+          <Typography component="div" sx={{ fontSize: 17, fontWeight: 600, lineHeight: 1.25, color: tokens.bleuFonce, overflowWrap: "anywhere" }}>{name}</Typography>
+          {meta}
+        </Box>
+        {contact && <Box sx={{ gridArea: "contact", alignSelf: { md: "start" }, minWidth: 0, px: { xs: 1.5, md: 0 }, pt: { xs: 1.5, md: 1.25 }, pb: { md: 2 } }}>{contact}</Box>}
+        <Box aria-hidden sx={{ gridArea: "div", alignSelf: "stretch", bgcolor: tokens.grisMoyen1, height: { xs: "1px", md: "auto" }, mx: { xs: 1.5, md: 0 }, mt: { xs: 1.5, md: 0 }, my: { md: 2 } }} />
+        <Box sx={{ gridArea: "scores", minWidth: 0, p: { xs: 1.5, md: 0 }, pt: { xs: 1, md: 0 }, pr: { md: 2 } }}>{scores}</Box>
+      </Box>
+    );
+  }
   return (
     <Box sx={{
       p: { xs: 1.5, md: 2 }, borderRadius: "16px", bgcolor: tokens.blanc, boxShadow: tokens.shadowCard,
