@@ -9,6 +9,9 @@ export interface TeamMemberSeed extends Collaborator {
 
 const social = { linkedin: "https://www.linkedin.com", instagram: "https://www.instagram.com", facebook: "https://www.facebook.com" };
 
+/** The women of the demo team (2026-12-03), for « Profil de la collaboratrice ». */
+const women = new Set(["alice-robert", "chloe-petit", "clara-girard", "emma-dubois", "ines-durand", "jade-roux", "juliette-martin", "louise-thomas", "sarah-morel", "zoe-bertrand"]);
+
 const member = (
   slug: string,
   name: string,
@@ -23,6 +26,7 @@ const member = (
   email: `${slug.replace("-", ".")}@lbi.fr`,
   photo: `/images/team/${slug}.${photoExt}`,
   socials: social,
+  gender: women.has(slug) ? "f" : "m",
   targetScore,
   products,
 });

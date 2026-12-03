@@ -14,7 +14,7 @@ import LinkedIn from "@mui/icons-material/LinkedIn";
 import { useTranslations } from "next-intl";
 import { useEffect, useMemo, useState } from "react";
 import { closeAllSheets } from "@/variants/finale/components/ui/sheetStack";
-import { ChipRow, CountChip, ListSearchBar, LoadMore, OneLineTitle, SheetTitle, sortList, useContinuousCount, type ListSort } from "@/variants/finale/components/ui/ListToolbar";
+import { ChipRow, CountChip, ListSearchBar, LoadMore, SheetTitle, sortList, useContinuousCount, type ListSort } from "@/variants/finale/components/ui/ListToolbar";
 import { ReportSheet } from "@/variants/finale/components/reviews/ReportSheet";
 import { ReviewCard } from "@/variants/finale/components/reviews/ReviewCard";
 import { CtaButton } from "@/variants/finale/components/ui/CtaButton";
@@ -38,6 +38,9 @@ const networks = [
   { key: "facebook", icon: <Facebook /> },
   { key: "linkedin", icon: <LinkedIn /> },
 ] as const;
+
+/** « collaboratrice » or « collaborateur »: the civility when known, else the job title (Négociatrice, Chargée…). */
+const isWoman = (person: Collaborator) => (person.gender ? person.gender === "f" : /(trice|ée|ère|euse|ive|ante|ente)\b/i.test(person.role));
 
 const focusSx = { "&.Mui-focusVisible": { outline: `2px solid ${tokens.bleu600}`, outlineOffset: 2 } } as const;
 
@@ -285,7 +288,7 @@ export function TeamSection() {
           setAllOpen(false);
           closeAllSheets();
         }}
-        title={<OneLineTitle title="Équipe" of={placeLabel(agency, Boolean(useCase?.group))} />}
+        title={selected && isWoman(selected.person) ? "Profil de la collaboratrice" : "Profil du collaborateur"}
         closeLabel={t("close")}
         dialogWidth={960}
       >

@@ -83,6 +83,8 @@ export interface Collaborator {
   /** Missing = initials avatar. */
   photo?: string;
   socials: { instagram?: string; facebook?: string; linkedin?: string };
+  /** Civility, for the wording (« Profil de la collaboratrice »). Missing: guessed from the job title, else masculine. */
+  gender?: "f" | "m";
 }
 
 /** Opening intervals per weekday, Monday first. Times are "HH:MM", Europe/Paris. */

@@ -387,8 +387,8 @@ function nestenn(): { agency: Agency; agencies: Agency[]; demo: Agency[] } {
 }
 
 /** Made-up people for a demo client outside real estate (the portraits are the demo's stock photos). */
-const person = (id: string, name: string, role: string, domain: string, photo: string): Collaborator => ({
-  id, name, role, email: `${id.replace("-", ".")}@${domain}`, photo: `/images/team/${photo}`, socials: { linkedin: "https://www.linkedin.com" },
+const person = (id: string, name: string, role: string, domain: string, photo: string, gender?: "f" | "m"): Collaborator => ({
+  id, name, role, email: `${id.replace("-", ".")}@${domain}`, photo: `/images/team/${photo}`, socials: { linkedin: "https://www.linkedin.com" }, gender,
 });
 
 /** Case 3 (2026-11-27): the one person of a one-person company, without a portrait (initials). */
@@ -399,7 +399,7 @@ const insuranceTeam: Collaborator[] = [
   person("sophie-paoli", "Sophie Paoli", "Agente générale", "segui-paoli.fr", "juliette-martin.jpg"),
   person("marc-segui", "Marc Segui", "Agent général", "segui-paoli.fr", "louis-michel.jpg"),
   person("thomas-lambert", "Thomas Lambert", "Conseiller en assurance", "segui-paoli.fr", "lucas-bernard.jpg"),
-  person("laura-ferri", "Laura Ferri", "Gestionnaire sinistres", "segui-paoli.fr", "ines-durand.jpg"),
+  person("laura-ferri", "Laura Ferri", "Gestionnaire sinistres", "segui-paoli.fr", "ines-durand.jpg", "f"),
 ];
 
 /** Case 4 (2026-11-27): a driving school's team, « Nos moniteurs ». */
