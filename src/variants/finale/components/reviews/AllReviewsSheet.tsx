@@ -22,7 +22,7 @@ import { ReviewQuickChips } from "./ReviewQuickChips";
  * the count and the active filters, shared with the page), as a continuous list loading 20 at a time.
  * Desktop: a wide side sheet (880 px, 2026-12-02: always, no expand button); phones: a sheet the whole height of the screen.
  */
-export function AllReviewsSheet({ open, onClose, onReport }: { open: boolean; onClose: () => void; onReport: (review: Review) => void }) {
+export function AllReviewsSheet({ open, onClose, onReport, onBack, backLabel }: { open: boolean; onClose: () => void; onReport: (review: Review) => void; onBack?: () => void; backLabel?: string }) {
   const t = useTranslations("Reviews");
   const { reviews, filters, setFilters, reviewSort, agency, team } = useCertificate();
   const { agencyName, useCase } = useCaseData();
@@ -53,8 +53,9 @@ export function AllReviewsSheet({ open, onClose, onReport }: { open: boolean; on
     </Box>
   );
 
+  // Opened from a profile (2026-12-03): over it, with a back arrow to it and the × that closes both.
   return (
-    <ResponsiveSheet open={open} onClose={onClose} title={title} closeLabel="Fermer" header={header} fullHeight under dialogWidth={960}>
+    <ResponsiveSheet open={open} onClose={onClose} title={title} closeLabel="Fermer" header={header} fullHeight under={!onBack} stacked={Boolean(onBack)} keepClose={Boolean(onBack)} onBack={onBack} backLabel={backLabel} dialogWidth={960}>
       <Box sx={{ p: { xs: 1.5, md: 2 }, display: "flex", flexDirection: "column", gap: { xs: 1, md: 1.5 }, bgcolor: tokens.grisClair1, minHeight: "100%" }}>
         {ready ? list.slice(0, count).map((review) => (
           <ReviewCard key={review.id} review={review} onReport={onReport} outlined inlineDetails />

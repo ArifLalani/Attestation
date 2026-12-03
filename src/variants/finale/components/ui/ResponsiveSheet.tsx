@@ -47,6 +47,8 @@ interface ResponsiveSheetProps {
   backLabel?: string;
   /** No close button: with `onBack`, for a sheet opened from another one (the arrow goes back to it). */
   hideClose?: boolean;
+  /** Over another sheet, keep the × too (2026-12-03, Tous les avis over a profile): the arrow goes back, the × closes both. */
+  keepClose?: boolean;
   /** Phones: the sheet takes the whole height (a long list, e.g. Tous les avis), not just what its content needs. */
   fullHeight?: boolean;
   /** Opened over another sheet of the same width (a summary from a list): no second dark backdrop. */
@@ -60,7 +62,7 @@ interface ResponsiveSheetProps {
  * From 900 px: a full-height side sheet from the right, over the page with a light backdrop, like the filters;
  * a small window under `anchorEl` when one is given (unless `side`).
  */
-export function ResponsiveSheet({ open, onClose, title, closeLabel, actions, header, footer, children, anchorEl, dropdownWidth = 420, dropdownAlign = "right", dialogWidth, side = false, subPage, leading, onBack, backLabel, hideClose = false, fullHeight = false, stacked = false, under = false }: ResponsiveSheetProps) {
+export function ResponsiveSheet({ open, onClose, title, closeLabel, actions, header, footer, children, anchorEl, dropdownWidth = 420, dropdownAlign = "right", dialogWidth, side = false, subPage, leading, onBack, backLabel, hideClose = false, keepClose = false, fullHeight = false, stacked = false, under = false }: ResponsiveSheetProps) {
   const desktop = useMediaQuery("(min-width:900px)", { noSsr: true });
   const titleId = useId();
   // Desktop: everything that used to be a centred window opens as a side sheet.
@@ -69,7 +71,7 @@ export function ResponsiveSheet({ open, onClose, title, closeLabel, actions, hea
   // Over another sheet (2026-11-30): only a back arrow, to the sheet under it; the X is on that first sheet.
   const { stacked: onTop, layer } = useSheetStack(open, onClose);
   const back = onBack ?? (onTop && !dropdown ? onClose : undefined);
-  const showClose = !hideClose && !(onTop && !dropdown);
+  const showClose = !hideClose && (keepClose || !(onTop && !dropdown));
   const close = onClose;
   // A dropdown may use the space between its button and the bottom of the window.
   const sub = sideSheet ? subPage : undefined;

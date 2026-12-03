@@ -45,9 +45,14 @@ export function ReviewsSection() {
   const { reviews, team, filters, setFilters, reviewSort, setReviewSort, panel, setPanel, panelAnchor } = useCertificate();
   const [reporting, setReporting] = useState<Review | null>(null);
   const [allOpen, setAllOpen] = useState(false);
+  // Opened from a sheet (2026-12-03, a profile's « Voir tous ses avis »): the back arrow returns to it, the × closes both.
+  const [from, setFrom] = useState<{ onBack: () => void; onClose: () => void; backLabel: string } | null>(null);
   // « Tous les avis » opened from elsewhere (2026-12-02: a team profile's scores and « Voir plus d’avis »).
   useEffect(() => {
-    const open = () => setAllOpen(true);
+    const open = (event: Event) => {
+      setFrom((event as CustomEvent).detail?.onBack ? (event as CustomEvent).detail : null);
+      setAllOpen(true);
+    };
     window.addEventListener("open-all-reviews", open);
     return () => window.removeEventListener("open-all-reviews", open);
   }, []);
@@ -123,7 +128,21 @@ export function ReviewsSection() {
         onChange={setReviewSort}
         groups={sortGroups.map((group) => ({ title: tv(`sortGroups.${group.key}`), options: group.sorts.map((value) => ({ value, label: tv(`sortShort.${value}`) })) }))}
       />
-      <AllReviewsSheet open={allOpen} onClose={() => setAllOpen(false)} onReport={setReporting} />
+      <AllReviewsSheet
+        open={allOpen}
+        onClose={() => {
+          setAllOpen(false);
+          from?.onClose();
+          setFrom(null);
+        }}
+        onBack={from ? () => {
+          setAllOpen(false);
+          from.onBack();
+          setFrom(null);
+        } : undefined}
+        backLabel={from?.backLabel}
+        onReport={setReporting}
+      />
       <ReportSheet review={reporting} onClose={() => setReporting(null)} />
     </Box>
   );

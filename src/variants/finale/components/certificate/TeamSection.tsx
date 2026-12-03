@@ -144,7 +144,7 @@ const teamButtonSx = { width: { md: "auto" }, minWidth: { md: 180 }, px: { md: 2
 export function TeamSection() {
   const t = useTranslations("Team");
   const tv = useTranslations("VarianteFinale.team");
-  const { team, reviews, agency, scoreView, setScoreCollaboratorId, setFilters, setReviewSort } = useCertificate();
+  const { team, reviews, agency, scoreView, scoreCollaboratorId, setScoreCollaboratorId, filters, setFilters, reviewSort, setReviewSort } = useCertificate();
   const { sector, useCase } = useCaseData();
   const [allOpen, setAllOpen] = useState(false);
   const [query, setQuery] = useState("");
@@ -195,15 +195,27 @@ export function TeamSection() {
   /** Each score opens « Tous les avis » on this person's reviews, in that view (all of them, or the controlled ones only). */
   const seeReviews = (view: "global" | "controle") => {
     if (!selected) return;
+    // 2026-12-03: « Tous les avis » opens over the profile, on this person's reviews. Its back arrow returns to the profile
+    // and puts the filters back as they were; its × closes everything (the person stays chosen, as before).
+    const before = { filters, reviewSort, scoreCollaboratorId };
     setFilters({ ...emptyFilters, collaboratorId: selected.person.id, type: view === "controle" ? "controle" : undefined });
     setScoreCollaboratorId(selected.person.id);
     setReviewSort("recent");
-    setSelectedId(undefined);
-    // The team sheet and any list the profile was opened from (Réputation, Filtres) close, and « Tous les avis » opens on
-    // this person's reviews (2026-12-02), instead of the 3 reviews on the page.
-    setAllOpen(false);
-    closeAllSheets();
-    window.dispatchEvent(new CustomEvent("open-all-reviews"));
+    window.dispatchEvent(new CustomEvent("open-all-reviews", {
+      detail: {
+        backLabel: `Retour au profil de ${selected.person.name}`,
+        onBack: () => {
+          setFilters(before.filters);
+          setReviewSort(before.reviewSort);
+          setScoreCollaboratorId(before.scoreCollaboratorId);
+        },
+        onClose: () => {
+          setSelectedId(undefined);
+          setAllOpen(false);
+          closeAllSheets();
+        },
+      },
+    }));
   };
 
   return (
