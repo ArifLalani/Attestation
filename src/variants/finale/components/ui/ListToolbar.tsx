@@ -293,3 +293,10 @@ export function SheetTitle({ title, of }: { title: string; of: string }) {
     </Box>
   );
 }
+
+/** « Agence de … », « Collaborateur de … » (2026-12-03): one line, 16 px on phones, « … » if still too long. */
+export function OneLineTitle({ children }: { children: string }) {
+  return (
+    <Box component="span" title={children} sx={{ display: "block", fontSize: { xs: 16, md: 20 }, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{children}</Box>
+  );
+}

@@ -28,7 +28,7 @@ import ScheduleOutlined from "@mui/icons-material/ScheduleOutlined";
 import DirectionsOutlined from "@mui/icons-material/DirectionsOutlined";
 import PhoneOutlined from "@mui/icons-material/PhoneOutlined";
 import PlaceOutlined from "@mui/icons-material/PlaceOutlined";
-import { ChipRow, CountChip, ListSearchBar, LoadMore, SheetTitle, StickyListTop, sortList, useContinuousCount, type ListSort } from "@/variants/finale/components/ui/ListToolbar";
+import { ChipRow, CountChip, ListSearchBar, LoadMore, OneLineTitle, SheetTitle, StickyListTop, sortList, useContinuousCount, type ListSort } from "@/variants/finale/components/ui/ListToolbar";
 import { CardTitle } from "./ReputationCard";
 import { Chevron } from "@/variants/finale/components/ui/Chevron";
 
@@ -354,7 +354,7 @@ export function GroupAgencies({ listMode, onListModeChange }: { listMode: Agency
         side
         open={Boolean(open)}
         onClose={closeSheet}
-        title={<SheetTitle title="Les agences" of={agency.name} />}
+        title={<OneLineTitle>{`Agence de ${agency.name}`}</OneLineTitle>}
         closeLabel="Fermer"
         stacked={allOpen}
         onBack={allOpen ? () => setOpenId(undefined) : undefined}

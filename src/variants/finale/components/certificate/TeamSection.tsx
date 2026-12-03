@@ -14,7 +14,7 @@ import LinkedIn from "@mui/icons-material/LinkedIn";
 import { useTranslations } from "next-intl";
 import { useEffect, useMemo, useState } from "react";
 import { closeAllSheets } from "@/variants/finale/components/ui/sheetStack";
-import { ChipRow, CountChip, ListSearchBar, LoadMore, SheetTitle, sortList, useContinuousCount, type ListSort } from "@/variants/finale/components/ui/ListToolbar";
+import { ChipRow, CountChip, ListSearchBar, LoadMore, OneLineTitle, SheetTitle, sortList, useContinuousCount, type ListSort } from "@/variants/finale/components/ui/ListToolbar";
 import { ReportSheet } from "@/variants/finale/components/reviews/ReportSheet";
 import { ReviewCard } from "@/variants/finale/components/reviews/ReviewCard";
 import { CtaButton } from "@/variants/finale/components/ui/CtaButton";
@@ -287,7 +287,7 @@ export function TeamSection() {
         stacked={allOpen}
         onBack={allOpen ? () => setSelectedId(undefined) : undefined}
         backLabel="Retour à l’équipe"
-        title={<SheetTitle title="Collaborateur" of={placeLabel(agency, Boolean(useCase?.group))} />}
+        title={<OneLineTitle>{`Collaborateur de ${placeLabel(agency, Boolean(useCase?.group))}`}</OneLineTitle>}
         closeLabel={t("close")}
         dialogWidth={960}
       >
