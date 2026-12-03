@@ -294,9 +294,15 @@ export function SheetTitle({ title, of }: { title: string; of: string }) {
   );
 }
 
-/** « Agence de … », « Collaborateur de … » (2026-12-03): one line, 16 px on phones, « … » if still too long. */
-export function OneLineTitle({ children }: { children: string }) {
+/**
+ * « Agence de … », « Collaborateur de … » (2026-12-03): the title, then « de … » in the small grey of the list titles, on
+ * one line; « … » if it is too long.
+ */
+export function OneLineTitle({ title, of }: { title: string; of: string }) {
   return (
-    <Box component="span" title={children} sx={{ display: "block", fontSize: { xs: 16, md: 20 }, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{children}</Box>
+    <Box component="span" title={`${title} de ${of}`} sx={{ display: "block", fontSize: { xs: 18, md: 20 }, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+      {title}
+      <Box component="span" sx={{ fontSize: 13, fontWeight: 500, color: tokens.gris }}> de {of}</Box>
+    </Box>
   );
 }
