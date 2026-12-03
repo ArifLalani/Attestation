@@ -1,7 +1,6 @@
 "use client";
 
 import Box from "@mui/material/Box";
-import Image from "next/image";
 import Rating from "@mui/material/Rating";
 import ButtonBase from "@mui/material/ButtonBase";
 import IconButton from "@mui/material/IconButton";
@@ -32,6 +31,7 @@ import { tokens } from "@/theme/theme";
 import { useCaseData, placeLabel } from "@/variants/finale/cases";
 import { emptyFilters, useCertificate } from "@/components/certificate/CertificateContext";
 import { CardTitle } from "./ReputationCard";
+import { ContactPill, HeaderCard, headerMetaSx } from "./HeaderCard";
 import { Chevron } from "@/variants/finale/components/ui/Chevron";
 import { RatingChip } from "@/variants/finale/components/ui/RatingChip";
 
@@ -43,9 +43,6 @@ const networks = [
 
 const focusSx = { "&.Mui-focusVisible": { outline: `2px solid ${tokens.bleu600}`, outlineOffset: 2 } } as const;
 
-/** A job or agency line in the profile: grey text with a 15 px outlined icon before it. */
-// Left-aligned, the icons in one column; a long job wraps under its own text, not under the icon.
-const profileMetaSx = { display: "flex", alignItems: "flex-start", gap: "4px", textAlign: "left", fontSize: 12.5, color: tokens.gris, lineHeight: 1.3, "& svg": { fontSize: 15, flexShrink: 0, mt: "1px" } } as const;
 
 /** Instagram, Facebook, LinkedIn in one dark blue (from option G). */
 function SocialLinks({ person }: { person: Collaborator }) {
@@ -287,73 +284,62 @@ export function TeamSection() {
       >
         {selected && (
           <Box sx={{ p: 2, display: "flex", flexDirection: "column", gap: 2.5 }}>
-            {/* The profile card in the layout of an agency's card (2026-12-03): a band on top (the agency's storefront, or a
-                light blue when it has no photo) with the portrait over its edge; under it the person on the left, a divider, the two scores on the right. */}
-            <Box sx={{ borderRadius: "16px", overflow: "hidden", bgcolor: tokens.blanc, boxShadow: tokens.shadowCard }}>
-              <Box sx={{ position: "relative", height: { xs: 96, md: 140 }, bgcolor: tokens.bleu10, background: `linear-gradient(120deg, ${tokens.bleu10}, rgba(67, 182, 163, 0.16))` }}>
-                {agency.coverPhoto && <Image src={agency.coverPhoto} alt="" fill sizes="(min-width: 900px) 930px, 100vw" style={{ objectFit: "cover" }} />}
-              </Box>
-            <Box sx={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr) 1px minmax(max-content, 1fr)", alignItems: "end", columnGap: 1.5, p: 1.5, pt: 0 }}>
-              <Box sx={{ display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 0.25, minWidth: 0 }}>
-                <Box sx={{ mt: "-44px", mb: 0.5, borderRadius: "50%", p: "3px", bgcolor: tokens.blanc, boxShadow: "0 2px 8px rgba(4, 27, 68, 0.16)", position: "relative" }}>
-                  <StaffAvatar person={selected.person} size={88} />
+            {/* 2026-12-03 (option B): the same top card as an agency's sheet. The portrait with the job, the agency and the
+                contact beside it (the e-mail, then the networks under it on desktop); the two scores on the right (under it on phones). */}
+            <HeaderCard
+              round
+              media={<StaffAvatar person={selected.person} size={96} />}
+              name={selected.person.name}
+              meta={
+                <>
+                  <Typography sx={headerMetaSx}><WorkOutlineOutlined aria-hidden />{selected.person.role}</Typography>
+                  <Typography sx={headerMetaSx}><PlaceOutlined aria-hidden />{tv("agency")} {agency.city}</Typography>
+                </>
+              }
+              contact={
+                <Box sx={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 1, "& > .socials": { flexBasis: { md: "100%" }, ml: { md: -1 } }, "& > .socials > div": { justifyContent: "flex-start" } }}>
+                  <ContactPill href={`mailto:${selected.person.email}`} icon={<EmailOutlined />} label={selected.person.email} />
+                  <Box className="socials"><SocialLinks person={selected.person} /></Box>
                 </Box>
-                <Typography sx={{ fontSize: 17, fontWeight: 600, lineHeight: 1.2, color: tokens.bleuFonce }}>{selected.person.name}</Typography>
-                {/* The job, then the agency, each with its outlined icon (briefcase, map pin as in Nos agences); the scores on the right carry the numbers of reviews. */}
-                <Box sx={{ maxWidth: "100%", display: "flex", flexDirection: "column", gap: 0.25 }}>
-                  <Typography sx={profileMetaSx}><WorkOutlineOutlined aria-hidden />{selected.person.role}</Typography>
-                  <Typography sx={profileMetaSx}><PlaceOutlined aria-hidden />{tv("agency")} {agency.city}</Typography>
+              }
+              scores={
+                <Box component="dl" sx={{ m: 0, display: "flex", flexDirection: "column", gap: 0.5, minWidth: 0 }}>
+                  {[
+                    // Avis Contrôlés in the green of the Réputation display.
+                    ...scores.map(({ view, average, count }) => ({ key: view, view: count > 0 ? view : undefined, count, label: `${tr(`views.${view}`)} (${formatCount(count)})`, value: average !== null ? <>{formatScore(average)}<Rating value={displayScore(average)} precision={0.1} readOnly aria-hidden icon={<StarRounded fontSize="inherit" />} emptyIcon={<StarRounded fontSize="inherit" />} sx={{ ml: 0.5, fontSize: 16, "& .MuiRating-iconFilled": { color: tokens.rating }, "& .MuiRating-iconEmpty": { color: "#8ea6ba", opacity: 0.48 } }} /></> : "—", color: view === "controle" ? tokens.vertOs : undefined }))
+                  ].map((stat, index, stats) => {
+                    // The score of the view chosen in the Réputation tabs is highlighted (blue for all reviews, green for controlled ones).
+                    const current = stat.key === scoreView;
+                    const lineAbove = index > 0 && !current && stats[index - 1].key !== scoreView;
+                    return (
+                    <Box key={stat.key} sx={{
+                      position: "relative", display: "flex", flexDirection: "column-reverse", py: 1.25, px: 1, pr: stat.view ? 3 : 1,
+                      borderRadius: current ? "10px" : 0, border: "1px solid transparent", borderTopColor: lineAbove ? tokens.grisMoyen1 : "transparent",
+                      ...(current && { bgcolor: stat.key === "controle" ? tokens.successLight2 : tokens.bleu10, borderColor: stat.key === "controle" ? "#b8e6d3" : "rgba(44, 149, 255, 0.25)" }),
+                      transition: "background-color 200ms ease, border-color 200ms ease",
+                      "&:hover .chevron": { transform: "translateX(2px)" },
+                    }}>
+                      {/* The two scores open these reviews on the page: the whole row is the button. */}
+                      {stat.view && (
+                        <>
+                          <ButtonBase
+                            onClick={() => seeReviews(stat.view!)}
+                            aria-label={t("seeViewReviews", { view: tr(`views.${stat.view}`), count: formatCount(stat.count), name: selected.person.name })}
+                            sx={{ position: "absolute", inset: 0, borderRadius: "8px", "&:hover": { bgcolor: "rgba(44, 149, 255, 0.06)" }, ...focusSx }}
+                          />
+                          <Chevron sx={{ position: "absolute", right: 2, top: "50%", mt: "-8px", pointerEvents: "none", transition: "transform 150ms ease" }} />
+                        </>
+                      )}
+                      <Typography component="dt" sx={{ pointerEvents: "none", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", fontSize: 12, fontWeight: 600, color: stat.color ?? tokens.gris }}>
+                        {stat.label}
+                      </Typography>
+                      <Box component="dd" sx={{ pointerEvents: "none", m: 0, display: "flex", alignItems: "center", gap: 0.25, fontSize: 20, fontWeight: 700, lineHeight: 1.2, color: stat.color ?? tokens.bleuFonce }}>{stat.value}</Box>
+                    </Box>
+                    );
+                  })}
                 </Box>
-              </Box>
-              <Box aria-hidden sx={{ alignSelf: "stretch", mt: 1.5, bgcolor: tokens.grisMoyen1 }} />
-              <Box component="dl" sx={{ mt: 1.5, mb: 0, mx: 0, display: "flex", flexDirection: "column", gap: 0.5, minWidth: 0 }}>
-                {[
-                  // Avis Contrôlés in the green of the Réputation display.
-                  ...scores.map(({ view, average, count }) => ({ key: view, view: count > 0 ? view : undefined, count, label: `${tr(`views.${view}`)} (${formatCount(count)})`, value: average !== null ? <>{formatScore(average)}<Rating value={displayScore(average)} precision={0.1} readOnly aria-hidden icon={<StarRounded fontSize="inherit" />} emptyIcon={<StarRounded fontSize="inherit" />} sx={{ ml: 0.5, fontSize: 16, "& .MuiRating-iconFilled": { color: tokens.rating }, "& .MuiRating-iconEmpty": { color: "#8ea6ba", opacity: 0.48 } }} /></> : "—", color: view === "controle" ? tokens.vertOs : undefined }))
-                ].map((stat, index, stats) => {
-                  // The score of the view chosen in the Réputation tabs is highlighted (blue for all reviews, green for controlled ones).
-                  const current = stat.key === scoreView;
-                  const lineAbove = index > 0 && !current && stats[index - 1].key !== scoreView;
-                  return (
-                  <Box key={stat.key} sx={{
-                    position: "relative", display: "flex", flexDirection: "column-reverse", py: 1.25, px: 1, pr: stat.view ? 3 : 1,
-                    borderRadius: current ? "10px" : 0, border: "1px solid transparent", borderTopColor: lineAbove ? tokens.grisMoyen1 : "transparent",
-                    ...(current && { bgcolor: stat.key === "controle" ? tokens.successLight2 : tokens.bleu10, borderColor: stat.key === "controle" ? "#b8e6d3" : "rgba(44, 149, 255, 0.25)" }),
-                    transition: "background-color 200ms ease, border-color 200ms ease",
-                    "&:hover .chevron": { transform: "translateX(2px)" },
-                  }}>
-                    {/* The two scores open these reviews on the page: the whole row is the button. */}
-                    {stat.view && (
-                      <>
-                        <ButtonBase
-                          onClick={() => seeReviews(stat.view!)}
-                          aria-label={t("seeViewReviews", { view: tr(`views.${stat.view}`), count: formatCount(stat.count), name: selected.person.name })}
-                          sx={{ position: "absolute", inset: 0, borderRadius: "8px", "&:hover": { bgcolor: "rgba(44, 149, 255, 0.06)" }, ...focusSx }}
-                        />
-                        <Chevron sx={{ position: "absolute", right: 2, top: "50%", mt: "-8px", pointerEvents: "none", transition: "transform 150ms ease" }} />
-                      </>
-                    )}
-                    <Typography component="dt" sx={{ pointerEvents: "none", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", fontSize: 12, fontWeight: 600, color: stat.color ?? tokens.gris }}>
-                      {stat.label}
-                    </Typography>
-                    <Box component="dd" sx={{ pointerEvents: "none", m: 0, display: "flex", alignItems: "center", gap: 0.25, fontSize: 20, fontWeight: 700, lineHeight: 1.2, color: stat.color ?? tokens.bleuFonce }}>{stat.value}</Box>
-                  </Box>
-                  );
-                })}
-              </Box>
-            </Box>
-            </Box>
-            <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 1 }}>
-              <ButtonBase
-                component="a"
-                href={`mailto:${selected.person.email}`}
-                sx={{ maxWidth: "100%", height: 40, gap: 1, px: 1.75, borderRadius: "8px", bgcolor: tokens.bleu10, color: tokens.bleuFonce, fontFamily: "inherit", fontSize: 14, fontWeight: 600, "&:hover": { bgcolor: tokens.bleu20 }, ...focusSx }}
-              >
-                <EmailOutlined sx={{ fontSize: 20 }} />
-                <Box component="span" sx={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{selected.person.email}</Box>
-              </ButtonBase>
-              <SocialLinks person={selected.person} />
-            </Box>
+              }
+            />
             <Box sx={{ borderTop: `1px solid ${tokens.grisMoyen1}` }} />
             <Typography component="h3" sx={{ fontSize: 18, fontWeight: 600, color: tokens.bleuFonce }}>{t("recentReviews")}</Typography>
             {!recent.length && (

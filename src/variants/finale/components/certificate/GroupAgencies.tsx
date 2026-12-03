@@ -23,7 +23,12 @@ import { ReviewCard } from "@/variants/finale/components/reviews/ReviewCard";
 import { CtaButton } from "@/variants/finale/components/ui/CtaButton";
 import { FigmaIcon } from "@/variants/finale/components/ui/FigmaIcon";
 import { ResponsiveSheet } from "@/variants/finale/components/ui/ResponsiveSheet";
-import { AgencyInfoLines } from "./AgencyLines";
+import { OpeningHours } from "./AgencyLines";
+import { ContactPill, HeaderCard, headerMetaSx } from "./HeaderCard";
+import DirectionsOutlined from "@mui/icons-material/DirectionsOutlined";
+import PhoneOutlined from "@mui/icons-material/PhoneOutlined";
+import PlaceOutlined from "@mui/icons-material/PlaceOutlined";
+import StorefrontOutlined from "@mui/icons-material/StorefrontOutlined";
 import { ChipRow, CountChip, ListSearchBar, LoadMore, SheetTitle, StickyListTop, sortList, useContinuousCount, type ListSort } from "@/variants/finale/components/ui/ListToolbar";
 import { CardTitle } from "./ReputationCard";
 import { Chevron } from "@/variants/finale/components/ui/Chevron";
@@ -250,18 +255,25 @@ export function GroupAgencies({ listMode, onListModeChange }: { listMode: Agency
   );
   const details = open && (
     <Box sx={{ p: 2, display: "flex", flexDirection: "column", gap: 2 }}>
-      {/* The summary card: the storefront, the name and the city; then the two scores, as in a team profile. */}
-            <Box sx={{ borderRadius: "16px", overflow: "hidden", bgcolor: tokens.blanc, boxShadow: tokens.shadowCard }}>
-              <Box sx={{ position: "relative", aspectRatio: { xs: "16 / 9", md: "auto" }, height: { md: 260 }, bgcolor: tokens.grisClair2 }}>
-                <Image src={open.officePhoto} alt={`Devanture de ${open.name}`} fill sizes="(min-width: 900px) 930px, 100vw" style={{ objectFit: "cover" }} />
-                {isHeadOffice && <Box sx={{ position: "absolute", left: 10, top: 10 }}><HeadOfficeTag /></Box>}
-              </Box>
-              <Box sx={{ p: 1.5, display: "grid", gridTemplateColumns: "minmax(0, 1fr) 1px minmax(max-content, 1fr)", columnGap: 1.5, alignItems: "center" }}>
-                <Box sx={{ minWidth: 0 }}>
-                  <Typography sx={{ fontSize: 17, fontWeight: 600, lineHeight: 1.25, color: tokens.bleuFonce }}>{open.name}</Typography>
-                  <Typography sx={{ mt: 0.25, fontSize: 12.5, color: tokens.gris }}>{open.sector}</Typography>
-                </Box>
-                <Box aria-hidden sx={{ alignSelf: "stretch", bgcolor: tokens.grisMoyen1 }} />
+      {/* 2026-12-03 (option B): the same top card as Profil du collaborateur. The storefront (a rounded square), the
+          sector, the address, and the phone and Itinéraire beside it; the two scores on the right (under it on phones). */}
+      <HeaderCard
+        round={false}
+        media={<Image src={open.officePhoto} alt={`Devanture de ${open.name}`} fill sizes="200px" style={{ objectFit: "cover" }} />}
+        name={<>{open.name}{isHeadOffice && <Box component="span" sx={{ ml: 0.75, verticalAlign: "middle", display: "inline-flex" }}><HeadOfficeTag /></Box>}</>}
+        meta={
+          <>
+            <Typography sx={headerMetaSx}><StorefrontOutlined aria-hidden />{open.sector}</Typography>
+            <Typography sx={headerMetaSx}><PlaceOutlined aria-hidden />{open.address.replace(/, France$/, "")}</Typography>
+          </>
+        }
+        contact={
+          <Box sx={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 1 }}>
+            <ContactPill href={`tel:${open.phone.replace(/\s/g, "")}`} icon={<PhoneOutlined />} label={open.phone} />
+            <ContactPill href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(open.address)}`} external icon={<DirectionsOutlined />} label="Itinéraire" />
+          </Box>
+        }
+        scores={
                 <Box component="dl" sx={{ m: 0, display: "flex", flexDirection: "column", gap: 0.5 }}>
                   {openScores.map(({ view, average, count }) => {
                     const color = view === "controle" ? tokens.vertOs : tokens.bleuFonce;
@@ -281,13 +293,13 @@ export function GroupAgencies({ listMode, onListModeChange }: { listMode: Agency
                     );
                   })}
                 </Box>
-              </Box>
-            </Box>
+        }
+      />
       {/* Its own page (placeholder until the agency pages exist); the head office is this page. */}
             {page && <CtaButton href={page}>Voir la page de l’agence</CtaButton>}
-      {/* The lines of Notre agence: the address, the hours (open under the line), Appeler, Itinéraire. */}
+      {/* The hours, open under their line (the address, the phone and Itinéraire are in the card). */}
       <Box>
-        <AgencyInfoLines agency={open} inlineHours />
+        <OpeningHours key={`hours-${open.id}`} agency={open} inline />
       </Box>
       <Box sx={{ borderTop: `1px solid ${tokens.grisMoyen1}` }} />
             <Typography component="h3" sx={{ fontSize: 18, fontWeight: 600, color: tokens.bleuFonce }}>Avis récents</Typography>
