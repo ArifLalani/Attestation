@@ -51,13 +51,13 @@ function ScoreLine({ score, controlled }: { score: Score; controlled: boolean })
         <Rating value={displayScore(score.average)} precision={0.1} readOnly aria-hidden icon={<StarRounded fontSize="inherit" />} emptyIcon={<StarRounded fontSize="inherit" />} sx={{ fontSize: 16, "& .MuiRating-iconFilled": { color: tokens.rating }, "& .MuiRating-iconEmpty": { color: "#8ea6ba", opacity: 0.48 } }} />
       )}
       <Box component="span" sx={{ fontWeight: controlled ? 500 : 400, color: controlled ? tokens.vertOs : tokens.gris }}>
-        {controlled ? `${formatCount(score.count)} Avis Contrôlés` : `Tous les avis (${formatCount(score.count)})`}
+        {controlled ? `Avis Contrôlés (${formatCount(score.count)})` : `Tous les avis (${formatCount(score.count)})`}
       </Box>
     </InfoLine>
   );
 }
 
-/** « [icon] 4,9 ★★★★★ Tous les avis (385) » and « [seal] 5,0 ★★★★★ 126 Avis Contrôlés ». Text, not links. */
+/** « [icon] 4,9 ★★★★★ Tous les avis (385) » and « [seal] 5,0 ★★★★★ Avis Contrôlés (126) ». Text, not links. */
 export function RatingSummary({ global, controle }: { global: Score; controle: Score }) {
   return (
     <>
