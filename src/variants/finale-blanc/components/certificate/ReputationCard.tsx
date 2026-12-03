@@ -209,9 +209,6 @@ export function ReputationCard({ agencyOpen, onOpenAgencies }: { agencyOpen: boo
     // 2026-12-02: the page keeps its 3 latest reviews; these open in « Tous les avis ».
     window.dispatchEvent(new CustomEvent("open-all-reviews"));
   };
-  const scoreBoxBackground = controle
-    ? "linear-gradient(120deg, rgba(67, 182, 163, 0.01) 0%, rgba(38, 128, 112, 0.10) 100%)"
-    : "linear-gradient(120deg, rgba(44, 149, 255, 0.01) 0%, rgba(26, 89, 153, 0.10) 100%)";
 
   return (
     <Box component="section" id="note" aria-labelledby="reputation-heading" sx={{ ...cardSx, scrollMarginTop: `calc(var(--certificate-header-height, ${tokens.headerHeight}px) + 16px)`, px: { xs: 1.5, md: 2 }, gap: { xs: 2, md: 3 } }}>
@@ -292,22 +289,19 @@ export function ReputationCard({ agencyOpen, onOpenAgencies }: { agencyOpen: boo
                 flexDirection: "column",
                 alignItems: "center",
                 justifyContent: "center",
-                gap: 1,
-                px: 1.5,
-                py: 2.5,
-                borderRadius: "12px",
-                border: `1px solid ${tokens.grisMoyen1}`,
-                background: scoreBoxBackground,
+                gap: 0.5,
+                px: 0,
+                py: { xs: 1, md: 0 },
                 textAlign: "center",
               }}
             >
               <Box sx={{ display: "flex", alignItems: "center", gap: { xs: 1, sm: 2 } }}>
-                <Laurel side="left" color={ink} height={96} />
+                <Laurel side="left" color={ink} height={76} />
                 <Box sx={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 1.5 }}>
                   <ScoreNumber value={summary.average!} color={ink} />
                   <Rating value={summary.average} precision={0.1} readOnly aria-label={t("scoreAria", { score: formatScore(summary.average!) })} sx={{ fontSize: 24 }} />
                 </Box>
-                <Laurel side="right" color={ink} height={96} />
+                <Laurel side="right" color={ink} height={76} />
               </Box>
               <Typography component="p" sx={{ mt: 0.5, fontSize: { xs: 20, md: 22 }, fontWeight: 600, lineHeight: 1.2, letterSpacing: "-0.02em", color: tokens.bleuFonce }}>
                 {t(`heading.${headingFor(summary.average!)}`)}

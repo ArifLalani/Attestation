@@ -81,7 +81,7 @@ export function ReviewsSection() {
     <Box component="section" aria-labelledby="reviews-heading" sx={{ ...cardSx, display: "flex", flexDirection: "column" }}>
       {/* One white Avis card (2026-12-02: a preview of the latest reviews): the title and a line saying which reviews these
           are, the 3 latest reviews, then « Voir tous les avis » and Déposer un avis. */}
-      <Box sx={{ px: { xs: 1.5, md: 3 }, pt: { xs: 1.5, md: 3 }, display: "flex", flexDirection: "column", gap: 1 }}>
+      <Box sx={{ px: 0, pt: 0, display: "flex", flexDirection: "column", gap: 1 }}>
         {/* Desktop (2026-12-03): « Demander à déposer un avis » back at the top, on the right of the title. */}
         <Box sx={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 2 }}>
           <CardTitle id="reviews-heading" eyebrow={t("eyebrow")} heading="Ce que nos clients disent en ce moment" />
@@ -119,7 +119,7 @@ export function ReviewsSection() {
       </Box>
 
       {/* Then the reviews, each an outlined card close to the edges (8 px on phones, 16 px on desktop), and Afficher plus / moins. */}
-      <Box sx={{ p: { xs: 1.5, md: 2 }, display: "flex", flexDirection: "column", gap: { xs: 1, md: 1.5 } }}>
+      <Box sx={{ px: 0, pt: { xs: 2, md: 3 }, pb: 0, display: "flex", flexDirection: "column", gap: { xs: 1, md: 1.5 } }}>
         {list.slice(0, PAGE_SIZE).map((review) => (
           <ReviewCard key={review.id} review={review} onReport={setReporting} outlined inlineDetails />
         ))}
