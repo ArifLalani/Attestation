@@ -1,0 +1,76 @@
+"use client";
+
+import Box from "@mui/material/Box";
+import Link from "@mui/material/Link";
+import Typography from "@mui/material/Typography";
+import SearchOff from "@mui/icons-material/SearchOff";
+import { useTranslations } from "next-intl";
+import { useEffect, useMemo, useState } from "react";
+import { emptyFilters, useCertificate } from "@/components/certificate/CertificateContext";
+import type { Review } from "@/data/types";
+import { applyFilters, sortReviews } from "@/lib/reviewFilters";
+import { tokens } from "@/theme/theme";
+import { LoadMore, OneLineTitle, useContinuousCount } from "@/variants/finale-blanc/components/ui/ListToolbar";
+import { ResponsiveSheet } from "@/variants/finale-blanc/components/ui/ResponsiveSheet";
+import { placeLabel, useCaseData } from "@/variants/finale-blanc/cases";
+import { ReviewCard } from "./ReviewCard";
+import { ReviewFilterSummary, ReviewSearchBar } from "./ReviewToolbar";
+import { ReviewQuickChips } from "./ReviewQuickChips";
+
+/**
+ * « Tous les avis » (2026-11-30): every review in one sheet, under the same bar as the section (search, Filtres, the sort,
+ * the count and the active filters, shared with the page), as a continuous list loading 20 at a time.
+ * Desktop: a wide side sheet (880 px, 2026-12-02: always, no expand button); phones: a sheet the whole height of the screen.
+ */
+export function AllReviewsSheet({ open, onClose, onReport, onBack, backLabel }: { open: boolean; onClose: () => void; onReport: (review: Review) => void; onBack?: () => void; backLabel?: string }) {
+  const t = useTranslations("Reviews");
+  const { reviews, filters, setFilters, reviewSort, agency, team } = useCertificate();
+  const { agencyName, useCase } = useCaseData();
+  // Whose reviews (2026-11-30): the company, or the person and/or the group's agency chosen in the filters.
+  const person = team.find((member) => member.id === filters.collaboratorId)?.name;
+  const place = filters.agencyId ? agencyName(filters.agencyId) : undefined;
+  const whose = [person, place ?? placeLabel(agency, Boolean(useCase?.group))].filter(Boolean).join(" · ");
+  // Like every sheet title (2026-12-03): « Tous les avis », then « de … » under it in the small grey.
+  const title = <OneLineTitle title="Tous les avis" of={whose} />;
+  const list = useMemo(() => sortReviews(applyFilters(reviews, filters), reviewSort), [reviews, filters, reviewSort]);
+  // The reviews are drawn once the sheet has slid in (2026-11-30): drawing 20 cards at once would stop the slide.
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    const timer = window.setTimeout(() => setReady(open), open ? 340 : 360);
+    return () => window.clearTimeout(timer);
+  }, [open]);
+  const [count, more] = useContinuousCount(`${open}|${JSON.stringify(filters)}|${reviewSort}`);
+
+  const header = (
+    <Box sx={{ px: 2, pt: 1.5, pb: 1, display: "flex", flexDirection: "column", gap: 1, borderBottom: `1px solid ${tokens.grisMoyen1}`, flexShrink: 0 }}>
+      <ReviewSearchBar compact />
+      <ReviewQuickChips />
+      <ReviewFilterSummary plain />
+    </Box>
+  );
+
+  // Opened from a profile (2026-12-03): over it, with a back arrow to it and the × that closes both.
+  return (
+    <ResponsiveSheet open={open} onClose={onClose} title={title} closeLabel="Fermer" header={header} fullHeight under={!onBack} stacked={Boolean(onBack)} keepClose={Boolean(onBack)} onBack={onBack} backLabel={backLabel} dialogWidth={960}>
+      <Box sx={{ p: { xs: 1.5, md: 2 }, display: "flex", flexDirection: "column", gap: { xs: 1, md: 1.5 }, bgcolor: tokens.grisClair1, minHeight: "100%" }}>
+        {ready ? list.slice(0, count).map((review) => (
+          <ReviewCard key={review.id} review={review} onReport={onReport} outlined inlineDetails />
+        )) : [0, 1, 2].map((item) => (
+          <Box key={item} aria-hidden sx={{ height: 220, borderRadius: "16px", bgcolor: tokens.blanc, border: `1px solid ${tokens.grisMoyen1}` }} />
+        ))}
+        {!list.length && (
+          <Box sx={{ py: 5, px: 2, display: "flex", flexDirection: "column", alignItems: "center", gap: 1.5, textAlign: "center" }}>
+            <Box sx={{ width: 56, height: 56, borderRadius: "50%", bgcolor: tokens.bleu10, color: tokens.bleu600, display: "grid", placeItems: "center" }}>
+              <SearchOff />
+            </Box>
+            <Typography sx={{ fontSize: 15, color: tokens.gris }}>{t("empty")}</Typography>
+            <Link component="button" onClick={() => setFilters(emptyFilters)} sx={{ fontSize: 14, fontWeight: 600, color: tokens.bleu600 }}>
+              {t("clearFilters")}
+            </Link>
+          </Box>
+        )}
+        {ready && <LoadMore onMore={more} shown={Math.min(count, list.length)} total={list.length} noun="avis" allLabel="Tous les avis sont affichés" />}
+      </Box>
+    </ResponsiveSheet>
+  );
+}

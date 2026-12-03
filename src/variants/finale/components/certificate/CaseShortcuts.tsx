@@ -36,6 +36,20 @@ const caseList: [string, string, string][] = [
 const cases: Entry[] = caseList.map(([slug, title, detail], index) => ({ key: String.fromCharCode(65 + index), href: `${base}/cas/${slug}`, title, detail }));
 const all = [...mainStates, ...cases];
 
+/**
+ * 3 (2026-12-03): the same page in the other version, the normal one or the white one (no cards, the photo across the top).
+ * The agency stays the agency, the group the group, a case the same case.
+ */
+const otherVersion = (pathname: string) => pathname.includes("/variantes/finale-blanc/")
+  ? pathname.replace("/variantes/finale-blanc/", "/variantes/finale/")
+  : pathname.replace("/variantes/finale/", "/variantes/finale-blanc/");
+const versionEntry = (pathname: string): Entry => ({
+  key: "3",
+  href: otherVersion(pathname),
+  title: "Version blanche",
+  detail: "Le même certificat, sans cartes, sur fond blanc",
+});
+
 function Row({ entry, current, onPick }: { entry: Entry; current: boolean; onPick: () => void }) {
   return (
     <li>
@@ -66,6 +80,7 @@ export function CaseShortcuts() {
       const target = event.target as HTMLElement | null;
       if (target?.closest("input, textarea, select, [contenteditable='true']")) return;
       if (event.key === "?") { event.preventDefault(); setOpen(true); return; }
+      if (event.key === "3") { event.preventDefault(); setOpen(false); router.push(otherVersion(window.location.pathname) + window.location.hash); return; }
       const entry = all.find((item) => item.key === event.key.toUpperCase());
       if (!entry) return;
       event.preventDefault();
@@ -125,6 +140,7 @@ export function CaseShortcuts() {
         <Typography component="h3" sx={{ px: 2, pt: 1, pb: 0.5, fontSize: 13, fontWeight: 700, letterSpacing: "0.04em", textTransform: "uppercase", color: tokens.gris }}>États principaux</Typography>
         <Box component="ul" sx={{ listStyle: "none", m: 0, p: 0 }}>
           {mainStates.map((entry) => <Row key={entry.key} entry={entry} current={pathname === entry.href} onPick={() => go(entry.href)} />)}
+          <Row entry={versionEntry(pathname)} current={false} onPick={() => go(otherVersion(pathname))} />
         </Box>
         <Typography component="h3" sx={{ px: 2, pt: 2, pb: 0.5, fontSize: 13, fontWeight: 700, letterSpacing: "0.04em", textTransform: "uppercase", color: tokens.gris }}>Cas d’usage</Typography>
         <Box component="ul" sx={{ listStyle: "none", m: 0, p: 0 }}>
