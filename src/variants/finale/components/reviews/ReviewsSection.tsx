@@ -20,6 +20,8 @@ import { formatCount } from "@/lib/format";
 import { CardTitle } from "@/variants/finale/components/certificate/ReputationCard";
 import { ActiveChip } from "@/variants/finale/components/ui/FilterChip";
 import { StaffAvatar } from "@/variants/finale/components/ui/StaffAvatar";
+import { AgencyAvatar } from "@/variants/finale/components/certificate/AgencyChooser";
+import { useCaseData } from "@/variants/finale/cases";
 
 const endButtonSx = { width: { xs: "100%", sm: "auto" }, minWidth: { sm: 180 }, px: 2.5, bgcolor: tokens.blanc } as const;
 const PAGE_SIZE = 3;
@@ -59,9 +61,19 @@ export function ReviewsSection() {
   // The page always shows the 3 latest reviews (2026-12-02): the filters and the sort only change « Tous les avis ». One
   // exception: the person chosen in Réputation (or a profile) — then their 3 latest, their name in the line and their chip.
   const person = team.find((member) => member.id === filters.collaboratorId);
-  const list = useMemo(() => sortReviews(person ? reviews.filter((review) => review.collaboratorId === person.id) : reviews, "recent"), [reviews, person]);
+  // A group's agency chosen in Réputation (2026-12-03) works like a person: its 3 latest reviews, its name in the line, its chip.
+  const { agencyById, agencyName } = useCaseData();
+  const placeId = filters.agencyId;
+  const place = placeId ? agencyById(placeId) : undefined;
+  const placeLabel = placeId ? agencyName(placeId) ?? placeId : undefined;
+  const list = useMemo(
+    () => sortReviews(reviews.filter((review) => (!person || review.collaboratorId === person.id) && (!placeId || review.agencyId === placeId)), "recent"),
+    [reviews, person, placeId],
+  );
   const total = formatCount(list.length);
-  const of = person ? `${total} avis ${/^[aeiouyhàâéèêîïôû]/i.test(person.name) ? "d’" : "de "}${person.name}` : `${total} avis`;
+  const ofName = (name: string) => `${/^[aeiouyhàâéèêîïôû]/i.test(name) ? "d’" : "de "}${name}`;
+  const whose = [person?.name, placeLabel].filter(Boolean).join(" · ");
+  const of = whose ? `${total} avis ${ofName(whose)}` : `${total} avis`;
   const lead = list.length > PAGE_SIZE ? `Les ${PAGE_SIZE} derniers des ${of}, du plus récent au plus ancien.` : list.length > 1 ? `Les ${of}, du plus récent au plus ancien.` : "";
 
 
@@ -78,9 +90,10 @@ export function ReviewsSection() {
           </CtaButton>
         </Box>
         {lead && <Typography sx={{ fontSize: 14, lineHeight: 1.5, color: tokens.gris }}>{lead}</Typography>}
-        {person && (
-          <Box sx={{ display: "flex" }}>
+        {(person || placeLabel) && (
+          <Box sx={{ display: "flex", flexWrap: "wrap", gap: 1 }}>
             {/* The name opens their profile; the × goes back to every review (and to the whole team in Réputation). */}
+            {person && (
             <ActiveChip
               label={person.name}
               avatar={<StaffAvatar person={person} size={24} />}
@@ -89,6 +102,18 @@ export function ReviewsSection() {
               onOpen={() => window.dispatchEvent(new CustomEvent("open-collaborator", { detail: { id: person.id }, cancelable: true }))}
               openLabel={`Voir le profil de ${person.name}`}
             />
+            )}
+            {/* The agency: its name opens its sheet; the × goes back to every agency (in Réputation too). */}
+            {placeLabel && (
+              <ActiveChip
+                label={placeLabel}
+                avatar={<AgencyAvatar agency={place} network={!place} size={24} />}
+                onRemove={() => setFilters({ ...filters, agencyId: undefined })}
+                removeLabel={`Retirer le filtre ${placeLabel}`}
+                onOpen={place ? () => window.dispatchEvent(new CustomEvent("open-agency", { detail: { id: place.id }, cancelable: true })) : undefined}
+                openLabel={`Voir ${placeLabel}`}
+              />
+            )}
           </Box>
         )}
       </Box>
