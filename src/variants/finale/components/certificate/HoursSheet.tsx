@@ -5,15 +5,13 @@ import Link from "@mui/material/Link";
 import Typography from "@mui/material/Typography";
 import PlaceOutlined from "@mui/icons-material/PlaceOutlined";
 import { useTranslations } from "next-intl";
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import type { Agency } from "@/data/types";
-import { CtaButton } from "@/variants/finale/components/ui/CtaButton";
 import { ResponsiveSheet } from "@/variants/finale/components/ui/ResponsiveSheet";
 import { useNow } from "@/lib/hooks";
 import { isoDate, localDay, weekdayOf } from "@/lib/hours";
 import { specialDaysAround, upcomingSpecialDays, type SpecialDay } from "@/lib/specialHours";
 import { tokens } from "@/theme/theme";
-import { ContactSheet } from "./ContactSheet";
 import { OpenStatus } from "./OpenStatus";
 
 /** "jeudi 24 décembre" → "Jeudi 24 décembre" (a calendar day kept at noon UTC). */
@@ -50,7 +48,6 @@ const hoursCardSx = { p: 1.5, borderRadius: "12px" } as const;
 export function HoursSheet({ agency, open, onClose }: { agency: Agency; open: boolean; onClose: () => void }) {
   const t = useTranslations("Hours");
   const ta = useTranslations("Agencies");
-  const [contactOpen, setContactOpen] = useState(false);
   const now = useNow();
   const today = now ? localDay(now) : null;
   const todayWeekday = today ? weekdayOf(today) : -1;
@@ -61,17 +58,9 @@ export function HoursSheet({ agency, open, onClose }: { agency: Agency; open: bo
   return (
     <ResponsiveSheet
       open={open}
-      onClose={() => {
-        setContactOpen(false);
-        onClose();
-      }}
+      onClose={onClose}
       title={t("sheetTitle")}
       closeLabel={t("close")}
-      footer={
-        <Box sx={{ p: 2, borderTop: `1px solid ${tokens.grisMoyen1}`, flexShrink: 0, pb: "max(16px, env(safe-area-inset-bottom))" }}>
-          <CtaButton variant="secondary" icon={null} aria-haspopup="dialog" onClick={() => setContactOpen(true)}>{t("contact")}</CtaButton>
-        </Box>
-      }
     >
       <Box sx={{ p: 2, display: "flex", flexDirection: "column", gap: 2.5 }}>
         <Box sx={{ mt: -0.5 }}>
@@ -102,7 +91,6 @@ export function HoursSheet({ agency, open, onClose }: { agency: Agency; open: bo
 
         <HoursDetails agency={agency} />
       </Box>
-      <ContactSheet agency={agency} open={open && contactOpen} onClose={() => setContactOpen(false)} />
     </ResponsiveSheet>
   );
 }
