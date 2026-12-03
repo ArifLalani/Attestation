@@ -5,7 +5,7 @@ import ButtonBase from "@mui/material/ButtonBase";
 import Rating from "@mui/material/Rating";
 import Typography from "@mui/material/Typography";
 import StarRounded from "@mui/icons-material/StarRounded";
-import VerifiedRounded from "@mui/icons-material/VerifiedRounded";
+import { FigmaIcon } from "@/variants/finale/components/ui/FigmaIcon";
 import type { ReactNode } from "react";
 import { formatCount, formatScore } from "@/lib/format";
 import { displayScore } from "@/lib/scoring";
@@ -23,23 +23,32 @@ type Score = { average: number | null; count: number };
 /** A grey details line under the name: an outlined 15 px icon, then the text. */
 export const profileMetaSx = { display: "flex", alignItems: "flex-start", gap: "5px", fontSize: 13, color: tokens.gris, lineHeight: 1.4, "& svg": { fontSize: 15, flexShrink: 0, mt: "2px" } } as const;
 
-/** « 4,9 ★★★★★ 385 avis | ✓ 5,0 sur 126 Avis Contrôlés ». One line on desktop, two on phones. Not a link. */
+/** One score of the rating summary: the review type's icon, the score, its stars, then what it counts. */
+function SummaryLine({ score, controlled }: { score: Score; controlled: boolean }) {
+  const color = controlled ? tokens.vertOs : tokens.bleuFonce;
+  return (
+    <Box sx={{ display: "flex", alignItems: "center", gap: 0.75, flexShrink: 0, whiteSpace: "nowrap", color }}>
+      <FigmaIcon name={controlled ? "rv-controle" : "rv-all"} size={18} />
+      <Box component="span" sx={{ fontSize: 16, fontWeight: 700 }}>{score.average !== null ? formatScore(score.average) : "—"}</Box>
+      {score.average !== null && (
+        <Rating value={displayScore(score.average)} precision={0.1} readOnly aria-hidden icon={<StarRounded fontSize="inherit" />} emptyIcon={<StarRounded fontSize="inherit" />} sx={{ fontSize: 16, "& .MuiRating-iconFilled": { color: tokens.rating }, "& .MuiRating-iconEmpty": { color: "#8ea6ba", opacity: 0.48 } }} />
+      )}
+      <Box component="span" sx={{ fontWeight: controlled ? 500 : 400, color: controlled ? tokens.vertOs : tokens.gris }}>
+        {controlled ? `${formatCount(score.count)} Avis Contrôlés` : `Tous les avis (${formatCount(score.count)})`}
+      </Box>
+    </Box>
+  );
+}
+
+/**
+ * « [icon] 4,9 ★★★★★ Tous les avis (385) » and « [seal] 5,0 ★★★★★ 126 Avis Contrôlés », the same build for both.
+ * One under the other, on desktop and phones. Not a link.
+ */
 export function RatingSummary({ global, controle, centered = false }: { global: Score; controle: Score; centered?: boolean }) {
   return (
-    <Box sx={{ display: "flex", flexDirection: { xs: "column", md: "row" }, alignItems: { xs: centered ? "center" : "flex-start", md: "center" }, gap: { xs: 0.5, md: 1.25 }, mt: 0.5, fontSize: 14, lineHeight: 1.3 }}>
-      <Box sx={{ display: "flex", alignItems: "center", gap: 0.75 }}>
-        <Box component="span" sx={{ fontSize: 16, fontWeight: 700, color: tokens.bleuFonce }}>{global.average !== null ? formatScore(global.average) : "—"}</Box>
-        {global.average !== null && (
-          <Rating value={displayScore(global.average)} precision={0.1} readOnly aria-hidden icon={<StarRounded fontSize="inherit" />} emptyIcon={<StarRounded fontSize="inherit" />} sx={{ fontSize: 16, "& .MuiRating-iconFilled": { color: tokens.rating }, "& .MuiRating-iconEmpty": { color: "#8ea6ba", opacity: 0.48 } }} />
-        )}
-        <Box component="span" sx={{ color: tokens.gris }}>{formatCount(global.count)} avis</Box>
-      </Box>
-      <Box aria-hidden sx={{ display: { xs: "none", md: "block" }, width: "1px", height: 16, bgcolor: tokens.grisMoyen1 }} />
-      <Box sx={{ display: "flex", alignItems: "center", gap: 0.5, color: tokens.vertOs, fontWeight: 500 }}>
-        <VerifiedRounded aria-hidden sx={{ fontSize: 18 }} />
-        <Box component="span" sx={{ fontSize: 16, fontWeight: 700 }}>{controle.average !== null ? formatScore(controle.average) : "—"}</Box>
-        <span>sur {formatCount(controle.count)} Avis Contrôlés</span>
-      </Box>
+    <Box sx={{ display: "flex", flexDirection: "column", alignItems: "flex-start", alignSelf: centered ? { xs: "center", md: "flex-start" } : undefined, gap: 0.5, mt: 0.5, fontSize: 14, lineHeight: 1.3 }}>
+      <SummaryLine score={global} controlled={false} />
+      <SummaryLine score={controle} controlled />
     </Box>
   );
 }
