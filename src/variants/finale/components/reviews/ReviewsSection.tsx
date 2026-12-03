@@ -70,7 +70,13 @@ export function ReviewsSection() {
       {/* One white Avis card (2026-12-02: a preview of the latest reviews): the title and a line saying which reviews these
           are, the 3 latest reviews, then « Voir tous les avis » and Déposer un avis. */}
       <Box sx={{ px: { xs: 1.5, md: 3 }, pt: { xs: 1.5, md: 3 }, display: "flex", flexDirection: "column", gap: 1 }}>
-        <CardTitle id="reviews-heading" eyebrow={t("eyebrow")} heading="Ce que nos clients disent en ce moment" />
+        {/* Desktop (2026-12-03): « Demander à déposer un avis » back at the top, on the right of the title. */}
+        <Box sx={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 2 }}>
+          <CardTitle id="reviews-heading" eyebrow={t("eyebrow")} heading="Ce que nos clients disent en ce moment" />
+          <CtaButton onClick={() => setPanel("reviewRequest")} sx={{ display: { xs: "none", md: "inline-flex" }, width: "auto", flexShrink: 0, px: 2.5 }}>
+            {t("leaveReview")}
+          </CtaButton>
+        </Box>
         {lead && <Typography sx={{ fontSize: 14, lineHeight: 1.5, color: tokens.gris }}>{lead}</Typography>}
         {person && (
           <Box sx={{ display: "flex" }}>
@@ -111,7 +117,8 @@ export function ReviewsSection() {
               Voir tous les avis ({total})
             </CtaButton>
           )}
-          <CtaButton onClick={() => setPanel("reviewRequest")} sx={{ width: { xs: "100%", sm: "auto" }, px: 2.5 }}>
+          {/* Phones and tablets: at the foot, with Voir tous les avis. */}
+          <CtaButton onClick={() => setPanel("reviewRequest")} sx={{ display: { md: "none" }, width: { xs: "100%", sm: "auto" }, px: 2.5 }}>
             {t("leaveReview")}
           </CtaButton>
         </Box>
