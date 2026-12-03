@@ -356,7 +356,7 @@ export function GroupAgencies({ listMode, onListModeChange }: { listMode: Agency
         side
         open={Boolean(open)}
         onClose={closeSheet}
-        title={isHeadOffice ? "Siège" : "Agence"}
+        title={<SheetTitle title="Les agences" of={agency.name} />}
         closeLabel="Fermer"
         stacked={allOpen}
         onBack={allOpen ? () => setOpenId(undefined) : undefined}

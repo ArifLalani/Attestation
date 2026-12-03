@@ -287,7 +287,7 @@ export function TeamSection() {
         stacked={allOpen}
         onBack={allOpen ? () => setSelectedId(undefined) : undefined}
         backLabel="Retour à l’équipe"
-        title={t("profile")}
+        title={<SheetTitle title="Collaborateur" of={placeLabel(agency, Boolean(useCase?.group))} />}
         closeLabel={t("close")}
         dialogWidth={960}
       >
