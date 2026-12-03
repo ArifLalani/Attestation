@@ -14,7 +14,7 @@ import { normalize } from "@/lib/assistant";
 import { formatCount, formatScore } from "@/lib/format";
 import { isPublic, reviewsForScore, summarize } from "@/lib/scoring";
 import { tokens } from "@/theme/theme";
-import { emptyFilters, useCertificate } from "@/components/certificate/CertificateContext";
+import { useCertificate } from "@/components/certificate/CertificateContext";
 import { useCaseData } from "@/variants/finale/cases";
 import { ReportSheet } from "@/variants/finale/components/reviews/ReportSheet";
 import { ReviewCard } from "@/variants/finale/components/reviews/ReviewCard";
@@ -23,7 +23,7 @@ import { ResponsiveSheet } from "@/variants/finale/components/ui/ResponsiveSheet
 import { closeAllSheets } from "@/variants/finale/components/ui/sheetStack";
 import { HoursSheet } from "./HoursSheet";
 import { OpenStatus, StatusClock } from "./OpenStatus";
-import { InfoLine, ProfileCard, ProfileLines, ProfileName, RatingSummary, RoundAction, reviewsFootSx } from "./ProfileCard";
+import { InfoLine, ProfileCard, ProfileLines, ProfileName, RatingSummary, RoundAction } from "./ProfileCard";
 import OpenInNewRounded from "@mui/icons-material/OpenInNewRounded";
 import ScheduleOutlined from "@mui/icons-material/ScheduleOutlined";
 import DirectionsOutlined from "@mui/icons-material/DirectionsOutlined";
@@ -107,7 +107,7 @@ function HeadOfficeTag() {
 export type AgencyListMode = "browse" | "reputation" | null;
 
 export function GroupAgencies({ listMode, onListModeChange }: { listMode: AgencyListMode; onListModeChange: (mode: AgencyListMode) => void }) {
-  const { agency, filters, setFilters, reviewSort, setReviewSort } = useCertificate();
+  const { agency, filters, setFilters } = useCertificate();
   const { sector, agencyById, datasetFor, useCase } = useCaseData();
   const [query, setQuery] = useState("");
   const allOpen = listMode !== null;
@@ -159,29 +159,6 @@ export function GroupAgencies({ listMode, onListModeChange }: { listMode: Agency
   // An agency's own page (2026-11-30): « Voir la page » opens it at the top, the scores open it on its reviews.
   const page = open && !isHeadOffice ? useCase?.pageOf?.(open) : undefined;
 
-  // « Voir tous ses avis » (2026-12-03): Tous les avis on this page, filtered to this agency (the head office: every review),
-  // over the agency's sheet like a profile's. The back arrow returns to the agency and puts the filters back; the × closes all.
-  const seeAllReviews = () => {
-    if (!open) return;
-    const before = { filters, reviewSort };
-    setFilters({ ...emptyFilters, agencyId: isHeadOffice ? undefined : open.id });
-    setReviewSort("recent");
-    window.dispatchEvent(new CustomEvent("open-all-reviews", {
-      detail: {
-        backLabel: `Retour à ${open.name}`,
-        onBack: () => {
-          setFilters(before.filters);
-          setReviewSort(before.reviewSort);
-        },
-        onClose: () => {
-          setHoursOpen(false);
-          setOpenId(undefined);
-          closeList();
-          closeAllSheets();
-        },
-      },
-    }));
-  };
 
   // An agency's name in a review's details (2026-11-30) opens its sheet here.
   useEffect(() => {
@@ -299,18 +276,12 @@ export function GroupAgencies({ listMode, onListModeChange }: { listMode: Agency
             {/* 2026-12-03: no « Voir tous » beside the title here; the button under the reviews leads there. */}
             <Typography component="h3" sx={{ fontSize: 18, fontWeight: 600, color: tokens.bleuFonce }}>Avis récents</Typography>
             {recent.map((review) => <ReviewCard key={review.id} review={review} onReport={setReporting} outlined inlineDetails />)}
-            {/* The foot (2026-12-03): every review of this agency (Tous les avis on this page, over the sheet), then its own
-                page at the top. Side by side on the right on desktop, one under the other on phones. */}
-            <Box sx={{ display: "flex", flexDirection: { xs: "column", md: "row" }, justifyContent: "flex-end", gap: { xs: 1, md: 1.5 } }}>
-              <CtaButton variant="secondary" onClick={seeAllReviews} aria-haspopup="dialog" sx={reviewsFootSx}>
-                Voir tous ses avis ({formatCount(openReviews.length)})
+            {/* The foot (2026-12-03): the agency's own page, at the top. On the right on desktop, full width on phones. */}
+            {page && (
+              <CtaButton href={page} sx={{ width: { xs: "100%", md: "auto" }, alignSelf: { md: "flex-end" }, minWidth: { md: 180 }, px: { md: 2.5 } }}>
+                Voir sa page
               </CtaButton>
-              {page && (
-                <CtaButton href={page} sx={{ width: { xs: "100%", md: "auto" }, minWidth: { md: 180 }, px: { md: 2.5 } }}>
-                  Voir sa page
-                </CtaButton>
-              )}
-            </Box>
+            )}
     </Box>
   );
 
