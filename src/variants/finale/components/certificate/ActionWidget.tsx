@@ -2,9 +2,8 @@
 
 import Box from "@mui/material/Box";
 import ButtonBase from "@mui/material/ButtonBase";
-import ClickAwayListener from "@mui/material/ClickAwayListener";
-import Collapse from "@mui/material/Collapse";
 import Drawer from "@mui/material/Drawer";
+import Fade from "@mui/material/Fade";
 import Grow from "@mui/material/Grow";
 import IconButton from "@mui/material/IconButton";
 import Rating from "@mui/material/Rating";
@@ -13,49 +12,38 @@ import SwipeableDrawer from "@mui/material/SwipeableDrawer";
 import Typography from "@mui/material/Typography";
 import useMediaQuery from "@mui/material/useMediaQuery";
 import AutoAwesome from "@mui/icons-material/AutoAwesome";
+import ChatBubbleOutlineRounded from "@mui/icons-material/ChatBubbleOutlineRounded";
+import ChevronRightRounded from "@mui/icons-material/ChevronRightRounded";
+import MoreHorizRounded from "@mui/icons-material/MoreHorizRounded";
 import CloseRounded from "@mui/icons-material/CloseRounded";
 import DirectionsOutlined from "@mui/icons-material/DirectionsOutlined";
-import ExpandLessRounded from "@mui/icons-material/ExpandLessRounded";
 import InfoOutlined from "@mui/icons-material/InfoOutlined";
 import LanguageOutlined from "@mui/icons-material/LanguageOutlined";
 import RateReviewOutlined from "@mui/icons-material/RateReviewOutlined";
 import ScheduleOutlined from "@mui/icons-material/ScheduleOutlined";
-import StarRounded from "@mui/icons-material/StarRounded";
 import StorefrontOutlined from "@mui/icons-material/StorefrontOutlined";
 import Image from "next/image";
 import { LogoInitials } from "@/variants/finale/components/ui/LogoInitials";
 import { useTranslations } from "next-intl";
-import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { opinionSystemLinks } from "@/data/opinionSystem";
 import { formatCount, formatScore } from "@/lib/format";
-import { useNow } from "@/lib/hooks";
-import { frenchTime, openingStatus } from "@/lib/hours";
-import { specialDaysAround } from "@/lib/specialHours";
 import { isPublic, reviewsForScore, summarize, type ScoreView } from "@/lib/scoring";
 import { tokens } from "@/theme/theme";
 import { useCertificate } from "@/components/certificate/CertificateContext";
 import { CtaButton } from "@/variants/finale/components/ui/CtaButton";
 import { FigmaIcon } from "@/variants/finale/components/ui/FigmaIcon";
 import { DefinitionsSheet } from "./DefinitionsSheet";
-import { appGradientWide } from "@/variants/finale/appGradient";
 import { OpenStatus } from "./OpenStatus";
 import { useCaseData } from "@/variants/finale/cases";
 import { Chevron } from "@/variants/finale/components/ui/Chevron";
 
 const focusSx = { "&.Mui-focusVisible": { outline: `2px solid ${tokens.bleu600}`, outlineOffset: 2 } } as const;
-const ease = "300ms cubic-bezier(0.2, 0, 0, 1)";
 
 function directionsUrl(address: string) {
   const destination = encodeURIComponent(address);
   const apple = typeof navigator !== "undefined" && /iPhone|iPad|Macintosh/.test(navigator.userAgent) && "ontouchend" in document;
   return apple ? `https://maps.apple.com/?daddr=${destination}` : `https://www.google.com/maps/dir/?api=1&destination=${destination}`;
-}
-
-/** The score shown on the button: the one chosen on the page (Avis global or Avis Contrôlés, and the selected advisor). */
-function useActiveScore() {
-  const { agency, reviews, scoreView, scoreCollaboratorId } = useCertificate();
-  const summary = useMemo(() => summarize(reviewsForScore(reviews, scoreView, scoreCollaboratorId)), [reviews, scoreView, scoreCollaboratorId]);
-  return { summary, visible: summary.average !== null && isPublic(summary.count, agency.publicThreshold), controle: scoreView === "controle" };
 }
 
 /** Shown from the first scroll down; hidden again back at the very top of the page. */
@@ -90,27 +78,6 @@ function useShare() {
   };
   const snackbar = <Snackbar open={copied} autoHideDuration={2500} onClose={() => setCopied(false)} message={tb("linkCopied")} anchorOrigin={{ vertical: "bottom", horizontal: "center" }} />;
   return { share, snackbar };
-}
-
-/** The closed button: ★ 4,3 and the yellow arrow (turned over when open); « En savoir plus » when there is no score
- *  (a new member without reviews). The hours are in the card. */
-function PillContent({ open }: { open: boolean }) {
-  const t = useTranslations("VarianteFinale.widget");
-  const { summary, visible, controle } = useActiveScore();
-  return (
-    <>
-      {visible && (
-        <Box component="span" sx={{ display: "inline-flex", alignItems: "center", gap: 0.5, fontSize: 16, fontWeight: 700, color: tokens.blanc }}>
-          {controle ? <FigmaIcon name="rv-controle" size={18} /> : <StarRounded sx={{ fontSize: 19, color: tokens.rating }} />}
-          {formatScore(summary.average!)}
-        </Box>
-      )}
-      {!visible && <Box component="span" sx={{ fontSize: 15, fontWeight: 600, color: tokens.blanc }}>{t("learnMore")}</Box>}
-      <Box component="span" sx={{ ml: "auto", width: 40, height: 40, flexShrink: 0, borderRadius: "50%", bgcolor: tokens.jaune400, color: tokens.bleuFonce, display: "grid", placeItems: "center" }}>
-        <ExpandLessRounded sx={{ transform: open ? "rotate(180deg)" : "none", transition: `transform ${ease}` }} />
-      </Box>
-    </>
-  );
 }
 
 /** One of the two scores in the card; shows that view in the score card (Réputation), not the reviews list. */
@@ -297,122 +264,6 @@ function CardContent({ onDone, titleId, onLearnMore }: { onDone: () => void; tit
 }
 
 /**
- * Desktop: one navy box. Closed, it is the pill (★ 4,3 · ● Ouvert); open, the white card unfolds upwards inside it
- * and the pill stays at the bottom as its base. It folds back on scroll, click outside or Échap.
- */
-function DesktopWidget() {
-  const t = useTranslations("VarianteFinale.widget");
-  const shown = useAfterFirstScroll();
-  const [expanded, setExpanded] = useState(false);
-  const openedAt = useRef(0);
-  const pillRef = useRef<HTMLSpanElement>(null);
-  const [pillWidth, setPillWidth] = useState<number>();
-  const bodyId = useId();
-  const titleId = useId();
-  const [learnOpen, setLearnOpen] = useState(false);
-
-  // Scrolling back to the very top also folds it.
-  const open = shown && expanded;
-
-  // Width of the closed pill, so the width can animate between the pill and the open card.
-  useEffect(() => {
-    if (open) return;
-    const measure = () => setPillWidth(Math.ceil((pillRef.current?.offsetWidth ?? 0) + 8));
-    measure();
-    const observer = new ResizeObserver(measure);
-    if (pillRef.current) observer.observe(pillRef.current);
-    return () => observer.disconnect();
-  }, [open, shown]);
-
-  useEffect(() => {
-    if (!open) return;
-    openedAt.current = window.scrollY;
-    const onScroll = () => {
-      if (Math.abs(window.scrollY - openedAt.current) > 48) setExpanded(false);
-    };
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setExpanded(false);
-    };
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("keydown", onKey);
-    return () => {
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("keydown", onKey);
-    };
-  }, [open]);
-
-  return (
-    <ClickAwayListener onClickAway={() => setExpanded(false)} mouseEvent={open ? "onClick" : false} touchEvent={open ? "onTouchEnd" : false}>
-      <Box sx={{ display: { xs: "none", md: "block" }, position: "fixed", right: 24, bottom: 24, zIndex: (theme) => theme.zIndex.speedDial }}>
-        <Grow in={shown} style={{ transformOrigin: "bottom right" }}>
-          <Box sx={{ width: open ? 388 : pillWidth ?? "auto", p: "4px", background: appGradientWide, borderRadius: "30px", boxShadow: tokens.elevation6, overflow: "hidden", transition: `width ${ease}` }}>
-            <Collapse in={open} timeout={300} easing={{ enter: "cubic-bezier(0.2, 0, 0, 1)", exit: "cubic-bezier(0.2, 0, 0, 1)" }}>
-              <Box
-                id={bodyId}
-                role="region"
-                aria-labelledby={titleId}
-                sx={{ width: 380, maxHeight: "calc(100vh - 140px)", mb: "4px", bgcolor: tokens.blanc, borderRadius: "26px", overflow: "hidden", display: "flex", flexDirection: "column", opacity: open ? 1 : 0, transition: `opacity ${ease}` }}
-              >
-                <CardContent onDone={() => setExpanded(false)} titleId={titleId} onLearnMore={() => setLearnOpen(true)} />
-              </Box>
-            </Collapse>
-            <ButtonBase
-              onClick={() => setExpanded((value) => !value)}
-              aria-expanded={open}
-              aria-controls={bodyId}
-              aria-label={open ? t("collapse") : t("expand")}
-              sx={{ width: "100%", height: 52, justifyContent: "flex-start", borderRadius: "26px", fontFamily: "inherit", ...focusSx }}
-            >
-              <Box ref={pillRef} component="span" sx={{ width: open ? "100%" : "max-content", display: "flex", alignItems: "center", gap: 1.25, pl: 2, pr: "6px", whiteSpace: "nowrap" }}>
-                <PillContent open={open} />
-              </Box>
-            </ButtonBase>
-          </Box>
-        </Grow>
-        {/* Outside the card, so it stays open once the card has folded. */}
-        <DefinitionsSheet open={learnOpen} onClose={() => setLearnOpen(false)} initial="global" startOnList />
-      </Box>
-    </ClickAwayListener>
-  );
-}
-
-/** Phones and tablets: the same pill, bottom right; tapping it (or swiping up on it) pulls up the card as a bottom sheet. */
-function PhoneWidget() {
-  const t = useTranslations("VarianteFinale.widget");
-  const shown = useAfterFirstScroll();
-  const [open, setOpen] = useState(false);
-  const startY = useRef<number | null>(null);
-
-  return (
-    <>
-      <Box sx={{ display: { xs: "block", md: "none" }, position: "fixed", right: 16, bottom: "calc(16px + env(safe-area-inset-bottom))", zIndex: (theme) => theme.zIndex.speedDial }}>
-        <Grow in={shown} style={{ transformOrigin: "bottom right" }}>
-          <ButtonBase
-            onClick={() => setOpen(true)}
-            onTouchStart={(event) => { startY.current = event.touches[0].clientY; }}
-            onTouchMove={(event) => {
-              if (startY.current !== null && startY.current - event.touches[0].clientY > 24) {
-                startY.current = null;
-                setOpen(true);
-              }
-            }}
-            onTouchEnd={() => { startY.current = null; }}
-            aria-haspopup="dialog"
-            aria-expanded={open}
-            aria-label={t("expand")}
-            sx={{ height: 56, display: "flex", alignItems: "center", gap: 1.25, pl: 2, pr: 1, borderRadius: "28px", background: appGradientWide, boxShadow: "0 8px 24px rgba(4, 27, 68, 0.35)", fontFamily: "inherit", whiteSpace: "nowrap", ...focusSx }}
-          >
-            <PillContent open={open} />
-          </ButtonBase>
-        </Grow>
-      </Box>
-
-      <AgencySheet open={open} onClose={() => setOpen(false)} />
-    </>
-  );
-}
-
-/**
  * The agency card (scores, hours, every action) as a sheet: the floating button's sheet on phones, a side sheet on desktop.
  * The floating button opens it on phones; the company name in the business card opens it everywhere.
  */
@@ -458,12 +309,145 @@ export function AgencySheet({ open, onClose }: { open: boolean; onClose: () => v
   );
 }
 
-/** The floating button: ★ score · open status; opens the agency card with the scores, the hours and every action. */
-export function ActionWidget() {
-  return (
+const noSubscribe = () => () => {};
+const isAppleDevice = () => /iPhone|iPad|Macintosh/.test(navigator.userAgent) && "ontouchend" in document;
+
+const menuRowSx = {
+  width: "100%", justifyContent: "flex-start", gap: 1.75, px: 2.25, py: 1.5, textAlign: "left", fontFamily: "inherit", color: tokens.bleuFonce,
+  borderBottom: `1px solid ${tokens.grisClair2}`, "& > .MuiSvgIcon-root:first-of-type": { fontSize: 22 },
+  "&:hover": { bgcolor: tokens.grisClair1 }, "&.Mui-focusVisible": { bgcolor: tokens.grisClair1, outline: `2px solid ${tokens.bleu600}`, outlineOffset: -2 },
+} as const;
+
+/** A line of the menu: an icon, the label (and a grey detail under it), a chevron. A link (new tab) when given an href. */
+function MenuRow({ icon, label, detail, onClick, href, onLinkClick }: { icon: React.ReactNode; label: string; detail?: React.ReactNode; onClick?: () => void; href?: string; onLinkClick?: (event: React.MouseEvent<HTMLAnchorElement>) => void }) {
+  const inner = (
     <>
-      <DesktopWidget />
-      <PhoneWidget />
+      {icon}
+      <Box component="span" sx={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", lineHeight: 1.3 }}>
+        <Box component="span" sx={{ fontSize: 15, fontWeight: 600 }}>{label}</Box>
+        {detail && <Box component="span" sx={{ fontSize: 12.5, color: tokens.gris, "& [role=status]": { fontSize: 12.5, lineHeight: 1.3, color: tokens.gris } }}>{detail}</Box>}
+      </Box>
+      <ChevronRightRounded aria-hidden sx={{ fontSize: 20, color: tokens.gris }} />
     </>
   );
+  return href ? (
+    <ButtonBase role="menuitem" component="a" href={href} target="_blank" rel="noopener noreferrer" onClick={onLinkClick} sx={menuRowSx}>{inner}</ButtonBase>
+  ) : (
+    <ButtonBase role="menuitem" onClick={onClick} sx={menuRowSx}>{inner}</ButtonBase>
+  );
+}
+
+/**
+ * 2026-12-03 (option B): the floating button. A plain round navy button with « ••• », bottom right, from the first scroll.
+ * It opens a menu card above it with the page's main actions: Déposer un avis, Horaires (with the open status), Itinéraire,
+ * Partager, Site web, Demander à l'IA, and « Contacter l'entreprise » as the yellow button at its foot. The same on phones
+ * (the card across the width) and desktop (340 px on the right). A dim layer behind; a tap outside, Échap or scrolling closes it.
+ */
+function FabMenu() {
+  const t = useTranslations("VarianteFinale.widget");
+  const tb = useTranslations("Business");
+  const ta = useTranslations("Actions");
+  const { agency, setPanel, openAssistant } = useCertificate();
+  const { useCase } = useCaseData();
+  const { share, snackbar } = useShare();
+  const shown = useAfterFirstScroll();
+  const [expanded, setOpen] = useState(false);
+  const open = shown && expanded;
+  const menuId = useId();
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
+  const openedAt = useRef(0);
+  // Apple devices open Plans, the others Google Maps.
+  const apple = useSyncExternalStore(noSubscribe, isAppleDevice, () => false);
+
+  const close = (focusButton = true) => {
+    setOpen(false);
+    if (focusButton) buttonRef.current?.focus();
+  };
+  const act = (action: () => void) => {
+    close(false);
+    action();
+  };
+
+  useEffect(() => {
+    if (!open) return;
+    openedAt.current = window.scrollY;
+    menuRef.current?.querySelector<HTMLElement>("[role=menuitem]")?.focus();
+    const onScroll = () => {
+      if (Math.abs(window.scrollY - openedAt.current) > 48) setOpen(false);
+    };
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") close();
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
+
+  const website = agency.website ? agency.website.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "") : undefined;
+
+  return (
+    <>
+      {/* The dim layer: a tap on it closes the menu. */}
+      <Fade in={open}>
+        <Box aria-hidden onClick={() => close()} sx={{ position: "fixed", inset: 0, bgcolor: "rgba(4, 27, 68, 0.38)", zIndex: (theme) => theme.zIndex.speedDial - 1 }} />
+      </Fade>
+      <Box sx={{ position: "fixed", zIndex: (theme) => theme.zIndex.speedDial, right: { xs: 16, md: 24 }, bottom: { xs: "calc(16px + env(safe-area-inset-bottom))", md: 24 }, left: { xs: 16, md: "auto" }, display: "flex", flexDirection: "column", alignItems: "flex-end", gap: 1.5, pointerEvents: "none" }}>
+        <Grow in={open} style={{ transformOrigin: "bottom right" }} unmountOnExit>
+          <Box
+            ref={menuRef}
+            id={menuId}
+            role="menu"
+            aria-label="Actions"
+            sx={{ pointerEvents: "auto", width: { xs: "100%", md: 340 }, maxHeight: "calc(100dvh - 120px)", overflowY: "auto", bgcolor: tokens.blanc, borderRadius: "18px", boxShadow: "0 10px 32px rgba(4, 27, 68, 0.28)", pt: 0.75, pb: 1.5 }}
+          >
+            <MenuRow icon={<RateReviewOutlined />} label={ta("leaveReview")} onClick={() => act(() => setPanel("reviewRequest"))} />
+            {/* A group's page has no hours of its own (each agency shows its own). */}
+            {!useCase?.group && <MenuRow icon={<ScheduleOutlined />} label={t("hours")} detail={<OpenStatus hours={agency.hours} split />} onClick={() => act(() => setPanel("hours"))} />}
+            <MenuRow
+              icon={<DirectionsOutlined />}
+              label={tb("directions")}
+              detail={apple ? "Plans" : "Google Maps"}
+              href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(agency.address)}`}
+              onLinkClick={(event) => {
+                event.currentTarget.setAttribute("href", directionsUrl(agency.address));
+                close(false);
+              }}
+            />
+            <MenuRow icon={<Box component="span" sx={{ width: 22, display: "grid", placeItems: "center", flexShrink: 0 }}><FigmaIcon name="share" size={22} /></Box>} label={t("share")} onClick={() => act(share)} />
+            {website && <MenuRow icon={<LanguageOutlined />} label={tb("website")} detail={website} href={agency.website} onLinkClick={() => close(false)} />}
+            {/* No assistant of our own: the « Demandez à votre IA » sheet (ChatGPT, Claude, Gemini…). */}
+            <MenuRow icon={<AutoAwesome sx={{ color: tokens.vertOs }} />} label={ta("askAi")} onClick={() => act(openAssistant)} />
+            <Box sx={{ px: 1.75, pt: 1.5 }}>
+              <CtaButton icon={null} startIcon={<ChatBubbleOutlineRounded />} onClick={() => act(() => setPanel("contact"))} aria-haspopup="dialog" sx={{ minHeight: 48, fontSize: 15 }}>
+                {t("contact")}
+              </CtaButton>
+            </Box>
+          </Box>
+        </Grow>
+        <Grow in={shown} style={{ transformOrigin: "bottom right" }}>
+          <ButtonBase
+            ref={buttonRef}
+            onClick={() => (open ? close() : setOpen(true))}
+            aria-haspopup="menu"
+            aria-expanded={open}
+            aria-controls={open ? menuId : undefined}
+            aria-label={open ? "Fermer le menu des actions" : "Ouvrir le menu des actions"}
+            sx={{ pointerEvents: "auto", width: 56, height: 56, borderRadius: "50%", bgcolor: tokens.bleuFonce, color: tokens.blanc, boxShadow: "0 6px 18px rgba(4, 27, 68, 0.35)", "&:hover": { bgcolor: "#0b2a5e" }, "& svg": { fontSize: 28 }, ...focusSx }}
+          >
+            {open ? <CloseRounded /> : <MoreHorizRounded />}
+          </ButtonBase>
+        </Grow>
+      </Box>
+      {snackbar}
+    </>
+  );
+}
+
+/** The floating « ••• » button and its menu of the main actions. */
+export function ActionWidget() {
+  return <FabMenu />;
 }
