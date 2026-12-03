@@ -120,7 +120,7 @@ export function ProfileName({ children }: { children: ReactNode }) {
 }
 
 /**
- * The reviews' title in a profile or agency sheet (2026-12-03), with « Voir tous (N) › » on its right: the same place as
+ * The reviews' title in a profile or agency sheet (2026-12-03), with « Voir tous (N) › » on its right on desktop: the same place as
  * the button under the reviews, reachable without scrolling past them.
  */
 export function ReviewsHead({ title, count, href, onClick }: { title: string; count: number; href?: string; onClick?: () => void }) {
@@ -131,7 +131,7 @@ export function ReviewsHead({ title, count, href, onClick }: { title: string; co
         <ButtonBase
           {...(href ? { component: "a", href } : { onClick, "aria-haspopup": "dialog" as const })}
           sx={{
-            flexShrink: 0, gap: 0.25, px: 1, py: 0.75, mr: -1, borderRadius: "8px", fontFamily: "inherit", fontSize: 14, fontWeight: 600, color: tokens.bleuFonce, whiteSpace: "nowrap",
+            display: { xs: "none", md: "inline-flex" }, flexShrink: 0, gap: 0.25, px: 1, py: 0.75, mr: -1, borderRadius: "8px", fontFamily: "inherit", fontSize: 14, fontWeight: 600, color: tokens.bleuFonce, whiteSpace: "nowrap",
             "& svg": { fontSize: 18, transition: "transform 150ms ease" }, "&:hover": { bgcolor: tokens.grisClair1 }, "&:hover svg": { transform: "translateX(2px)" },
             "&.Mui-focusVisible": { outline: `2px solid ${tokens.bleu600}`, outlineOffset: 2 },
           }}
@@ -144,5 +144,5 @@ export function ReviewsHead({ title, count, href, onClick }: { title: string; co
   );
 }
 
-/** The button under the reviews: its own width, on the right (not across the sheet). */
-export const reviewsFootSx = { width: "auto", alignSelf: "flex-end", minWidth: 180, px: 2.5 } as const;
+/** The button under the reviews: on desktop its own width, on the right; on phones the full width. */
+export const reviewsFootSx = { width: { xs: "100%", md: "auto" }, alignSelf: { md: "flex-end" }, minWidth: { md: 180 }, px: { md: 2.5 } } as const;
