@@ -121,14 +121,14 @@ export function HeroBand() {
         </Box>
       )}
 
-      <Box sx={{ ...contentColumnSx, position: "relative", px: { xs: 2, md: 3 }, pt: { xs: photo ? "150px" : 4, md: 7 }, pb: { xs: 3, md: 4.5 }, minHeight: { md: 460 }, display: "flex", flexDirection: "column", justifyContent: "flex-end", gap: { xs: 2.5, md: 3.5 } }}>
+      <Box sx={{ ...contentColumnSx, position: "relative", px: { xs: 2, md: 3 }, pt: { xs: photo ? "150px" : 4, md: 5 }, pb: { xs: 3, md: 3 }, display: "flex", flexDirection: "column", justifyContent: "flex-end", gap: { xs: 2.5, md: 2.25 } }}>
         {/* The kicker and the tagline. */}
-        <Box sx={{ maxWidth: 620, textShadow: "0 1px 12px rgba(4,27,68,0.45)" }}>
+        <Box sx={{ maxWidth: { xs: 620, md: "none" }, textShadow: "0 1px 12px rgba(4,27,68,0.45)" }}>
           <Typography sx={{ display: "flex", alignItems: "center", gap: 0.75, fontSize: { xs: 12.5, md: 14 }, fontWeight: 500 }}>
             <Verified sx={{ fontSize: 18, color: "#7ee0c9" }} />
             {sector.kicker}
           </Typography>
-          <Typography sx={{ mt: 0.5, fontSize: { xs: 20, md: 30 }, fontWeight: 600, lineHeight: 1.2, letterSpacing: "-0.02em", textWrap: "balance" }}>{sector.tagline}</Typography>
+          <Typography sx={{ mt: 0.5, fontSize: { xs: 20, md: 26 }, fontWeight: 600, lineHeight: 1.2, letterSpacing: "-0.02em", textWrap: "balance" }}>{sector.tagline}</Typography>
         </Box>
 
         {/* The company: the logo, the name and the sector; the two buttons on the right (under it on phones). */}
@@ -157,7 +157,7 @@ export function HeroBand() {
         </Box>
 
         {/* A thin line, then the score and the info lines side by side (one under the other on phones). */}
-        <Box sx={{ pt: { xs: 2, md: 2.5 }, borderTop: "1px solid rgba(255,255,255,0.22)", display: "flex", flexDirection: { xs: "column", md: "row" }, alignItems: { xs: "stretch", md: "center" }, gap: { xs: 2, md: 4 } }}>
+        <Box sx={{ pt: { xs: 2, md: 2.5 }, borderTop: "1p solid rgba(255,255,255,0.22)", display: "flex", flexDirection: { xs: "column", md: "row" }, alignItems: { xs: "stretch", md: "center" }, gap: { xs: 2, md: 4 } }}>
           {average !== null && (
             <ButtonBase
               onClick={() => scrollToId("note")}
@@ -184,7 +184,7 @@ export function HeroBand() {
               <Typography sx={{ fontSize: 13, color: "rgba(255,255,255,0.78)" }}>Premiers avis à venir · membre depuis {agency.memberSince}</Typography>
             </Box>
           )}
-          <Box sx={{ minWidth: 0, display: "grid", gridTemplateColumns: { xs: "minmax(0, 1fr)", md: "repeat(2, minmax(0, max-content))" }, columnGap: 4, rowGap: 1.25 }}>
+          <Box sx={{ minWidth: 0, display: "grid", gridTemplateColumns: { xs: "minmax(0, 1fr)", md: "repeat(2, minmax(0, max-content))" }, columnGap: 4, "& > *": { whiteSpace: { md: "nowrap" } }, rowGap: 1.25 }}>
             {/* A group has no hours of its own (each agency has its own). */}
             {!useCase?.group && (
               <Link href="#nos-agences" onClick={(event) => { event.preventDefault(); setPanel("hours"); }} sx={{ ...lineSx, "& [role=status]": { fontSize: 14, lineHeight: 1.35, color: tokens.blanc } }}>

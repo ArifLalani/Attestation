@@ -211,7 +211,7 @@ export function ReputationCard({ agencyOpen, onOpenAgencies }: { agencyOpen: boo
   };
 
   return (
-    <Box component="section" id="note" aria-labelledby="reputation-heading" sx={{ ...cardSx, scrollMarginTop: `calc(var(--certificate-header-height, ${tokens.headerHeight}px) + 16px)`, px: { xs: 1.5, md: 2 }, gap: { xs: 2, md: 3 } }}>
+    <Box component="section" id="note" aria-labelledby="reputation-heading" sx={{ ...cardSx, scrollMarginTop: `calc(var(--certificate-header-height, ${tokens.headerHeight}px) + 16px)`, px: { xs: 1.5, md: 2 }, gap: { xs: 2, md: 2 } }}>
       <Typography id="reputation-heading" component="h2" sx={{ fontSize: 14, fontWeight: 700, color: tokens.vertOs, letterSpacing: "0.8px", textTransform: "uppercase", lineHeight: "normal" }}>
         {t("eyebrow")}
       </Typography>
@@ -279,7 +279,7 @@ export function ReputationCard({ agencyOpen, onOpenAgencies }: { agencyOpen: boo
         </Box>}
       </Box>
 
-      <Box sx={{ display: "grid", gridTemplateColumns: { xs: "minmax(0, 1fr)", md: "minmax(0, 1fr) minmax(0, 1fr)" }, gap: { xs: 2, md: 3 } }}>
+      <Box sx={{ display: "grid", gridTemplateColumns: { xs: "minmax(0, 1fr)", md: "minmax(0, 1fr) minmax(0, 1fr)" }, gap: { xs: 2, md: 2 } }}>
         <Box sx={{ display: "flex", flexDirection: "column", minWidth: 0 }}>
           {visible ? (
             <Box
