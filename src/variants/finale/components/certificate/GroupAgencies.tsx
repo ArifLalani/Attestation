@@ -107,7 +107,7 @@ function HeadOfficeTag() {
 export type AgencyListMode = "browse" | "reputation" | null;
 
 export function GroupAgencies({ listMode, onListModeChange }: { listMode: AgencyListMode; onListModeChange: (mode: AgencyListMode) => void }) {
-  const { agency, filters, setFilters } = useCertificate();
+  const { agency, filters, setFilters, reviewSort, setReviewSort } = useCertificate();
   const { sector, agencyById, datasetFor, useCase } = useCaseData();
   const [query, setQuery] = useState("");
   const allOpen = listMode !== null;
@@ -159,14 +159,28 @@ export function GroupAgencies({ listMode, onListModeChange }: { listMode: Agency
   // An agency's own page (2026-11-30): « Voir la page » opens it at the top, the scores open it on its reviews.
   const page = open && !isHeadOffice ? useCase?.pageOf?.(open) : undefined;
 
-  // Head office: its reviews are this page's. An agency: its own page (the score rows are links there).
-  const seeReviews = (view: "global" | "controle") => {
-    if (!isHeadOffice) return;
-    setFilters({ ...emptyFilters, type: view === "controle" ? "controle" : undefined });
-    setOpenId(undefined);
-    closeList();
-    // 2026-12-02: the page keeps its 3 latest reviews; these open in « Tous les avis ».
-    window.dispatchEvent(new CustomEvent("open-all-reviews"));
+  // « Voir tous ses avis » (2026-12-03): Tous les avis on this page, filtered to this agency (the head office: every review),
+  // over the agency's sheet like a profile's. The back arrow returns to the agency and puts the filters back; the × closes all.
+  const seeAllReviews = () => {
+    if (!open) return;
+    const before = { filters, reviewSort };
+    setFilters({ ...emptyFilters, agencyId: isHeadOffice ? undefined : open.id });
+    setReviewSort("recent");
+    window.dispatchEvent(new CustomEvent("open-all-reviews", {
+      detail: {
+        backLabel: `Retour à ${open.name}`,
+        onBack: () => {
+          setFilters(before.filters);
+          setReviewSort(before.reviewSort);
+        },
+        onClose: () => {
+          setHoursOpen(false);
+          setOpenId(undefined);
+          closeList();
+          closeAllSheets();
+        },
+      },
+    }));
   };
 
   // An agency's name in a review's details (2026-11-30) opens its sheet here.
@@ -285,8 +299,8 @@ export function GroupAgencies({ listMode, onListModeChange }: { listMode: Agency
             {/* 2026-12-03: no « Voir tous » beside the title here; the button under the reviews leads there. */}
             <Typography component="h3" sx={{ fontSize: 18, fontWeight: 600, color: tokens.bleuFonce }}>Avis récents</Typography>
             {recent.map((review) => <ReviewCard key={review.id} review={review} onReport={setReporting} outlined inlineDetails />)}
-            {/* Every review: on the agency's page, or (the head office) in Tous les avis on this page. */}
-            <CtaButton variant="secondary" {...(page ? { href: `${page}#avis` } : { onClick: () => seeReviews("global"), "aria-haspopup": "dialog" as const })} sx={reviewsFootSx}>
+            {/* Every review of this agency: Tous les avis on this page, over the sheet (not its page, already scrolled). */}
+            <CtaButton variant="secondary" onClick={seeAllReviews} aria-haspopup="dialog" sx={reviewsFootSx}>
               Voir tous ses avis ({formatCount(openReviews.length)})
             </CtaButton>
     </Box>
