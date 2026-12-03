@@ -29,7 +29,7 @@ import ScheduleOutlined from "@mui/icons-material/ScheduleOutlined";
 import DirectionsOutlined from "@mui/icons-material/DirectionsOutlined";
 import PhoneOutlined from "@mui/icons-material/PhoneOutlined";
 import PlaceOutlined from "@mui/icons-material/PlaceOutlined";
-import { ChipRow, CountChip, ListSearchBar, LoadMore, OneLineTitle, SheetTitle, StickyListTop, sortList, useContinuousCount, type ListSort } from "@/variants/finale/components/ui/ListToolbar";
+import { ChipRow, CountChip, ListSearchBar, LoadMore, OneLineTitle, SheetTitle, sortList, useContinuousCount, type ListSort } from "@/variants/finale/components/ui/ListToolbar";
 import { CardTitle } from "./ReputationCard";
 import { Chevron } from "@/variants/finale/components/ui/Chevron";
 
@@ -146,7 +146,7 @@ export function GroupAgencies({ listMode, onListModeChange }: { listMode: Agency
   // A → Z by default, the head office first in a name sort.
   const matches = sortList(found, sort, (location) => location.name, (location) => scores[location.id] ?? null, (location) => location.id === agency.id);
   // The section: Meilleures notes first (2026-11-30), no sort to choose; the sheet: A → Z by default, with the sort.
-  const best = sortList(found, "best", (location) => location.name, (location) => scores[location.id] ?? null);
+  const best = sortList(pickable, "best", (location) => location.name, (location) => scores[location.id] ?? null);
   // 4 cards in the section; the sheet shows them all, 20 at a time (a new search or sort starts again at 20).
   const shown = best.slice(0, FIRST);
   const [listCount, moreList] = useContinuousCount(`${allOpen}|${query}|${sort}`);
@@ -318,12 +318,7 @@ export function GroupAgencies({ listMode, onListModeChange }: { listMode: Agency
           : <Box sx={{ height: "100%", display: "grid", placeItems: "center", fontSize: 14, color: tokens.gris }}>Chargement de la carte…</Box>}
       </Box>
 
-      {/* The reviews' search bar with only the sort, and the count in a chip; both stay under the header while the cards scroll. */}
-      <StickyListTop>
-        <ListSearchBar value={query} onChange={setQuery} placeholder="Rechercher une ville, une adresse…" label={`Rechercher dans les ${locations.length} agences`} controls="group-agencies" />
-        <CountChip onClick={() => onListModeChange("browse")} label={`Voir toutes les agences (${formatCount(matches.length)})`}>{formatCount(matches.length)} {matches.length > 1 ? "agences" : "agence"}</CountChip>
-      </StickyListTop>
-
+      {/* 2026-12-03: no search or count here (phones and desktop): the search is in the Toutes les agences sheet. */}
       <Box id="group-agencies" component="ul" sx={{ listStyle: "none", m: 0, p: 0, display: "grid", gridTemplateColumns: { xs: "repeat(2, minmax(0, 1fr))", md: "repeat(4, minmax(0, 1fr))" }, gap: { xs: 1, md: 2 } }}>
         {shown.map((location) => {
           const stats = summaries.get(location.id)!;
@@ -346,17 +341,11 @@ export function GroupAgencies({ listMode, onListModeChange }: { listMode: Agency
           );
         })}
       </Box>
-      {words.length > 0 && !matches.length && (
-        <Box role="status" sx={{ py: 3, display: "flex", flexDirection: "column", alignItems: "center", gap: 1, textAlign: "center" }}>
-          <Typography sx={{ fontSize: 15, color: tokens.gris }}>Aucune agence ne correspond à « {query.trim()} ».</Typography>
-          <Link component="button" onClick={() => setQuery("")} sx={{ fontSize: 14, fontWeight: 600, color: tokens.bleu600 }}>Effacer la recherche</Link>
-        </Box>
-      )}
       {/* Toutes les agences (2026-11-30): the section keeps 4 cards; the button opens every agency in a sheet (search, sort, a continuous list). */}
-      {matches.length > FIRST && (
+      {pickable.length > FIRST && (
         <Box sx={{ display: "flex", justifyContent: "flex-end" }}>
           <CtaButton variant="secondary" onClick={() => onListModeChange("browse")} aria-haspopup="dialog" sx={moreButtonSx}>
-            Voir toutes les agences ({formatCount(matches.length)})
+            Voir toutes les agences ({formatCount(pickable.length)})
           </CtaButton>
         </Box>
       )}
