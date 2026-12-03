@@ -3,10 +3,6 @@
 import Box from "@mui/material/Box";
 import ButtonBase from "@mui/material/ButtonBase";
 import Typography from "@mui/material/Typography";
-import ChevronRight from "@mui/icons-material/ChevronRight";
-import DirectionsOutlined from "@mui/icons-material/DirectionsOutlined";
-import PhoneOutlined from "@mui/icons-material/PhoneOutlined";
-import PlaceOutlined from "@mui/icons-material/PlaceOutlined";
 import dynamic from "next/dynamic";
 import { useTranslations } from "next-intl";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -17,8 +13,7 @@ import { formatCount, formatScore } from "@/lib/format";
 import { isPublic, summarize } from "@/lib/scoring";
 import { tokens } from "@/theme/theme";
 import { emptyFilters, useCertificate } from "@/components/certificate/CertificateContext";
-import { HoursSheet } from "./HoursSheet";
-import { OpenStatus } from "./OpenStatus";
+import { AgencyInfoLines, LineChevron, infoLineSx } from "./AgencyLines";
 import { CardTitle } from "./ReputationCard";
 import { useCaseData } from "@/variants/finale/cases";
 import { GroupAgencies } from "./GroupAgencies";
@@ -33,51 +28,6 @@ function AgencyLetter({ index, active, size = 28 }: { index: number; active?: bo
   return <Box aria-hidden sx={{ width: size, height: size, display: "grid", placeItems: "center", borderRadius: "50%", bgcolor: active ? tokens.bleuFonce : tokens.bleu10, color: active ? tokens.blanc : tokens.bleuFonce, fontSize: 13, fontWeight: 700, flexShrink: 0 }}>{String.fromCharCode(65 + index)}</Box>;
 }
 
-/**
- * 2026-12-02: the agency's details as list lines, like the hero's on desktop: an icon, the label (a grey detail after it),
- * a chevron at the end, a thin divider between the lines instead of a box around them. Option A (2026-12-02): the text in the
- * secondary grey (only « Fermé » keeps its colour), a divider above every line, the address included.
- */
-const infoLineSx = {
-  width: "100%",
-  display: "flex",
-  alignItems: "center",
-  justifyContent: "flex-start",
-  gap: 1.25,
-  py: 1.5,
-  textAlign: "left",
-  fontFamily: "inherit",
-  fontSize: 15,
-  lineHeight: 1.35,
-  color: tokens.gris,
-  textDecoration: "none",
-  borderTop: `1px solid ${tokens.grisMoyen1}`,
-  "& .line-label": { flex: 1, minWidth: 0, overflowWrap: "anywhere" },
-  "& .line-icon": { fontSize: 20, flexShrink: 0, color: tokens.bleuFonce },
-  "& .line-chevron": { flexShrink: 0, fontSize: 18, color: "#456379", transition: "transform 150ms ease" },
-  "&:hover .line-label": { textDecoration: "underline", textUnderlineOffset: "3px" },
-  "&:hover .line-chevron": { transform: "translateX(2px)" },
-  "&.Mui-focusVisible": { outline: `2px solid ${tokens.bleu600}`, outlineOffset: 2, borderRadius: "4px" },
-} as const;
-
-function LineChevron() {
-  return <ChevronRight aria-hidden className="line-chevron" />;
-}
-
-/** The open/closed line of the agency shown; it opens the Horaires sheet (today, the week, holidays and other exceptions). */
-function OpeningHours({ agency }: { agency: Agency }) {
-  const th = useTranslations("Hours");
-  const [open, setOpen] = useState(false);
-  return (
-    <>
-      <ButtonBase onClick={() => setOpen(true)} aria-haspopup="dialog" aria-label={th("open")} sx={{ ...infoLineSx, "& > [role=status]": { flex: 1, minWidth: 0, gap: 1.25, fontSize: 15, lineHeight: 1.35, color: tokens.gris } }}>
-        <OpenStatus hours={agency.hours} split clock />
-        <LineChevron />
-      </ButtonBase>
-      <HoursSheet agency={agency} open={open} onClose={() => setOpen(false)} />
-    </>
-  );
-}
 
 /** A group (Case 10): the list of its agencies right away. Otherwise one location shown beside the map. */
 export function AgenciesSection(props: React.ComponentProps<typeof GroupAgencies>) {
@@ -152,23 +102,7 @@ function LocationAgencies() {
             <Typography component="h3" aria-live="polite" sx={{ flex: 1, minWidth: 0, fontSize: 17, fontWeight: 600, lineHeight: 1.25, color: tokens.bleuFonce }}>{selected.name} · {selected.city}</Typography>
           </Box>
 
-          {/* The address: a line like the others but not a link (Itinéraire opens the map), so no chevron. */}
-          <Box sx={{ ...infoLineSx, cursor: "default" }}>
-            <PlaceOutlined aria-hidden className="line-icon" />
-            <Box component="span" className="line-label" sx={{ textDecoration: "none !important" }}>{selected.address.replace(/, France$/, "")}</Box>
-          </Box>
-
-          <OpeningHours key={`hours-${selected.id}`} agency={selected} />
-          <ButtonBase component="a" href={`tel:${selected.phone.replace(/\s/g, "")}`} sx={infoLineSx}>
-            <PhoneOutlined aria-hidden className="line-icon" />
-            <Box component="span" className="line-label">Appeler<Box component="span" className="line-detail"> · {selected.phone}</Box></Box>
-            <LineChevron />
-          </ButtonBase>
-          <ButtonBase component="a" href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(selected.address)}`} target="_blank" rel="noopener" sx={infoLineSx}>
-            <DirectionsOutlined aria-hidden className="line-icon" />
-            <Box component="span" className="line-label">Itinéraire<Box component="span" className="line-detail"> · Google Maps</Box></Box>
-            <LineChevron />
-          </ButtonBase>
+          <AgencyInfoLines agency={selected} />
           {/* No reviews yet (Case 3): no « Tous les avis (0) » line. */}
           {(globalSummary.count > 0 || !isCurrent) && (
             <ButtonBase

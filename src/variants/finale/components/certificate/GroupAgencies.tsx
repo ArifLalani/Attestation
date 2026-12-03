@@ -5,9 +5,6 @@ import ButtonBase from "@mui/material/ButtonBase";
 import Link from "@mui/material/Link";
 import Rating from "@mui/material/Rating";
 import Typography from "@mui/material/Typography";
-import DirectionsOutlined from "@mui/icons-material/DirectionsOutlined";
-import PhoneOutlined from "@mui/icons-material/PhoneOutlined";
-import PlaceOutlined from "@mui/icons-material/PlaceOutlined";
 import StarRounded from "@mui/icons-material/StarRounded";
 import CheckRounded from "@mui/icons-material/CheckRounded";
 import dynamic from "next/dynamic";
@@ -26,9 +23,9 @@ import { ReviewCard } from "@/variants/finale/components/reviews/ReviewCard";
 import { CtaButton } from "@/variants/finale/components/ui/CtaButton";
 import { FigmaIcon } from "@/variants/finale/components/ui/FigmaIcon";
 import { ResponsiveSheet } from "@/variants/finale/components/ui/ResponsiveSheet";
-import { HoursSheet } from "./HoursSheet";
+import { AgencyInfoLines } from "./AgencyLines";
+import useMediaQuery from "@mui/material/useMediaQuery";
 import { ChipRow, CountChip, ListSearchBar, LoadMore, SheetTitle, StickyListTop, sortList, useContinuousCount, type ListSort } from "@/variants/finale/components/ui/ListToolbar";
-import { OpenStatus, StatusClock } from "./OpenStatus";
 import { CardTitle } from "./ReputationCard";
 import { Chevron } from "@/variants/finale/components/ui/Chevron";
 
@@ -97,10 +94,6 @@ function HeadOfficeTag() {
   return <Box component="span" sx={{ display: "inline-block", px: 0.75, py: 0.25, borderRadius: "6px", bgcolor: tokens.bleuFonce, color: tokens.blanc, fontSize: 11, fontWeight: 700, letterSpacing: "0.04em", textTransform: "uppercase", lineHeight: 1.4 }}>Siège</Box>;
 }
 
-/** A line of the sheet: an outlined button with an icon, its text, and an arrow. */
-const sheetActionSx = { textAlign: "left", justifyContent: "flex-start", "&:focus-visible": { outline: `2px solid ${tokens.bleu600}`, outlineOffset: -2 } } as const;
-const sheetIconSx = { fontSize: 20, flexShrink: 0, color: tokens.bleuFonce } as const;
-const sheetLabelSx = { flex: 1, minWidth: 0, overflowWrap: "anywhere" } as const;
 
 /**
  * « Voici où nous trouver » for a group (Case 10, 2026-11-30): the map of every location on top, then the head office
@@ -110,7 +103,6 @@ const sheetLabelSx = { flex: 1, minWidth: 0, overflowWrap: "anywhere" } as const
 export type AgencyListMode = "browse" | "reputation" | null;
 
 export function GroupAgencies({ listMode, onListModeChange }: { listMode: AgencyListMode; onListModeChange: (mode: AgencyListMode) => void }) {
-  const th = useTranslations("Hours");
   const tr = useTranslations("Reputation");
   const { agency, filters, setFilters } = useCertificate();
   const { sector, agencyById, datasetFor, useCase } = useCaseData();
@@ -124,7 +116,6 @@ export function GroupAgencies({ listMode, onListModeChange }: { listMode: Agency
   };
   const [sort, setSort] = useState<ListSort>("az");
   const [openId, setOpenId] = useState<string>();
-  const [hoursOpen, setHoursOpen] = useState(false);
   const [reporting, setReporting] = useState<Review | null>(null);
   const [mapVisible, setMapVisible] = useState(false);
   const mapContainer = useRef<HTMLDivElement>(null);
@@ -195,6 +186,144 @@ export function GroupAgencies({ listMode, onListModeChange }: { listMode: Agency
     return () => observer.disconnect();
   }, []);
 
+  const desktop = useMediaQuery("(min-width:900px)", { noSsr: true });
+  // Desktop browsing: the list and the agency side by side. Choosing for Réputation keeps a single list.
+  const split = desktop && !picking;
+  const sheetOpen = allOpen || Boolean(open);
+  // Phones: the list until an agency is chosen; desktop: always (the agency beside it).
+  const showList = split || !open;
+  const closeSheet = () => {
+    setOpenId(undefined);
+    closeList();
+  };
+  // Opened from a card or a pin (desktop): the chosen agency is drawn in the list and scrolled to.
+  const openIndex = split && open ? matches.findIndex((location) => location.id === open.id) : -1;
+  const listShown = Math.max(listCount, openIndex + 1);
+  useEffect(() => {
+    if (!split || !openId) return;
+    const timer = window.setTimeout(() => {
+      // Centred when it is out of sight (a card or a pin); a row clicked in the list is already in view and stays put.
+      const row = document.querySelector<HTMLElement>('#all-agencies [aria-current="true"]');
+      const list = row?.closest<HTMLElement>('[data-agency-list]');
+      if (!row || !list) return;
+      const r = row.getBoundingClientRect(), l = list.getBoundingClientRect();
+      if (r.top < l.top || r.bottom > l.bottom) row.scrollIntoView({ block: "center" });
+    }, 320);
+    return () => window.clearTimeout(timer);
+  }, [split, openId]);
+  const listHeader = (
+    <Box sx={{ px: 2, pt: 1.5, pb: 1, display: "flex", flexDirection: "column", gap: 1, borderBottom: `1px solid ${tokens.grisMoyen1}`, flexShrink: 0 }}>
+          <ListSearchBar value={query} onChange={setQuery} placeholder="Rechercher une ville, une adresse…" label={`Rechercher dans les ${locations.length} agences`} controls="all-agencies" sort={sort} onSort={setSort} compact />
+          <ChipRow>
+            <CountChip>{formatCount(matches.length)} {matches.length > 1 ? "agences" : "agence"}</CountChip>
+          </ChipRow>
+        </Box>
+  );
+  const listBody = (
+    <>
+      <Box id="all-agencies" component="ul" sx={{ listStyle: "none", m: 0, p: 0 }}>
+          {picking && !words.length && (
+            <li>
+              <ButtonBase onClick={() => pickAgency(undefined)} aria-pressed={!filters.agencyId} sx={agencyRowSx}>
+                <Typography component="span" sx={{ flex: 1, fontSize: 15, fontWeight: 600, color: tokens.bleuFonce }}>
+                  Toutes les agences ({formatCount(pickable.filter((location) => location.id !== agency.id).length)})
+                </Typography>
+                {!filters.agencyId && <CheckRounded sx={{ color: tokens.bleuFonce }} />}
+              </ButtonBase>
+            </li>
+          )}
+          {matches.slice(0, listShown).map((location) => {
+            const stats = summaries.get(location.id)!;
+            const headOffice = location.id === agency.id;
+            const canPick = picking && !headOffice;
+            return (
+              <li key={location.id}>
+                <ButtonBase
+                  onClick={() => canPick ? pickAgency(location.id) : setOpenId(location.id)}
+                  aria-haspopup={canPick || split ? undefined : "dialog"}
+                  aria-current={split && openId === location.id ? "true" : undefined}
+                  aria-pressed={canPick ? filters.agencyId === location.id : undefined}
+                  aria-label={canPick ? `Sélectionner ${location.name}` : `Voir ${location.name}`}
+                  sx={{ ...agencyRowSx, ...(split && openId === location.id && { bgcolor: tokens.bleu10, boxShadow: `inset 3px 0 0 ${tokens.bleuFonce}`, "&:hover": { bgcolor: tokens.bleu10 } }) }}
+                >
+                  <Box sx={{ position: "relative", width: 64, height: 64, borderRadius: "10px", overflow: "hidden", flexShrink: 0, bgcolor: tokens.grisClair2 }}>
+                    <Image src={location.officePhoto} alt="" fill sizes="64px" style={{ objectFit: "cover" }} />
+                  </Box>
+                  <Box sx={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 0.5 }}>
+                    <Typography component="h3" sx={{ fontSize: 15, fontWeight: 600, lineHeight: 1.25, color: tokens.bleuFonce }}>
+                      {location.name}{headOffice && <Box component="span" sx={{ ml: 0.75, verticalAlign: "middle" }}><HeadOfficeTag /></Box>}
+                    </Typography>
+                    <Typography sx={{ fontSize: 12.5, lineHeight: 1.35, color: tokens.gris, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", maxWidth: "100%" }}>{location.address.replace(/, France$/, "")}</Typography>
+                    <ScoreChip average={scores[location.id] ?? null} count={stats.count} />
+                  </Box>
+                  {canPick && filters.agencyId === location.id ? <CheckRounded sx={{ color: tokens.bleuFonce }} /> : <Chevron />}
+                </ButtonBase>
+              </li>
+            );
+          })}
+        </Box>
+        {!matches.length && (
+          <Box role="status" sx={{ py: 4, px: 2, display: "flex", flexDirection: "column", alignItems: "center", gap: 1, textAlign: "center" }}>
+            <Typography sx={{ fontSize: 15, color: tokens.gris }}>Aucune agence ne correspond à « {query.trim()} ».</Typography>
+            <Link component="button" onClick={() => setQuery("")} sx={{ fontSize: 14, fontWeight: 600, color: tokens.bleu600 }}>Effacer la recherche</Link>
+          </Box>
+        )}
+        <LoadMore onMore={moreList} shown={Math.min(listShown, matches.length)} total={matches.length} noun="agences" allLabel="Toutes les agences sont affichées" />
+    </>
+  );
+  const details = open && (
+    <Box sx={{ p: 2, display: "flex", flexDirection: "column", gap: 2 }}>
+      {/* The summary card: the storefront, the name and the city; then the two scores, as in a team profile. */}
+            <Box sx={{ borderRadius: "16px", overflow: "hidden", bgcolor: tokens.blanc, boxShadow: tokens.shadowCard }}>
+              <Box sx={{ position: "relative", aspectRatio: split ? "16 / 7" : "16 / 9", bgcolor: tokens.grisClair2 }}>
+                <Image src={open.officePhoto} alt={`Devanture de ${open.name}`} fill sizes="600px" style={{ objectFit: "cover" }} />
+                {isHeadOffice && <Box sx={{ position: "absolute", left: 10, top: 10 }}><HeadOfficeTag /></Box>}
+              </Box>
+              <Box sx={{ p: 1.5, display: "grid", gridTemplateColumns: "minmax(0, 1fr) 1px minmax(max-content, 1fr)", columnGap: 1.5, alignItems: "center" }}>
+                <Box sx={{ minWidth: 0 }}>
+                  <Typography sx={{ fontSize: 17, fontWeight: 600, lineHeight: 1.25, color: tokens.bleuFonce }}>{open.name}</Typography>
+                  <Typography sx={{ mt: 0.25, fontSize: 12.5, color: tokens.gris }}>{open.sector}</Typography>
+                </Box>
+                <Box aria-hidden sx={{ alignSelf: "stretch", bgcolor: tokens.grisMoyen1 }} />
+                <Box component="dl" sx={{ m: 0, display: "flex", flexDirection: "column", gap: 0.5 }}>
+                  {openScores.map(({ view, average, count }) => {
+                    const color = view === "controle" ? tokens.vertOs : tokens.bleuFonce;
+                    return (
+                      <Box key={view} sx={{ position: "relative", display: "flex", flexDirection: "column-reverse", py: 1, px: 1, pr: 3, borderRadius: "10px", "&:hover .chevron": { transform: "translateX(2px)" } }}>
+                        <ButtonBase
+                          {...(page ? { component: "a", href: `${page}#${view === "controle" ? "avis-controles" : "avis"}` } : { onClick: () => seeReviews(view) })}
+                          aria-label={`Voir les ${tr(`views.${view}`)} (${formatCount(count)}) de ${open.name}`}
+                          sx={{ position: "absolute", inset: 0, borderRadius: "8px", "&:hover": { bgcolor: "rgba(44, 149, 255, 0.06)" }, ...focusSx }}
+                        />
+                        <Chevron sx={{ position: "absolute", right: 2, top: "50%", mt: "-8px", pointerEvents: "none", transition: "transform 150ms ease" }} />
+                        <Typography component="dt" sx={{ pointerEvents: "none", whiteSpace: "nowrap", fontSize: 12, fontWeight: 600, color: view === "controle" ? tokens.vertOs : tokens.gris }}>{`${tr(`views.${view}`)} (${formatCount(count)})`}</Typography>
+                        <Box component="dd" sx={{ pointerEvents: "none", m: 0, display: "flex", alignItems: "center", gap: 0.25, fontSize: 20, fontWeight: 700, lineHeight: 1.2, color }}>
+                          {average !== null ? <>{formatScore(average)}<Rating value={displayScore(average)} precision={0.1} readOnly aria-hidden icon={<StarRounded fontSize="inherit" />} emptyIcon={<StarRounded fontSize="inherit" />} sx={{ ml: 0.5, fontSize: 16, "& .MuiRating-iconFilled": { color: tokens.rating }, "& .MuiRating-iconEmpty": { color: "#8ea6ba", opacity: 0.48 } }} /></> : "—"}
+                        </Box>
+                      </Box>
+                    );
+                  })}
+                </Box>
+              </Box>
+            </Box>
+      {/* Its own page (placeholder until the agency pages exist); the head office is this page. */}
+            {page && <CtaButton href={page}>Voir la page de l’agence</CtaButton>}
+      {/* The lines of Notre agence: the address, the hours (open under the line), Appeler, Itinéraire. */}
+      <Box>
+        <AgencyInfoLines agency={open} inlineHours />
+      </Box>
+      <Box sx={{ borderTop: `1px solid ${tokens.grisMoyen1}` }} />
+            <Typography component="h3" sx={{ fontSize: 18, fontWeight: 600, color: tokens.bleuFonce }}>Avis récents</Typography>
+            {recent.map((review) => <ReviewCard key={review.id} review={review} onReport={setReporting} outlined inlineDetails />)}
+            {page && (
+              <CtaButton variant="secondary" icon={null} href={`${page}#avis`} sx={{ gap: 1 }}>
+                <FigmaIcon name="rv-all" size={20} />
+                Tous les avis de l’agence ({formatCount(openReviews.length)})
+              </CtaButton>
+            )}
+    </Box>
+  );
+
   return (
     <Box component="section" id="nos-agences" aria-labelledby="agencies-title" sx={{ scrollMarginTop: `calc(var(--certificate-header-height, ${tokens.headerHeight}px) + 16px)`, bgcolor: tokens.blanc, borderRadius: "20px", boxShadow: tokens.shadowCard, px: { xs: 1.5, md: 2 }, py: { xs: 1.5, md: 2 }, display: "flex", flexDirection: "column", gap: 2 }}>
       <CardTitle id="agencies-title" eyebrow={sector.ourPlaces} heading="Voici où nous trouver" />
@@ -249,135 +378,32 @@ export function GroupAgencies({ listMode, onListModeChange }: { listMode: Agency
         </Box>
       )}
 
-      <ResponsiveSheet side open={allOpen} onClose={closeList} title={<SheetTitle title="Les agences" of={agency.name} />} closeLabel="Fermer" under header={
-        <Box sx={{ px: 2, pt: 1.5, pb: 1, display: "flex", flexDirection: "column", gap: 1, borderBottom: `1px solid ${tokens.grisMoyen1}`, flexShrink: 0 }}>
-          <ListSearchBar value={query} onChange={setQuery} placeholder="Rechercher une ville, une adresse…" label={`Rechercher dans les ${locations.length} agences`} controls="all-agencies" sort={sort} onSort={setSort} compact />
-          <ChipRow>
-            <CountChip>{formatCount(matches.length)} {matches.length > 1 ? "agences" : "agence"}</CountChip>
-          </ChipRow>
-        </Box>
-      }>
-        <Box id="all-agencies" component="ul" sx={{ listStyle: "none", m: 0, p: 0 }}>
-          {picking && !words.length && (
-            <li>
-              <ButtonBase onClick={() => pickAgency(undefined)} aria-pressed={!filters.agencyId} sx={agencyRowSx}>
-                <Typography component="span" sx={{ flex: 1, fontSize: 15, fontWeight: 600, color: tokens.bleuFonce }}>
-                  Toutes les agences ({formatCount(pickable.filter((location) => location.id !== agency.id).length)})
-                </Typography>
-                {!filters.agencyId && <CheckRounded sx={{ color: tokens.bleuFonce }} />}
-              </ButtonBase>
-            </li>
-          )}
-          {matches.slice(0, listCount).map((location) => {
-            const stats = summaries.get(location.id)!;
-            const headOffice = location.id === agency.id;
-            const canPick = picking && !headOffice;
-            return (
-              <li key={location.id}>
-                <ButtonBase
-                  onClick={() => canPick ? pickAgency(location.id) : setOpenId(location.id)}
-                  aria-haspopup={canPick ? undefined : "dialog"}
-                  aria-pressed={canPick ? filters.agencyId === location.id : undefined}
-                  aria-label={canPick ? `Sélectionner ${location.name}` : `Voir ${location.name}`}
-                  sx={agencyRowSx}
-                >
-                  <Box sx={{ position: "relative", width: 64, height: 64, borderRadius: "10px", overflow: "hidden", flexShrink: 0, bgcolor: tokens.grisClair2 }}>
-                    <Image src={location.officePhoto} alt="" fill sizes="64px" style={{ objectFit: "cover" }} />
-                  </Box>
-                  <Box sx={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 0.5 }}>
-                    <Typography component="h3" sx={{ fontSize: 15, fontWeight: 600, lineHeight: 1.25, color: tokens.bleuFonce }}>
-                      {location.name}{headOffice && <Box component="span" sx={{ ml: 0.75, verticalAlign: "middle" }}><HeadOfficeTag /></Box>}
-                    </Typography>
-                    <Typography sx={{ fontSize: 12.5, lineHeight: 1.35, color: tokens.gris, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", maxWidth: "100%" }}>{location.address.replace(/, France$/, "")}</Typography>
-                    <ScoreChip average={scores[location.id] ?? null} count={stats.count} />
-                  </Box>
-                  {canPick && filters.agencyId === location.id ? <CheckRounded sx={{ color: tokens.bleuFonce }} /> : <Chevron />}
-                </ButtonBase>
-              </li>
-            );
-          })}
-        </Box>
-        {!matches.length && (
-          <Box role="status" sx={{ py: 4, px: 2, display: "flex", flexDirection: "column", alignItems: "center", gap: 1, textAlign: "center" }}>
-            <Typography sx={{ fontSize: 15, color: tokens.gris }}>Aucune agence ne correspond à « {query.trim()} ».</Typography>
-            <Link component="button" onClick={() => setQuery("")} sx={{ fontSize: 14, fontWeight: 600, color: tokens.bleu600 }}>Effacer la recherche</Link>
-          </Box>
-        )}
-        <LoadMore onMore={moreList} shown={Math.min(listCount, matches.length)} total={matches.length} noun="agences" allLabel="Toutes les agences sont affichées" />
-      </ResponsiveSheet>
-
-      <ResponsiveSheet side open={Boolean(open)} onClose={() => { setOpenId(undefined); setHoursOpen(false); closeList(); }} title={isHeadOffice ? "Siège" : "Agence"} closeLabel="Fermer" stacked={allOpen} onBack={allOpen ? () => setOpenId(undefined) : undefined} backLabel="Retour à la liste des agences">
-        {open && (
-          <Box sx={{ p: 2, display: "flex", flexDirection: "column", gap: 2 }}>
-            {/* The summary card: the storefront, the name and the city; then the two scores, as in a team profile. */}
-            <Box sx={{ borderRadius: "16px", overflow: "hidden", bgcolor: tokens.blanc, boxShadow: tokens.shadowCard }}>
-              <Box sx={{ position: "relative", aspectRatio: "16 / 9", bgcolor: tokens.grisClair2 }}>
-                <Image src={open.officePhoto} alt={`Devanture de ${open.name}`} fill sizes="420px" style={{ objectFit: "cover" }} />
-                {isHeadOffice && <Box sx={{ position: "absolute", left: 10, top: 10 }}><HeadOfficeTag /></Box>}
-              </Box>
-              <Box sx={{ p: 1.5, display: "grid", gridTemplateColumns: "minmax(0, 1fr) 1px minmax(max-content, 1fr)", columnGap: 1.5, alignItems: "center" }}>
-                <Box sx={{ minWidth: 0 }}>
-                  <Typography sx={{ fontSize: 17, fontWeight: 600, lineHeight: 1.25, color: tokens.bleuFonce }}>{open.name}</Typography>
-                  <Typography sx={{ mt: 0.25, fontSize: 12.5, color: tokens.gris }}>{open.sector}</Typography>
-                </Box>
-                <Box aria-hidden sx={{ alignSelf: "stretch", bgcolor: tokens.grisMoyen1 }} />
-                <Box component="dl" sx={{ m: 0, display: "flex", flexDirection: "column", gap: 0.5 }}>
-                  {openScores.map(({ view, average, count }) => {
-                    const color = view === "controle" ? tokens.vertOs : tokens.bleuFonce;
-                    return (
-                      <Box key={view} sx={{ position: "relative", display: "flex", flexDirection: "column-reverse", py: 1, px: 1, pr: 3, borderRadius: "10px", "&:hover .chevron": { transform: "translateX(2px)" } }}>
-                        <ButtonBase
-                          {...(page ? { component: "a", href: `${page}#${view === "controle" ? "avis-controles" : "avis"}` } : { onClick: () => seeReviews(view) })}
-                          aria-label={`Voir les ${tr(`views.${view}`)} (${formatCount(count)}) de ${open.name}`}
-                          sx={{ position: "absolute", inset: 0, borderRadius: "8px", "&:hover": { bgcolor: "rgba(44, 149, 255, 0.06)" }, ...focusSx }}
-                        />
-                        <Chevron sx={{ position: "absolute", right: 2, top: "50%", mt: "-8px", pointerEvents: "none", transition: "transform 150ms ease" }} />
-                        <Typography component="dt" sx={{ pointerEvents: "none", whiteSpace: "nowrap", fontSize: 12, fontWeight: 600, color: view === "controle" ? tokens.vertOs : tokens.gris }}>{`${tr(`views.${view}`)} (${formatCount(count)})`}</Typography>
-                        <Box component="dd" sx={{ pointerEvents: "none", m: 0, display: "flex", alignItems: "center", gap: 0.25, fontSize: 20, fontWeight: 700, lineHeight: 1.2, color }}>
-                          {average !== null ? <>{formatScore(average)}<Rating value={displayScore(average)} precision={0.1} readOnly aria-hidden icon={<StarRounded fontSize="inherit" />} emptyIcon={<StarRounded fontSize="inherit" />} sx={{ ml: 0.5, fontSize: 16, "& .MuiRating-iconFilled": { color: tokens.rating }, "& .MuiRating-iconEmpty": { color: "#8ea6ba", opacity: 0.48 } }} /></> : "—"}
-                        </Box>
-                      </Box>
-                    );
-                  })}
-                </Box>
-              </Box>
+      {/* 2026-12-03 (option B): one sheet instead of four (list › agency › Horaires › Contacter). Desktop: the list on the left,
+          the chosen agency on the right (960 px, like Tous les avis); a card or a pin opens it with that agency chosen.
+          Phones, and choosing an agency for Réputation: the list, then the agency as its second page (back arrow).
+          The hours open under their line, Appeler is a line: no Horaires or Contacter sheet. */}
+      <ResponsiveSheet
+        side
+        open={sheetOpen}
+        onClose={closeSheet}
+        title={showList ? <SheetTitle title="Les agences" of={agency.name} /> : isHeadOffice ? "Siège" : "Agence"}
+        closeLabel="Fermer"
+        under={!open}
+        dialogWidth={split && open ? 960 : 440}
+        onBack={!split && open && allOpen ? () => setOpenId(undefined) : undefined}
+        backLabel="Retour à la liste des agences"
+        header={split || open ? undefined : listHeader}
+      >
+        {split ? (
+          <Box sx={{ height: "100%", display: "grid", gridTemplateColumns: open ? "400px minmax(0, 1fr)" : "minmax(0, 1fr)" }}>
+            <Box sx={{ minHeight: 0, display: "flex", flexDirection: "column", borderRight: open ? `1px solid ${tokens.grisMoyen1}` : "none" }}>
+              {listHeader}
+              <Box data-agency-list sx={{ flex: 1, minHeight: 0, overflowY: "auto", overscrollBehavior: "contain" }}>{listBody}</Box>
             </Box>
-
-            {/* Its own page (placeholder until the agency pages exist); the head office is this page. */}
-            {page && <CtaButton href={page}>Voir la page de l’agence</CtaButton>}
-
-            <Box sx={{ display: "flex", flexDirection: "column", gap: 1 }}>
-              <CtaButton variant="secondary" icon="icon-right-arrow" href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(open.address)}`} target="_blank" rel="noopener" sx={sheetActionSx}>
-                <PlaceOutlined aria-hidden sx={sheetIconSx} />
-                <Box component="span" sx={sheetLabelSx}>{open.address}</Box>
-              </CtaButton>
-              <CtaButton variant="secondary" icon="icon-right-arrow" href={`tel:${open.phone.replace(/\s/g, "")}`} sx={sheetActionSx}>
-                <PhoneOutlined aria-hidden sx={sheetIconSx} />
-                <Box component="span" sx={sheetLabelSx}>{open.phone}</Box>
-              </CtaButton>
-              <CtaButton variant="secondary" icon="icon-right-arrow" onClick={() => setHoursOpen(true)} aria-haspopup="dialog" aria-label={th("open")} sx={sheetActionSx}>
-                <StatusClock hours={open.hours} />
-                <Box sx={sheetLabelSx}><OpenStatus hours={open.hours} split /></Box>
-              </CtaButton>
-              <CtaButton variant="secondary" icon="icon-right-arrow" href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(open.address)}`} target="_blank" rel="noopener" sx={sheetActionSx}>
-                <DirectionsOutlined aria-hidden sx={sheetIconSx} />
-                <Box component="span" sx={sheetLabelSx}>Itinéraire</Box>
-              </CtaButton>
-            </Box>
-
-            <Box sx={{ borderTop: `1px solid ${tokens.grisMoyen1}` }} />
-            <Typography component="h3" sx={{ fontSize: 18, fontWeight: 600, color: tokens.bleuFonce }}>Avis récents</Typography>
-            {recent.map((review) => <ReviewCard key={review.id} review={review} onReport={setReporting} outlined />)}
-            {page && (
-              <CtaButton variant="secondary" icon={null} href={`${page}#avis`} sx={{ gap: 1 }}>
-                <FigmaIcon name="rv-all" size={20} />
-                Tous les avis de l’agence ({formatCount(openReviews.length)})
-              </CtaButton>
-            )}
+            {open && <Box key={open.id} sx={{ minHeight: 0, overflowY: "auto", overscrollBehavior: "contain" }}>{details}</Box>}
           </Box>
-        )}
+        ) : open ? details : listBody}
       </ResponsiveSheet>
-      {open && <HoursSheet agency={open} open={hoursOpen} onClose={() => setHoursOpen(false)} />}
       <ReportSheet review={reporting} onClose={() => setReporting(null)} />
     </Box>
   );

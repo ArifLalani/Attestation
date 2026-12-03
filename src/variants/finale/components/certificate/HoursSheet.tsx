@@ -55,7 +55,6 @@ export function HoursSheet({ agency, open, onClose }: { agency: Agency; open: bo
   const today = now ? localDay(now) : null;
   const todayWeekday = today ? weekdayOf(today) : -1;
   const todaySpecial = useMemo(() => (now && today ? specialDaysAround(now).get(isoDate(today)) : undefined), [now, today]);
-  const upcoming = useMemo(() => (now ? groupDays(upcomingSpecialDays(agency.hours, now)) : []), [agency.hours, now]);
   const todayRanges = todaySpecial ? todaySpecial.ranges : agency.hours[todayWeekday] ?? [];
   const closed = !todayRanges.length;
 
@@ -101,7 +100,25 @@ export function HoursSheet({ agency, open, onClose }: { agency: Agency; open: bo
           </Box>
         </Box>
 
-        <Box sx={{ ...hoursCardSx, bgcolor: tokens.blanc, boxShadow: `inset 0 0 0 1px ${tokens.grisMoyen1}` }}>
+        <HoursDetails agency={agency} />
+      </Box>
+      <ContactSheet agency={agency} open={open && contactOpen} onClose={() => setContactOpen(false)} />
+    </ResponsiveSheet>
+  );
+}
+
+/**
+ * The usual week (today highlighted), the coming exceptions and the note. In the Horaires sheet, and open under the
+ * Horaires line of an agency (2026-12-03, `bare`: no boxes of its own, the line's grey panel holds it).
+ */
+export function HoursDetails({ agency, bare = false }: { agency: Agency; bare?: boolean }) {
+  const t = useTranslations("Hours");
+  const now = useNow();
+  const todayWeekday = now ? weekdayOf(localDay(now)) : -1;
+  const upcoming = useMemo(() => (now ? groupDays(upcomingSpecialDays(agency.hours, now)) : []), [agency.hours, now]);
+  return (
+    <Box sx={{ display: "flex", flexDirection: "column", gap: bare ? 1.5 : 2.5 }}>
+        <Box sx={bare ? undefined : { ...hoursCardSx, bgcolor: tokens.blanc, boxShadow: `inset 0 0 0 1px ${tokens.grisMoyen1}` }}>
           <SectionTitle>{t("usual")}</SectionTitle>
           <Box component="dl" sx={{ m: 0 }}>
             {agency.hours.map((ranges, day) => {
@@ -114,7 +131,7 @@ export function HoursSheet({ agency, open, onClose }: { agency: Agency; open: bo
                 }}>
                   <Box component="dt" aria-current={isToday ? "date" : undefined}>{t(`daysTitle.${day}`)}</Box>
                   <Box component="dd" sx={{ m: 0, textAlign: "right", color: ranges.length ? undefined : tokens.gris }}>
-                    {ranges.length ? ranges.map(([start, end]) => <Box key={start}>{start} – {end}</Box>) : t("closed")}
+                    {ranges.length ? (bare ? ranges.map(([start, end]) => `${start} – ${end}`).join(" · ") : ranges.map(([start, end]) => <Box key={start}>{start} – {end}</Box>)) : t("closed")}
                   </Box>
                 </Box>
               );
@@ -123,7 +140,7 @@ export function HoursSheet({ agency, open, onClose }: { agency: Agency; open: bo
         </Box>
 
         {/* The coming exceptions: public holidays, shorter days, the August closure. */}
-        <Box sx={{ ...hoursCardSx, bgcolor: tokens.grisClair1 }}>
+        <Box sx={bare ? { pt: 1.5, borderTop: `1px solid ${tokens.grisMoyen1}` } : { ...hoursCardSx, bgcolor: tokens.grisClair1 }}>
           <SectionTitle>{t("specialTitle")}</SectionTitle>
           {upcoming.length ? (
             <Box component="ul" sx={{ listStyle: "none", m: 0, p: 0 }}>
@@ -152,8 +169,6 @@ export function HoursSheet({ agency, open, onClose }: { agency: Agency; open: bo
         </Box>
 
         <Typography sx={{ fontSize: 12.5, color: tokens.gris, lineHeight: 1.45 }}>{t("note")}</Typography>
-      </Box>
-      <ContactSheet agency={agency} open={open && contactOpen} onClose={() => setContactOpen(false)} />
-    </ResponsiveSheet>
+    </Box>
   );
 }
