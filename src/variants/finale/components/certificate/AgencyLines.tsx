@@ -82,6 +82,35 @@ export function OpeningHours({ agency, inline = false }: { agency: Agency; inlin
   );
 }
 
+/**
+ * 2026-12-03: the open/closed status as a short link in an agency's profile card (« Ouvert · Ferme à 19 h › »).
+ * It opens the Horaires sheet: the week is not shown in the card.
+ */
+export function HoursLink({ agency }: { agency: Agency }) {
+  const th = useTranslations("Hours");
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <ButtonBase
+        onClick={() => setOpen(true)}
+        aria-haspopup="dialog"
+        aria-label={th("open")}
+        sx={{
+          alignSelf: "flex-start", maxWidth: "100%", gap: 0.5, py: 0.5, pr: 0.5, borderRadius: "6px", fontFamily: "inherit",
+          "& > [role=status]": { gap: 0.75, fontSize: 14, lineHeight: 1.35, color: tokens.gris },
+          "& .line-chevron": { fontSize: 18, color: tokens.bleuFonce, transition: "transform 150ms ease" },
+          "&:hover .line-chevron": { transform: "translateX(2px)" },
+          "&.Mui-focusVisible": { outline: `2px solid ${tokens.bleu600}`, outlineOffset: 2 },
+        }}
+      >
+        <OpenStatus hours={agency.hours} split clock />
+        <LineChevron />
+      </ButtonBase>
+      <HoursSheet agency={agency} open={open} onClose={() => setOpen(false)} />
+    </>
+  );
+}
+
 /** Address (not a link: Itinéraire opens the map), Horaires, Appeler, Itinéraire: the lines of Notre agence. */
 export function AgencyInfoLines({ agency, inlineHours = false }: { agency: Agency; inlineHours?: boolean }) {
   return (

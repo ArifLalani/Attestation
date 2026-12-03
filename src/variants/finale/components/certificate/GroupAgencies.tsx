@@ -23,7 +23,7 @@ import { ReviewCard } from "@/variants/finale/components/reviews/ReviewCard";
 import { CtaButton } from "@/variants/finale/components/ui/CtaButton";
 import { FigmaIcon } from "@/variants/finale/components/ui/FigmaIcon";
 import { ResponsiveSheet } from "@/variants/finale/components/ui/ResponsiveSheet";
-import { OpeningHours } from "./AgencyLines";
+import { HoursLink } from "./AgencyLines";
 import { ContactPill, HeaderCard, headerMetaSx } from "./HeaderCard";
 import DirectionsOutlined from "@mui/icons-material/DirectionsOutlined";
 import PhoneOutlined from "@mui/icons-material/PhoneOutlined";
@@ -268,9 +268,14 @@ export function GroupAgencies({ listMode, onListModeChange }: { listMode: Agency
           </>
         }
         contact={
-          <Box sx={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 1 }}>
-            <ContactPill href={`tel:${open.phone.replace(/\s/g, "")}`} icon={<PhoneOutlined />} label={open.phone} />
-            <ContactPill href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(open.address)}`} external icon={<DirectionsOutlined />} label="Itinéraire" />
+          // Phone and Itinéraire, then the hours (a link to the Horaires sheet), then the agency's own page.
+          <Box sx={{ display: "flex", flexDirection: "column", alignItems: "stretch", gap: 1 }}>
+            <Box sx={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 1 }}>
+              <ContactPill href={`tel:${open.phone.replace(/\s/g, "")}`} icon={<PhoneOutlined />} label={open.phone} />
+              <ContactPill href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(open.address)}`} external icon={<DirectionsOutlined />} label="Itinéraire" />
+            </Box>
+            <HoursLink key={`hours-${open.id}`} agency={open} />
+            {page && <CtaButton href={page} sx={{ width: { xs: "100%", md: "auto" }, alignSelf: { md: "flex-start" }, minHeight: 40, py: 1, px: 2.5 }}>Voir la page de l’agence</CtaButton>}
           </Box>
         }
         scores={
@@ -295,12 +300,6 @@ export function GroupAgencies({ listMode, onListModeChange }: { listMode: Agency
                 </Box>
         }
       />
-      {/* Its own page (placeholder until the agency pages exist); the head office is this page. */}
-            {page && <CtaButton href={page}>Voir la page de l’agence</CtaButton>}
-      {/* The hours, open under their line (the address, the phone and Itinéraire are in the card). */}
-      <Box>
-        <OpeningHours key={`hours-${open.id}`} agency={open} inline />
-      </Box>
       <Box sx={{ borderTop: `1px solid ${tokens.grisMoyen1}` }} />
             <Typography component="h3" sx={{ fontSize: 18, fontWeight: 600, color: tokens.bleuFonce }}>Avis récents</Typography>
             {recent.map((review) => <ReviewCard key={review.id} review={review} onReport={setReporting} outlined inlineDetails />)}
