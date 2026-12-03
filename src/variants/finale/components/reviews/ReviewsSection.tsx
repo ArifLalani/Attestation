@@ -74,7 +74,7 @@ export function ReviewsSection() {
   const ofName = (name: string) => `${/^[aeiouyhàâéèêîïôû]/i.test(name) ? "d’" : "de "}${name}`;
   const whose = [person?.name, placeLabel].filter(Boolean).join(" · ");
   const of = whose ? `${total} avis ${ofName(whose)}` : `${total} avis`;
-  const lead = list.length > PAGE_SIZE ? `Les ${PAGE_SIZE} derniers des ${of}, du plus récent au plus ancien.` : list.length > 1 ? `Les ${of}, du plus récent au plus ancien.` : "";
+  const lead = list.length > PAGE_SIZE ? `Les ${PAGE_SIZE} derniers des ${of}.` : list.length > 1 ? `Les ${of}.` : "";
 
 
   return (
