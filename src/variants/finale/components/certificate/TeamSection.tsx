@@ -5,7 +5,6 @@ import Rating from "@mui/material/Rating";
 import ButtonBase from "@mui/material/ButtonBase";
 import IconButton from "@mui/material/IconButton";
 import Typography from "@mui/material/Typography";
-import useMediaQuery from "@mui/material/useMediaQuery";
 import Link from "@mui/material/Link";
 import PlaceOutlined from "@mui/icons-material/PlaceOutlined";
 import WorkOutlineOutlined from "@mui/icons-material/WorkOutlineOutlined";
@@ -17,9 +16,9 @@ import LinkedIn from "@mui/icons-material/LinkedIn";
 import { useTranslations } from "next-intl";
 import { useEffect, useMemo, useState } from "react";
 import { closeAllSheets } from "@/variants/finale/components/ui/sheetStack";
-import { ChipRow, CountChip, ListSearchBar, LoadMore, SheetTitle, StickyListTop, sortList, useContinuousCount, type ListSort } from "@/variants/finale/components/ui/ListToolbar";
+import { ChipRow, CountChip, ListSearchBar, LoadMore, SheetTitle, sortList, useContinuousCount, type ListSort } from "@/variants/finale/components/ui/ListToolbar";
 import { ReportSheet } from "@/variants/finale/components/reviews/ReportSheet";
-import { ReviewCard, ReviewDetailsContent, ReviewDetailsFooter } from "@/variants/finale/components/reviews/ReviewCard";
+import { ReviewCard } from "@/variants/finale/components/reviews/ReviewCard";
 import { CtaButton } from "@/variants/finale/components/ui/CtaButton";
 import { FigmaIcon } from "@/variants/finale/components/ui/FigmaIcon";
 import { ResponsiveSheet } from "@/variants/finale/components/ui/ResponsiveSheet";
@@ -157,12 +156,6 @@ export function TeamSection() {
   const [sort, setSort] = useState<ListSort>("az");
   const [selectedId, setSelectedId] = useState<string>();
   const [reporting, setReporting] = useState<Review | null>(null);
-  // A review’s details open as the profile’s second page (back arrow), not as a new panel. The review stays set while it slides out.
-  const [detailsReview, setDetailsReview] = useState<Review>();
-  const [detailsOpen, setDetailsOpen] = useState(false);
-  const tvr = useTranslations("VarianteFinale.reviews");
-  // Desktop: the details are the profile panel’s second page. Phones: a sheet rising from the bottom, over the profile.
-  const desktop = useMediaQuery("(min-width:900px)", { noSsr: true });
   const people = useMemo(() => team.map((person) => ({
     person, summary: summarize(reviewsForScore(reviews, scoreView, person.id)),
   })).filter(({ summary }) => isPublic(summary.count, agency.publicThreshold))
@@ -176,7 +169,15 @@ export function TeamSection() {
   const matches = words.length ? sorted.filter(({ person }) => words.every((word) => normalize(`${person.name} ${person.role}`).includes(word))) : sorted;
   // 4 cards in the section; the sheet shows everyone, 20 at a time (a new search or sort starts again at 20).
   // The section: Meilleures notes first (2026-11-30), no sort to choose; the sheet: A → Z by default, with the sort.
-  const shown = sortList(matches, "best", ({ person }) => person.name, ({ summary }) => summary.average).slice(0, 4);
+  const shown = sortList(people, "best", ({ person }) => person.name, ({ summary }) => summary.average).slice(0, 4);
+  // The sentence under the title (2026-12-03): who the 4 cards are, out of the whole team.
+  const plural = sector.team === "Équipe" ? "collaborateurs" : sector.team.toLowerCase();
+  const singular = plural.replace(/s$/, "");
+  const lead = people.length > shown.length
+    ? `Nos ${shown.length} ${plural} les mieux notés, parmi les ${formatCount(people.length)} membres de l’équipe.`
+    : people.length > 1
+      ? `Nos ${people.length} ${plural} et leurs avis clients.`
+      : people.length === 1 ? `Notre ${singular} et ses avis clients.` : null;
   const [listCount, moreList] = useContinuousCount(`${allOpen}|${query}|${sort}`);
   // The profile shows both scores with their number of reviews, whichever view the page is on.
   const scores = selected
@@ -214,13 +215,7 @@ export function TeamSection() {
     <Box component="section" aria-labelledby="team-title" sx={{ bgcolor: tokens.blanc, borderRadius: "20px", boxShadow: tokens.shadowCard, px: 1.5, py: { xs: 1.5, md: 2 }, display: "flex", flexDirection: "column", gap: 2 }}>
       {/* Case 4: the team as the trade calls it (Nos négociateurs, Nos conseillers, Nos moniteurs, L’équipe). */}
       <CardTitle id="team-title" eyebrow={sector.team === "Équipe" ? "L’équipe" : `Nos ${sector.team.toLowerCase()}`} heading={`L’équipe de ${placeLabel(agency, Boolean(useCase?.group))}`} />
-      {/* The reviews' search bar with only the sort, and the count in a chip; both stay under the header while the cards scroll. */}
-      {people.length > 4 && (
-        <StickyListTop>
-          <ListSearchBar value={query} onChange={setQuery} placeholder={tv("searchPlaceholder")} label={tv("search")} controls="team-grid" />
-          <CountChip onClick={() => setAllOpen(true)} label={`Voir toute l’équipe (${matches.length})`}>{matches.length} {matches.length > 1 ? "collaborateurs" : "collaborateur"}</CountChip>
-        </StickyListTop>
-      )}
+      {lead && <Typography sx={{ fontSize: 14, color: tokens.gris }}>{lead}</Typography>}
       <Box id="team-grid" component="ul" sx={{ listStyle: "none", m: 0, p: 0, display: "grid", gridTemplateColumns: { xs: "repeat(2, minmax(0, 1fr))", md: "repeat(4, minmax(0, 1fr))" }, gap: { xs: 1, md: 2 } }}>
         {shown.map(({ person, summary }) => (
           <li key={person.id}>
@@ -239,15 +234,9 @@ export function TeamSection() {
         ))}
       </Box>
       {!people.length && <Typography sx={{ fontSize: 14, color: tokens.gris }}>{t("empty")}</Typography>}
-      {people.length > 0 && words.length > 0 && !matches.length && (
-        <Box role="status" sx={{ py: 3, display: "flex", flexDirection: "column", alignItems: "center", gap: 1, textAlign: "center" }}>
-          <Typography sx={{ fontSize: 15, color: tokens.gris }}>{tv("noMatch", { query: query.trim() })}</Typography>
-          <Link component="button" onClick={() => setQuery("")} sx={{ fontSize: 14, fontWeight: 600, color: tokens.bleu600 }}>{tv("searchClear")}</Link>
-        </Box>
-      )}
       {/* Full width on phones and tablets; on desktop the size of Afficher plus d’avis, on the right. */}
       {/* Toute l'équipe (2026-11-30): the section keeps 4 cards; the button opens everyone in a sheet (search, sort, a continuous list). */}
-      {matches.length > 4 && <CtaButton variant="secondary" onClick={() => setAllOpen(true)} aria-haspopup="dialog" sx={teamButtonSx}>Voir toute l’équipe ({formatCount(matches.length)})</CtaButton>}
+      {people.length > 4 && <CtaButton variant="secondary" onClick={() => setAllOpen(true)} aria-haspopup="dialog" sx={teamButtonSx}>Voir toute l’équipe ({formatCount(people.length)})</CtaButton>}
 
       <ResponsiveSheet side open={allOpen} onClose={() => setAllOpen(false)} title={<SheetTitle title="L’équipe" of={placeLabel(agency, Boolean(useCase?.group))} />} closeLabel={t("close")} fullHeight under header={
         <Box sx={{ px: 2, pt: 1.5, pb: 1, display: "flex", flexDirection: "column", gap: 1, borderBottom: `1px solid ${tokens.grisMoyen1}`, flexShrink: 0 }}>
@@ -286,26 +275,14 @@ export function TeamSection() {
         open={Boolean(selected)}
         onClose={() => {
           setSelectedId(undefined);
-          setDetailsOpen(false);
           setAllOpen(false);
         }}
         stacked={allOpen}
-        onBack={allOpen ? () => { setSelectedId(undefined); setDetailsOpen(false); } : undefined}
+        onBack={allOpen ? () => setSelectedId(undefined) : undefined}
         backLabel="Retour à l’équipe"
         title={t("profile")}
         closeLabel={t("close")}
-        subPage={
-          selected
-            ? {
-                open: detailsOpen,
-                title: tvr("details"),
-                backLabel: tv("backToProfile"),
-                onBack: () => setDetailsOpen(false),
-                children: detailsReview ? <ReviewDetailsContent review={detailsReview} /> : null,
-                footer: detailsReview ? <ReviewDetailsFooter review={detailsReview} onReport={setReporting} /> : undefined,
-              }
-            : undefined
-        }
+        dialogWidth={960}
       >
         {selected && (
           <Box sx={{ p: 2, display: "flex", flexDirection: "column", gap: 2.5 }}>
@@ -382,23 +359,16 @@ export function TeamSection() {
                 review={review}
                 onReport={setReporting}
                 outlined
+                inlineDetails
                 detailsBackLabel={tv("backToProfile")}
-                onOpenDetails={
-                  desktop
-                    ? (chosen) => {
-                        setDetailsReview(chosen);
-                        setDetailsOpen(true);
-                      }
-                    : undefined
-                }
               />
             ))}
-            {/* 2026-11-30: the rest of this person's reviews, on the page's list (filtered to them). */}
+            {/* 2026-12-03: « Voir tous ses avis » opens Tous les avis filtered to this person (every review of theirs). */}
             {(() => {
-              const count = reviewsForScore(reviews, scoreView, selected.person.id).length;
-              return count > recent.length ? (
-                <CtaButton variant="secondary" onClick={() => seeReviews(scoreView)}>
-                  Voir plus d’avis ({formatCount(count)})
+              const count = reviewsForScore(reviews, "global", selected.person.id).length;
+              return count > 0 ? (
+                <CtaButton variant="secondary" onClick={() => seeReviews("global")} aria-haspopup="dialog">
+                  Voir tous ses avis ({formatCount(count)})
                 </CtaButton>
               ) : null;
             })()}
