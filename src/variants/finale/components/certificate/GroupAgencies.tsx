@@ -3,18 +3,16 @@
 import Box from "@mui/material/Box";
 import ButtonBase from "@mui/material/ButtonBase";
 import Link from "@mui/material/Link";
-import Rating from "@mui/material/Rating";
 import Typography from "@mui/material/Typography";
 import StarRounded from "@mui/icons-material/StarRounded";
 import CheckRounded from "@mui/icons-material/CheckRounded";
 import dynamic from "next/dynamic";
 import Image from "next/image";
-import { useTranslations } from "next-intl";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { Agency, Review } from "@/data/types";
 import { normalize } from "@/lib/assistant";
 import { formatCount, formatScore } from "@/lib/format";
-import { displayScore, isPublic, reviewsForScore, summarize } from "@/lib/scoring";
+import { isPublic, reviewsForScore, summarize } from "@/lib/scoring";
 import { tokens } from "@/theme/theme";
 import { emptyFilters, useCertificate } from "@/components/certificate/CertificateContext";
 import { useCaseData } from "@/variants/finale/cases";
@@ -23,12 +21,14 @@ import { ReviewCard } from "@/variants/finale/components/reviews/ReviewCard";
 import { CtaButton } from "@/variants/finale/components/ui/CtaButton";
 import { FigmaIcon } from "@/variants/finale/components/ui/FigmaIcon";
 import { ResponsiveSheet } from "@/variants/finale/components/ui/ResponsiveSheet";
-import { HoursLink } from "./AgencyLines";
-import { ContactPill, HeaderCard, headerMetaSx } from "./HeaderCard";
+import { HoursSheet } from "./HoursSheet";
+import { OpenStatus } from "./OpenStatus";
+import { ProfileCard, ProfileName, RatingSummary, RoundAction, profileMetaSx } from "./ProfileCard";
+import OpenInNewRounded from "@mui/icons-material/OpenInNewRounded";
+import ScheduleOutlined from "@mui/icons-material/ScheduleOutlined";
 import DirectionsOutlined from "@mui/icons-material/DirectionsOutlined";
 import PhoneOutlined from "@mui/icons-material/PhoneOutlined";
 import PlaceOutlined from "@mui/icons-material/PlaceOutlined";
-import StorefrontOutlined from "@mui/icons-material/StorefrontOutlined";
 import { ChipRow, CountChip, ListSearchBar, LoadMore, SheetTitle, StickyListTop, sortList, useContinuousCount, type ListSort } from "@/variants/finale/components/ui/ListToolbar";
 import { CardTitle } from "./ReputationCard";
 import { Chevron } from "@/variants/finale/components/ui/Chevron";
@@ -107,7 +107,6 @@ function HeadOfficeTag() {
 export type AgencyListMode = "browse" | "reputation" | null;
 
 export function GroupAgencies({ listMode, onListModeChange }: { listMode: AgencyListMode; onListModeChange: (mode: AgencyListMode) => void }) {
-  const tr = useTranslations("Reputation");
   const { agency, filters, setFilters } = useCertificate();
   const { sector, agencyById, datasetFor, useCase } = useCaseData();
   const [query, setQuery] = useState("");
@@ -190,7 +189,9 @@ export function GroupAgencies({ listMode, onListModeChange }: { listMode: Agency
     return () => observer.disconnect();
   }, []);
 
+  const [hoursOpen, setHoursOpen] = useState(false);
   const closeSheet = () => {
+    setHoursOpen(false);
     setOpenId(undefined);
     closeList();
   };
@@ -255,60 +256,37 @@ export function GroupAgencies({ listMode, onListModeChange }: { listMode: Agency
   );
   const details = open && (
     <Box sx={{ p: 2, display: "flex", flexDirection: "column", gap: 2 }}>
-      {/* 2026-12-03 (option B): the same top card as Profil du collaborateur. The storefront (a rounded square), the
-          sector, the address, and the phone and Itinéraire beside it; the two scores on the right (under it on phones). */}
-      <HeaderCard
-        round={false}
-        media={<Image src={open.officePhoto} alt={`Devanture de ${open.name}`} fill sizes="200px" style={{ objectFit: "cover" }} />}
-        name={<>{open.name}{isHeadOffice && <Box component="span" sx={{ ml: 0.75, verticalAlign: "middle", display: "inline-flex" }}><HeadOfficeTag /></Box>}</>}
-        meta={
+      {/* 2026-12-03 (option A): the profile card. The storefront across the top; the name, the sector and address, the
+          rating line (text) and the status; the round actions (Sa page, Appeler, Itinéraire, Horaires) under it on phones,
+          on its right on desktop. « Sa page » is the only way to the agency's page from the card. */}
+      <ProfileCard
+        cover={
           <>
-            <Typography sx={headerMetaSx}><StorefrontOutlined aria-hidden />{open.sector}</Typography>
-            <Typography sx={headerMetaSx}><PlaceOutlined aria-hidden />{open.address.replace(/, France$/, "")}</Typography>
+            <Image src={open.officePhoto} alt={`Devanture de ${open.name}`} fill sizes="(min-width: 900px) 930px, 100vw" style={{ objectFit: "cover" }} />
+            {isHeadOffice && <Box sx={{ position: "absolute", left: 12, top: 12 }}><HeadOfficeTag /></Box>}
           </>
         }
-        contact={
-          // Phone and Itinéraire, then the hours (a link to the Horaires sheet), then the agency's own page.
-          <Box sx={{ display: "flex", flexDirection: "column", alignItems: "stretch", gap: 1 }}>
-            <Box sx={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 1 }}>
-              <ContactPill href={`tel:${open.phone.replace(/\s/g, "")}`} icon={<PhoneOutlined />} label={open.phone} />
-              <ContactPill href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(open.address)}`} external icon={<DirectionsOutlined />} label="Itinéraire" />
-            </Box>
-            <HoursLink key={`hours-${open.id}`} agency={open} />
-            {page && <CtaButton href={page} sx={{ width: { xs: "100%", md: "auto" }, alignSelf: { md: "flex-start" }, minHeight: 40, py: 1, px: 2.5 }}>Voir la page de l’agence</CtaButton>}
-          </Box>
+        actions={
+          <>
+            {page && <RoundAction primary href={page} icon={<OpenInNewRounded />} label="Sa page" ariaLabel={`Voir la page de ${open.name}`} />}
+            <RoundAction href={`tel:${open.phone.replace(/\s/g, "")}`} icon={<PhoneOutlined />} label="Appeler" ariaLabel={`Appeler ${open.name} au ${open.phone}`} />
+            <RoundAction href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(open.address)}`} external icon={<DirectionsOutlined />} label="Itinéraire" ariaLabel={`Itinéraire vers ${open.name} (Google Maps)`} />
+            <RoundAction onClick={() => setHoursOpen(true)} haspopup icon={<ScheduleOutlined />} label="Horaires" ariaLabel={`Horaires de ${open.name}`} />
+          </>
         }
-        scores={
-                <Box component="dl" sx={{ m: 0, display: "flex", flexDirection: "column", gap: 0.5 }}>
-                  {openScores.map(({ view, average, count }) => {
-                    const color = view === "controle" ? tokens.vertOs : tokens.bleuFonce;
-                    return (
-                      <Box key={view} sx={{ position: "relative", display: "flex", flexDirection: "column-reverse", py: 1, px: 1, pr: 3, borderRadius: "10px", "&:hover .chevron": { transform: "translateX(2px)" } }}>
-                        <ButtonBase
-                          {...(page ? { component: "a", href: `${page}#${view === "controle" ? "avis-controles" : "avis"}` } : { onClick: () => seeReviews(view) })}
-                          aria-label={`Voir les ${tr(`views.${view}`)} (${formatCount(count)}) de ${open.name}`}
-                          sx={{ position: "absolute", inset: 0, borderRadius: "8px", "&:hover": { bgcolor: "rgba(44, 149, 255, 0.06)" }, ...focusSx }}
-                        />
-                        <Chevron sx={{ position: "absolute", right: 2, top: "50%", mt: "-8px", pointerEvents: "none", transition: "transform 150ms ease" }} />
-                        <Typography component="dt" sx={{ pointerEvents: "none", whiteSpace: "nowrap", fontSize: 12, fontWeight: 600, color: view === "controle" ? tokens.vertOs : tokens.gris }}>{`${tr(`views.${view}`)} (${formatCount(count)})`}</Typography>
-                        <Box component="dd" sx={{ pointerEvents: "none", m: 0, display: "flex", alignItems: "center", gap: 0.25, fontSize: 20, fontWeight: 700, lineHeight: 1.2, color }}>
-                          {average !== null ? <>{formatScore(average)}<Rating value={displayScore(average)} precision={0.1} readOnly aria-hidden icon={<StarRounded fontSize="inherit" />} emptyIcon={<StarRounded fontSize="inherit" />} sx={{ ml: 0.5, fontSize: 16, "& .MuiRating-iconFilled": { color: tokens.rating }, "& .MuiRating-iconEmpty": { color: "#8ea6ba", opacity: 0.48 } }} /></> : "—"}
-                        </Box>
-                      </Box>
-                    );
-                  })}
-                </Box>
-        }
-      />
-      <Box sx={{ borderTop: `1px solid ${tokens.grisMoyen1}` }} />
+      >
+        <ProfileName>{open.name}</ProfileName>
+        <Typography sx={profileMetaSx}><PlaceOutlined aria-hidden />{open.sector} · {open.address.replace(/, France$/, "")}</Typography>
+        <RatingSummary global={openScores[0]} controle={openScores[1]} />
+        <Box sx={{ mt: 0.25, fontSize: 14 }}><OpenStatus hours={open.hours} split /></Box>
+      </ProfileCard>
             <Typography component="h3" sx={{ fontSize: 18, fontWeight: 600, color: tokens.bleuFonce }}>Avis récents</Typography>
             {recent.map((review) => <ReviewCard key={review.id} review={review} onReport={setReporting} outlined inlineDetails />)}
-            {page && (
-              <CtaButton variant="secondary" icon={null} href={`${page}#avis`} sx={{ gap: 1 }}>
-                <FigmaIcon name="rv-all" size={20} />
-                Tous les avis de l’agence ({formatCount(openReviews.length)})
-              </CtaButton>
-            )}
+            {/* Every review: on the agency's page, or (the head office) in Tous les avis on this page. */}
+            <CtaButton variant="secondary" icon={null} {...(page ? { href: `${page}#avis` } : { onClick: () => seeReviews("global"), "aria-haspopup": "dialog" as const })} sx={{ gap: 1 }}>
+              <FigmaIcon name="rv-all" size={20} />
+              Tous les avis de l’agence ({formatCount(openReviews.length)})
+            </CtaButton>
     </Box>
   );
 
@@ -385,6 +363,7 @@ export function GroupAgencies({ listMode, onListModeChange }: { listMode: Agency
       >
         {details}
       </ResponsiveSheet>
+      {open && <HoursSheet agency={open} open={hoursOpen} onClose={() => setHoursOpen(false)} />}
       <ReportSheet review={reporting} onClose={() => setReporting(null)} />
     </Box>
   );
