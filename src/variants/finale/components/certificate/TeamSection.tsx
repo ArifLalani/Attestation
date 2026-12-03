@@ -287,6 +287,13 @@ export function TeamSection() {
         stacked={allOpen}
         onBack={allOpen ? () => setSelectedId(undefined) : undefined}
         backLabel="Retour à l’équipe"
+        // 2026-12-03: over a list, the arrow goes back to it and the × closes everything, back to the page.
+        keepClose
+        onCloseAll={() => {
+          setSelectedId(undefined);
+          setAllOpen(false);
+          closeAllSheets();
+        }}
         title={<OneLineTitle title="Collaborateur" of={placeLabel(agency, Boolean(useCase?.group))} />}
         closeLabel={t("close")}
         dialogWidth={960}

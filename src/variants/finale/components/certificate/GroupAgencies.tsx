@@ -20,6 +20,7 @@ import { ReportSheet } from "@/variants/finale/components/reviews/ReportSheet";
 import { ReviewCard } from "@/variants/finale/components/reviews/ReviewCard";
 import { CtaButton } from "@/variants/finale/components/ui/CtaButton";
 import { ResponsiveSheet } from "@/variants/finale/components/ui/ResponsiveSheet";
+import { closeAllSheets } from "@/variants/finale/components/ui/sheetStack";
 import { HoursSheet } from "./HoursSheet";
 import { OpenStatus, StatusClock } from "./OpenStatus";
 import { InfoLine, ProfileCard, ProfileLines, ProfileName, RatingSummary, ReviewsHead, RoundAction, reviewsFootSx } from "./ProfileCard";
@@ -359,6 +360,12 @@ export function GroupAgencies({ listMode, onListModeChange }: { listMode: Agency
         stacked={allOpen}
         onBack={allOpen ? () => setOpenId(undefined) : undefined}
         backLabel="Retour à la liste des agences"
+        // 2026-12-03: over the list, the arrow goes back to it and the × closes everything, back to the page.
+        keepClose
+        onCloseAll={() => {
+          closeSheet();
+          closeAllSheets();
+        }}
         dialogWidth={960}
       >
         {details}
