@@ -10,7 +10,7 @@ import { emptyFilters, useCertificate } from "@/components/certificate/Certifica
 import type { Review } from "@/data/types";
 import { applyFilters, sortReviews } from "@/lib/reviewFilters";
 import { tokens } from "@/theme/theme";
-import { LoadMore, useContinuousCount } from "@/variants/finale/components/ui/ListToolbar";
+import { LoadMore, OneLineTitle, useContinuousCount } from "@/variants/finale/components/ui/ListToolbar";
 import { ResponsiveSheet } from "@/variants/finale/components/ui/ResponsiveSheet";
 import { placeLabel, useCaseData } from "@/variants/finale/cases";
 import { ReviewCard } from "./ReviewCard";
@@ -30,12 +30,8 @@ export function AllReviewsSheet({ open, onClose, onReport, onBack, backLabel }: 
   const person = team.find((member) => member.id === filters.collaboratorId)?.name;
   const place = filters.agencyId ? agencyName(filters.agencyId) : undefined;
   const whose = [person, place ?? placeLabel(agency, Boolean(useCase?.group))].filter(Boolean).join(" · ");
-  const title = (
-    <Box component="span" sx={{ display: "flex", flexDirection: "column", minWidth: 0 }}>
-      <span>Tous les avis</span>
-      <Box component="span" sx={{ fontSize: 13, fontWeight: 500, lineHeight: 1.35, color: tokens.gris, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>de {whose}</Box>
-    </Box>
-  );
+  // One line, like every sheet's title (2026-12-03): « Tous les avis » then « de … » in the small grey.
+  const title = <OneLineTitle title="Tous les avis" of={whose} />;
   const list = useMemo(() => sortReviews(applyFilters(reviews, filters), reviewSort), [reviews, filters, reviewSort]);
   // The reviews are drawn once the sheet has slid in (2026-11-30): drawing 20 cards at once would stop the slide.
   const [ready, setReady] = useState(false);
