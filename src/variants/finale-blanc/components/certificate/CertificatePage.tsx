@@ -37,7 +37,7 @@ const flatSx = {
   // « Vous êtes une entreprise ? »: a banner, it keeps its corners; the space and the line go above it, outside.
   "& #qualite > section[aria-labelledby='business-pitch-title']": { borderRadius: "20px !important", pt: "0 !important", borderTop: "none", mt: { xs: 1, md: 2 } },
   // The first block under the hero needs no line.
-  "& #synthese > *:first-of-type": { borderTop: "none", pt: { xs: "24px !important", md: "24px !important" } },
+  "& #synthese > *:first-of-type": { borderTop: "none", pt: { xs: "24px !important", md: "40px !important" } },
 } as const;
 
 const sectionSx = {
