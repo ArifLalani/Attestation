@@ -99,7 +99,7 @@ export function HeroBand() {
     <Box sx={{ display: "flex", gap: { xs: 1, md: 1.5 }, flexShrink: 0, "& > .MuiButton-root": { width: { xs: "auto", md: "auto" }, flex: { xs: "1 1 0", md: "0 0 auto" }, px: { xs: 1.5, md: 3 }, whiteSpace: "nowrap" } }}>
       <CtaButton onClick={() => setPanel("contact")}>{th("talkShort")}</CtaButton>
       {!noReviews && (
-        <CtaButton variant="secondary" onClick={() => goToSection("avis")} sx={{ bgcolor: "transparent !important", color: `${tokens.blanc} !important`, borderColor: "rgba(255,255,255,0.6) !important", "&:hover": { bgcolor: "rgba(255,255,255,0.1) !important" } }}>
+        <CtaButton variant="secondary" onClick={() => goToSection("avis")} sx={{ bgcolor: "transparent !important", color: `${tokens.blanc} !important`, borderColor: "rgba(255,255,255,0.6) !important", "& .chevron": { color: `${tokens.blanc} !important` }, "&:hover": { bgcolor: "rgba(255,255,255,0.1) !important" } }}>
           {th("read")}
         </CtaButton>
       )}
