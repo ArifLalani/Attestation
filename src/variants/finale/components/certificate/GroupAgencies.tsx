@@ -20,6 +20,7 @@ import { ReportSheet } from "@/variants/finale/components/reviews/ReportSheet";
 import { ReviewCard } from "@/variants/finale/components/reviews/ReviewCard";
 import { CtaButton } from "@/variants/finale/components/ui/CtaButton";
 import { ResponsiveSheet } from "@/variants/finale/components/ui/ResponsiveSheet";
+import { ListRow, StorefrontThumb, listRowSx } from "@/variants/finale/components/ui/ListRow";
 import { closeAllSheets } from "@/variants/finale/components/ui/sheetStack";
 import { HoursSheet } from "./HoursSheet";
 import { OpenStatus, StatusClock } from "./OpenStatus";
@@ -38,18 +39,6 @@ const AgencyMap = dynamic(() => import("./AgencyMap"), { ssr: false });
 const focusSx = { "&.Mui-focusVisible": { outline: `2px solid ${tokens.bleu600}`, outlineOffset: 2 } } as const;
 const cardBorder = "#d6e4f3";
 /** A line of the « Nos agences » sheet: the storefront, the name, the address and the score. */
-const agencyRowSx = {
-  width: "100%",
-  justifyContent: "flex-start",
-  alignItems: "center",
-  gap: 1.5,
-  px: 2,
-  py: 1.25,
-  textAlign: "left",
-  borderBottom: `1px solid ${tokens.grisMoyen1}`,
-  "&:hover": { bgcolor: tokens.bleu5 },
-  "&.Mui-focusVisible": { outline: `2px solid ${tokens.bleu600}`, outlineOffset: -2 },
-} as const;
 /** Two rows on desktop before « Voir toutes les agences ». */
 const FIRST = 4;
 const moreButtonSx = { width: { xs: "100%", sm: "auto" }, minWidth: { sm: 180 }, px: 2.5, bgcolor: tokens.blanc } as const;
@@ -222,7 +211,7 @@ export function GroupAgencies({ listMode, onListModeChange }: { listMode: Agency
       <Box id="all-agencies" component="ul" sx={{ listStyle: "none", m: 0, p: 0 }}>
           {picking && !words.length && (
             <li>
-              <ButtonBase onClick={() => pickAgency(undefined)} aria-pressed={!filters.agencyId} sx={agencyRowSx}>
+              <ButtonBase onClick={() => pickAgency(undefined)} aria-pressed={!filters.agencyId} sx={{ ...listRowSx, minHeight: 64 }}>
                 <Typography component="span" sx={{ flex: 1, fontSize: 15, fontWeight: 600, color: tokens.bleuFonce }}>
                   Toutes les agences ({formatCount(pickable.filter((location) => location.id !== agency.id).length)})
                 </Typography>
@@ -236,25 +225,19 @@ export function GroupAgencies({ listMode, onListModeChange }: { listMode: Agency
             const canPick = picking && !headOffice;
             return (
               <li key={location.id}>
-                <ButtonBase
+                {/* 2026-12-03 (option A): the same row as L'équipe. */}
+                <ListRow
                   onClick={() => canPick ? pickAgency(location.id) : setOpenId(location.id)}
-                  aria-haspopup={canPick ? undefined : "dialog"}
-                  aria-pressed={canPick ? filters.agencyId === location.id : undefined}
-                  aria-label={canPick ? `Sélectionner ${location.name}` : `Voir ${location.name}`}
-                  sx={agencyRowSx}
-                >
-                  <Box sx={{ position: "relative", width: 64, height: 64, borderRadius: "10px", overflow: "hidden", flexShrink: 0, bgcolor: tokens.grisClair2 }}>
-                    <Image src={location.officePhoto} alt="" fill sizes="64px" style={{ objectFit: "cover" }} />
-                  </Box>
-                  <Box sx={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 0.5 }}>
-                    <Typography component="h3" sx={{ fontSize: 15, fontWeight: 600, lineHeight: 1.25, color: tokens.bleuFonce }}>
-                      {location.name}{headOffice && <Box component="span" sx={{ ml: 0.75, verticalAlign: "middle" }}><HeadOfficeTag /></Box>}
-                    </Typography>
-                    <Typography sx={{ fontSize: 12.5, lineHeight: 1.35, color: tokens.gris, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", maxWidth: "100%" }}>{location.address.replace(/, France$/, "")}</Typography>
-                    <ScoreChip average={scores[location.id] ?? null} count={stats.count} />
-                  </Box>
-                  {canPick && filters.agencyId === location.id ? <CheckRounded sx={{ color: tokens.bleuFonce }} /> : <Chevron />}
-                </ButtonBase>
+                  haspopup={!canPick}
+                  pressed={canPick ? filters.agencyId === location.id : undefined}
+                  ariaLabel={canPick ? `Sélectionner ${location.name}` : `Voir ${location.name}`}
+                  picture={<StorefrontThumb><Image src={location.officePhoto} alt="" fill sizes="56px" style={{ objectFit: "cover" }} /></StorefrontThumb>}
+                  name={<>{location.name}{headOffice && <Box component="span" sx={{ ml: 0.75, verticalAlign: "middle" }}><HeadOfficeTag /></Box>}</>}
+                  detail={location.address.replace(/, France$/, "")}
+                  average={scores[location.id] ?? null}
+                  count={stats.count}
+                  trailing={canPick && filters.agencyId === location.id ? <CheckRounded sx={{ color: tokens.bleuFonce }} /> : <Chevron />}
+                />
               </li>
             );
           })}
@@ -353,7 +336,7 @@ export function GroupAgencies({ listMode, onListModeChange }: { listMode: Agency
       {/* 2026-12-03: like L'équipe. The list in a side sheet; an agency (from the list, a card or a pin) in a wide sheet
           (960 px, like a profile and Tous les avis), over the list with a back arrow when opened from it.
           The hours open under their line and Appeler is a line: no Horaires or Contacter sheet over it. */}
-      <ResponsiveSheet side open={allOpen} onClose={closeList} title={<SheetTitle title="Les agences" of={agency.name} />} closeLabel="Fermer" under header={listHeader}>
+      <ResponsiveSheet side open={allOpen} onClose={closeList} title={<SheetTitle title="Les agences" of={agency.name} />} closeLabel="Fermer" under header={listHeader} dialogWidth={960}>
         {listBody}
       </ResponsiveSheet>
       <ResponsiveSheet

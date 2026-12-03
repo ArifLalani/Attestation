@@ -21,6 +21,7 @@ import { CtaButton } from "@/variants/finale/components/ui/CtaButton";
 import { FigmaIcon } from "@/variants/finale/components/ui/FigmaIcon";
 import { ResponsiveSheet } from "@/variants/finale/components/ui/ResponsiveSheet";
 import { StaffAvatar } from "@/variants/finale/components/ui/StaffAvatar";
+import { ListRow } from "@/variants/finale/components/ui/ListRow";
 import type { Collaborator, Review } from "@/data/types";
 import { formatCount, formatScore } from "@/lib/format";
 import { normalize } from "@/lib/assistant";
@@ -31,7 +32,6 @@ import { emptyFilters, useCertificate } from "@/components/certificate/Certifica
 import { CardTitle } from "./ReputationCard";
 import { InfoLine, ProfileCard, ProfileLines, ProfileName, RatingSummary, ReviewsHead, RoundAction, reviewsFootSx } from "./ProfileCard";
 import { Chevron } from "@/variants/finale/components/ui/Chevron";
-import { RatingChip } from "@/variants/finale/components/ui/RatingChip";
 
 const networks = [
   { key: "instagram", icon: <Instagram /> },
@@ -121,18 +121,6 @@ const personCardSx = {
 } as const;
 
 /** A line of the « Toute l'équipe » sheet: the portrait, the name, the job and the score. */
-const personRowSx = {
-  width: "100%",
-  justifyContent: "flex-start",
-  alignItems: "center",
-  gap: 1.5,
-  px: 2,
-  py: 1.25,
-  textAlign: "left",
-  borderBottom: `1px solid ${tokens.grisMoyen1}`,
-  "&:hover": { bgcolor: tokens.bleu5 },
-  "&.Mui-focusVisible": { outline: `2px solid ${tokens.bleu600}`, outlineOffset: -2 },
-} as const;
 
 /** Desktop: the same size and place as Afficher plus d’avis in the Avis card. */
 const teamButtonSx = { width: { md: "auto" }, minWidth: { md: 180 }, px: { md: 2.5 }, alignSelf: { md: "flex-end" } } as const;
@@ -245,7 +233,7 @@ export function TeamSection() {
       {/* Toute l'équipe (2026-11-30): the section keeps 4 cards; the button opens everyone in a sheet (search, sort, a continuous list). */}
       {people.length > 4 && <CtaButton variant="secondary" onClick={() => setAllOpen(true)} aria-haspopup="dialog" sx={teamButtonSx}>Voir toute l’équipe ({formatCount(people.length)})</CtaButton>}
 
-      <ResponsiveSheet side open={allOpen} onClose={() => setAllOpen(false)} title={<SheetTitle title="L’équipe" of={placeLabel(agency, Boolean(useCase?.group))} />} closeLabel={t("close")} fullHeight under header={
+      <ResponsiveSheet side open={allOpen} onClose={() => setAllOpen(false)} title={<SheetTitle title="L’équipe" of={placeLabel(agency, Boolean(useCase?.group))} />} closeLabel={t("close")} fullHeight under dialogWidth={960} header={
         <Box sx={{ px: 2, pt: 1.5, pb: 1, display: "flex", flexDirection: "column", gap: 1, borderBottom: `1px solid ${tokens.grisMoyen1}`, flexShrink: 0 }}>
           <ListSearchBar value={query} onChange={setQuery} placeholder={tv("searchPlaceholder")} label={tv("search")} controls="all-team" sort={sort} onSort={setSort} compact />
           <ChipRow>
@@ -256,15 +244,18 @@ export function TeamSection() {
         <Box id="all-team" component="ul" sx={{ listStyle: "none", m: 0, p: 0 }}>
           {matches.slice(0, listCount).map(({ person, summary }) => (
             <li key={person.id}>
-              <ButtonBase onClick={() => setSelectedId(person.id)} aria-haspopup="dialog" aria-label={t("openProfile", { name: person.name })} sx={personRowSx}>
-                <StaffAvatar person={person} size={40} />
-                <Box sx={{ flex: 1, minWidth: 0 }}>
-                  <Typography component="h3" sx={{ fontSize: 16, fontWeight: 600, lineHeight: 1.3, color: tokens.bleuFonce }}>{person.name}</Typography>
-                  <Typography sx={{ fontSize: 13, lineHeight: 1.3, color: tokens.gris }}>{person.role} · {formatCount(summary.count)} avis</Typography>
-                </Box>
-                {summary.average !== null && <RatingChip value={summary.average} />}
-                <Chevron />
-              </ButtonBase>
+              {/* 2026-12-03 (option A): the same row as Les agences. */}
+              <ListRow
+                onClick={() => setSelectedId(person.id)}
+                haspopup
+                ariaLabel={t("openProfile", { name: person.name })}
+                picture={<StaffAvatar person={person} size={56} />}
+                name={person.name}
+                detail={person.role}
+                average={summary.average}
+                count={summary.count}
+                trailing={<Chevron />}
+              />
             </li>
           ))}
         </Box>
