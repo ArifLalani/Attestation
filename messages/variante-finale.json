@@ -250,9 +250,6 @@
         "criterion": "Critère"
       },
       "breakdown": {
-        "reputationLabel": "Dans la Réputation",
-        "reputation": "Le nombre d’avis pour chaque note, de 5 à 1 étoile, dans la vue {view}.",
-        "reviewLabel": "Dans un avis",
         "criteria": "Le questionnaire est conçu pour l’activité du client : chaque activité est notée sur ses propres critères."
       },
       "questionnaireControle": "Un questionnaire conçu et certifié par Opinion System. C’est ce qui fait d’un avis un avis contrôlé : il compte dans le score Avis Contrôlés et dans le score global.",

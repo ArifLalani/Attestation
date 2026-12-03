@@ -136,7 +136,7 @@ function Items({ items, highlight }: { items: Item[]; /** The item reached from 
 }
 
 /** The text of one definition. */
-function DefinitionBody({ name, view, focus }: { name: DefinitionKey; view: "global" | "controle"; focus?: number }) {
+function DefinitionBody({ name, focus }: { name: DefinitionKey; view: "global" | "controle"; focus?: number }) {
   const t = useTranslations("VarianteFinale.definitions");
   const th = useTranslations("VarianteFinale.help");
   const tf = useTranslations("VarianteFinale.filters");
@@ -150,7 +150,8 @@ function DefinitionBody({ name, view, focus }: { name: DefinitionKey; view: "glo
   }
   switch (name) {
     case "breakdown":
-      return <Items items={[{ label: t("breakdown.reviewLabel"), text: `${th("scores")} ${t("breakdown.criteria")}` }, { label: t("breakdown.reputationLabel"), text: t("breakdown.reputation", { view: view === "controle" ? t("label.controle") : t("label.global") }) }]} />;
+      // 2026-12-03: what it is in a review only (the Réputation bars need no definition).
+      return <Paragraph>{`${th("scores")} ${t("breakdown.criteria")}`}</Paragraph>;
     case "questionnaire":
       return <Items items={[{ label: t("questionnaireTypes.controleName"), text: t("questionnaireControle"), icon: sourceIcon("os_certified") }, { label: t("questionnaireTypes.simpleName"), text: th("questionnaire.simple"), icon: sourceIcon("os_simple") }]} highlight={focus} />;
     case "activity":
