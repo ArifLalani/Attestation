@@ -62,8 +62,8 @@ const lineSx = {
  * Version blanche (2026-12-03): the hero as a band across the whole width, like the footer. The storefront photo edge to
  * edge under a navy fade (the brand gradient when there is no photo), and on it, in the page's column, the same information
  * as the card of the version finale laid out horizontally: the kicker and the tagline; then the logo, the name and the
- * sector with the two buttons on the right; then a thin line, the score and the info lines (hours, address, website,
- * directions) side by side. Phones: the photo on top, the same blocks one under the other on the navy.
+ * sector; then a thin line, the info lines (hours, address, website, directions) and the two buttons on the right. No score
+ * on desktop (2026-12-03): Réputation shows it right below. Phones: the photo on top, the same blocks one under the other on the navy.
  */
 export function HeroBand() {
   const t = useTranslations("Business");
@@ -158,7 +158,6 @@ export function HeroBand() {
               </Typography>
             </Box>
           </Box>
-          <Box sx={{ display: { xs: "none", md: "block" } }}>{buttons}</Box>
         </Box>
 
         {/* A thin line, then the score and the info lines side by side (one under the other on phones). */}
@@ -167,7 +166,7 @@ export function HeroBand() {
             <ButtonBase
               onClick={() => scrollToId("note")}
               aria-label={th("scoreAria", { mode: tr(scoreView), score: formatScore(average), count: th("reviews", { count: formatCount(summary.count) }) })}
-              sx={{ flexShrink: 0, justifyContent: "flex-start", gap: 1.5, px: 2, py: 1.25, borderRadius: "12px", bgcolor: "rgba(255,255,255,0.12)", border: "1px solid rgba(255,255,255,0.25)", backdropFilter: "blur(10px)", WebkitBackdropFilter: "blur(10px)", fontFamily: "inherit", color: tokens.blanc, textAlign: "left", "&:hover": { bgcolor: "rgba(255,255,255,0.18)" }, "&:hover .chev": { transform: "translateX(2px)" } }}
+              sx={{ display: { xs: "flex", md: "none" }, flexShrink: 0, justifyContent: "flex-start", gap: 1.5, px: 2, py: 1.25, borderRadius: "12px", bgcolor: "rgba(255,255,255,0.12)", border: "1px solid rgba(255,255,255,0.25)", backdropFilter: "blur(10px)", WebkitBackdropFilter: "blur(10px)", fontFamily: "inherit", color: tokens.blanc, textAlign: "left", "&:hover": { bgcolor: "rgba(255,255,255,0.18)" }, "&:hover .chev": { transform: "translateX(2px)" } }}
             >
               <Box component="span" sx={{ display: "inline-flex", alignItems: "baseline", lineHeight: 1 }}>
                 <Box component="span" sx={{ fontSize: { xs: 36, md: 44 }, fontWeight: 700, letterSpacing: "-0.05em" }}>{formatScore(average)}</Box>
@@ -184,7 +183,7 @@ export function HeroBand() {
             </ButtonBase>
           )}
           {noReviews && (
-            <Box sx={{ flexShrink: 0, px: 2, py: 1.25, borderRadius: "12px", bgcolor: "rgba(255,255,255,0.12)", border: "1px solid rgba(255,255,255,0.25)" }}>
+            <Box sx={{ display: { xs: "block", md: "none" }, flexShrink: 0, px: 2, py: 1.25, borderRadius: "12px", bgcolor: "rgba(255,255,255,0.12)", border: "1px solid rgba(255,255,255,0.25)" }}>
               <Typography sx={{ fontSize: 20, fontWeight: 700 }}>Nouvel adhérent</Typography>
               <Typography sx={{ fontSize: 13, color: "rgba(255,255,255,0.78)" }}>Premiers avis à venir · membre depuis {agency.memberSince}</Typography>
             </Box>
@@ -209,6 +208,8 @@ export function HeroBand() {
               <span>{t("directions")}<span className="detail"> · Google Maps</span></span>
             </Link>
           </Box>
+          {/* Desktop (2026-12-03): Contacter and Lire les avis on the right of the quick links, under the line. */}
+          <Box sx={{ display: { xs: "none", md: "block" }, ml: "auto", flexShrink: 0 }}>{buttons}</Box>
         </Box>
         <Box sx={{ display: { xs: "block", md: "none" } }}>{buttons}</Box>
       </Box>
