@@ -1,6 +1,7 @@
 "use client";
 
 import Box from "@mui/material/Box";
+import Image from "next/image";
 import Rating from "@mui/material/Rating";
 import ButtonBase from "@mui/material/ButtonBase";
 import IconButton from "@mui/material/IconButton";
@@ -286,20 +287,26 @@ export function TeamSection() {
       >
         {selected && (
           <Box sx={{ p: 2, display: "flex", flexDirection: "column", gap: 2.5 }}>
-            {/* The profile card: photo, name, job and agency on the left, a divider, the two scores on the right.
-                Two even halves: the person centred on the left, the score buttons filling the right (never narrower than the « Tous les avis (61) » line). */}
-            <Box sx={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr) 1px minmax(max-content, 1fr)", alignItems: "center", columnGap: 1.5, p: 1.5, borderRadius: "16px", bgcolor: tokens.blanc, boxShadow: tokens.shadowCard }}>
-              <Box sx={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 0.25, textAlign: "center", minWidth: 0 }}>
-                <StaffAvatar person={selected.person} size={72} />
-                <Typography sx={{ mt: 0.75, fontSize: 17, fontWeight: 600, lineHeight: 1.2, color: tokens.bleuFonce }}>{selected.person.name}</Typography>
+            {/* The profile card in the layout of an agency's card (2026-12-03): a band on top (the agency's storefront, or a
+                light blue when it has no photo) with the portrait over its edge; under it the person on the left, a divider, the two scores on the right. */}
+            <Box sx={{ borderRadius: "16px", overflow: "hidden", bgcolor: tokens.blanc, boxShadow: tokens.shadowCard }}>
+              <Box sx={{ position: "relative", height: { xs: 96, md: 140 }, bgcolor: tokens.bleu10, background: `linear-gradient(120deg, ${tokens.bleu10}, rgba(67, 182, 163, 0.16))` }}>
+                {agency.coverPhoto && <Image src={agency.coverPhoto} alt="" fill sizes="(min-width: 900px) 930px, 100vw" style={{ objectFit: "cover" }} />}
+              </Box>
+            <Box sx={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr) 1px minmax(max-content, 1fr)", alignItems: "end", columnGap: 1.5, p: 1.5, pt: 0 }}>
+              <Box sx={{ display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 0.25, minWidth: 0 }}>
+                <Box sx={{ mt: "-44px", mb: 0.5, borderRadius: "50%", p: "3px", bgcolor: tokens.blanc, boxShadow: "0 2px 8px rgba(4, 27, 68, 0.16)", position: "relative" }}>
+                  <StaffAvatar person={selected.person} size={88} />
+                </Box>
+                <Typography sx={{ fontSize: 17, fontWeight: 600, lineHeight: 1.2, color: tokens.bleuFonce }}>{selected.person.name}</Typography>
                 {/* The job, then the agency, each with its outlined icon (briefcase, map pin as in Nos agences); the scores on the right carry the numbers of reviews. */}
                 <Box sx={{ maxWidth: "100%", display: "flex", flexDirection: "column", gap: 0.25 }}>
                   <Typography sx={profileMetaSx}><WorkOutlineOutlined aria-hidden />{selected.person.role}</Typography>
                   <Typography sx={profileMetaSx}><PlaceOutlined aria-hidden />{tv("agency")} {agency.city}</Typography>
                 </Box>
               </Box>
-              <Box aria-hidden sx={{ alignSelf: "stretch", bgcolor: tokens.grisMoyen1 }} />
-              <Box component="dl" sx={{ m: 0, display: "flex", flexDirection: "column", gap: 0.5, minWidth: 0 }}>
+              <Box aria-hidden sx={{ alignSelf: "stretch", mt: 1.5, bgcolor: tokens.grisMoyen1 }} />
+              <Box component="dl" sx={{ mt: 1.5, mb: 0, mx: 0, display: "flex", flexDirection: "column", gap: 0.5, minWidth: 0 }}>
                 {[
                   // Avis Contrôlés in the green of the Réputation display.
                   ...scores.map(({ view, average, count }) => ({ key: view, view: count > 0 ? view : undefined, count, label: `${tr(`views.${view}`)} (${formatCount(count)})`, value: average !== null ? <>{formatScore(average)}<Rating value={displayScore(average)} precision={0.1} readOnly aria-hidden icon={<StarRounded fontSize="inherit" />} emptyIcon={<StarRounded fontSize="inherit" />} sx={{ ml: 0.5, fontSize: 16, "& .MuiRating-iconFilled": { color: tokens.rating }, "& .MuiRating-iconEmpty": { color: "#8ea6ba", opacity: 0.48 } }} /></> : "—", color: view === "controle" ? tokens.vertOs : undefined }))
@@ -334,6 +341,7 @@ export function TeamSection() {
                   );
                 })}
               </Box>
+            </Box>
             </Box>
             <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 1 }}>
               <ButtonBase

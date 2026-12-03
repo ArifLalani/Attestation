@@ -24,7 +24,6 @@ import { CtaButton } from "@/variants/finale/components/ui/CtaButton";
 import { FigmaIcon } from "@/variants/finale/components/ui/FigmaIcon";
 import { ResponsiveSheet } from "@/variants/finale/components/ui/ResponsiveSheet";
 import { AgencyInfoLines } from "./AgencyLines";
-import useMediaQuery from "@mui/material/useMediaQuery";
 import { ChipRow, CountChip, ListSearchBar, LoadMore, SheetTitle, StickyListTop, sortList, useContinuousCount, type ListSort } from "@/variants/finale/components/ui/ListToolbar";
 import { CardTitle } from "./ReputationCard";
 import { Chevron } from "@/variants/finale/components/ui/Chevron";
@@ -186,31 +185,10 @@ export function GroupAgencies({ listMode, onListModeChange }: { listMode: Agency
     return () => observer.disconnect();
   }, []);
 
-  const desktop = useMediaQuery("(min-width:900px)", { noSsr: true });
-  // Desktop browsing: the list and the agency side by side. Choosing for Réputation keeps a single list.
-  const split = desktop && !picking;
-  const sheetOpen = allOpen || Boolean(open);
-  // Phones: the list until an agency is chosen; desktop: always (the agency beside it).
-  const showList = split || !open;
   const closeSheet = () => {
     setOpenId(undefined);
     closeList();
   };
-  // Opened from a card or a pin (desktop): the chosen agency is drawn in the list and scrolled to.
-  const openIndex = split && open ? matches.findIndex((location) => location.id === open.id) : -1;
-  const listShown = Math.max(listCount, openIndex + 1);
-  useEffect(() => {
-    if (!split || !openId) return;
-    const timer = window.setTimeout(() => {
-      // Centred when it is out of sight (a card or a pin); a row clicked in the list is already in view and stays put.
-      const row = document.querySelector<HTMLElement>('#all-agencies [aria-current="true"]');
-      const list = row?.closest<HTMLElement>('[data-agency-list]');
-      if (!row || !list) return;
-      const r = row.getBoundingClientRect(), l = list.getBoundingClientRect();
-      if (r.top < l.top || r.bottom > l.bottom) row.scrollIntoView({ block: "center" });
-    }, 320);
-    return () => window.clearTimeout(timer);
-  }, [split, openId]);
   const listHeader = (
     <Box sx={{ px: 2, pt: 1.5, pb: 1, display: "flex", flexDirection: "column", gap: 1, borderBottom: `1px solid ${tokens.grisMoyen1}`, flexShrink: 0 }}>
           <ListSearchBar value={query} onChange={setQuery} placeholder="Rechercher une ville, une adresse…" label={`Rechercher dans les ${locations.length} agences`} controls="all-agencies" sort={sort} onSort={setSort} compact />
@@ -232,7 +210,7 @@ export function GroupAgencies({ listMode, onListModeChange }: { listMode: Agency
               </ButtonBase>
             </li>
           )}
-          {matches.slice(0, listShown).map((location) => {
+          {matches.slice(0, listCount).map((location) => {
             const stats = summaries.get(location.id)!;
             const headOffice = location.id === agency.id;
             const canPick = picking && !headOffice;
@@ -240,11 +218,10 @@ export function GroupAgencies({ listMode, onListModeChange }: { listMode: Agency
               <li key={location.id}>
                 <ButtonBase
                   onClick={() => canPick ? pickAgency(location.id) : setOpenId(location.id)}
-                  aria-haspopup={canPick || split ? undefined : "dialog"}
-                  aria-current={split && openId === location.id ? "true" : undefined}
+                  aria-haspopup={canPick ? undefined : "dialog"}
                   aria-pressed={canPick ? filters.agencyId === location.id : undefined}
                   aria-label={canPick ? `Sélectionner ${location.name}` : `Voir ${location.name}`}
-                  sx={{ ...agencyRowSx, ...(split && openId === location.id && { bgcolor: tokens.bleu10, boxShadow: `inset 3px 0 0 ${tokens.bleuFonce}`, "&:hover": { bgcolor: tokens.bleu10 } }) }}
+                  sx={agencyRowSx}
                 >
                   <Box sx={{ position: "relative", width: 64, height: 64, borderRadius: "10px", overflow: "hidden", flexShrink: 0, bgcolor: tokens.grisClair2 }}>
                     <Image src={location.officePhoto} alt="" fill sizes="64px" style={{ objectFit: "cover" }} />
@@ -268,15 +245,15 @@ export function GroupAgencies({ listMode, onListModeChange }: { listMode: Agency
             <Link component="button" onClick={() => setQuery("")} sx={{ fontSize: 14, fontWeight: 600, color: tokens.bleu600 }}>Effacer la recherche</Link>
           </Box>
         )}
-        <LoadMore onMore={moreList} shown={Math.min(listShown, matches.length)} total={matches.length} noun="agences" allLabel="Toutes les agences sont affichées" />
+        <LoadMore onMore={moreList} shown={Math.min(listCount, matches.length)} total={matches.length} noun="agences" allLabel="Toutes les agences sont affichées" />
     </>
   );
   const details = open && (
     <Box sx={{ p: 2, display: "flex", flexDirection: "column", gap: 2 }}>
       {/* The summary card: the storefront, the name and the city; then the two scores, as in a team profile. */}
             <Box sx={{ borderRadius: "16px", overflow: "hidden", bgcolor: tokens.blanc, boxShadow: tokens.shadowCard }}>
-              <Box sx={{ position: "relative", aspectRatio: split ? "16 / 7" : "16 / 9", bgcolor: tokens.grisClair2 }}>
-                <Image src={open.officePhoto} alt={`Devanture de ${open.name}`} fill sizes="600px" style={{ objectFit: "cover" }} />
+              <Box sx={{ position: "relative", aspectRatio: { xs: "16 / 9", md: "auto" }, height: { md: 260 }, bgcolor: tokens.grisClair2 }}>
+                <Image src={open.officePhoto} alt={`Devanture de ${open.name}`} fill sizes="(min-width: 900px) 930px, 100vw" style={{ objectFit: "cover" }} />
                 {isHeadOffice && <Box sx={{ position: "absolute", left: 10, top: 10 }}><HeadOfficeTag /></Box>}
               </Box>
               <Box sx={{ p: 1.5, display: "grid", gridTemplateColumns: "minmax(0, 1fr) 1px minmax(max-content, 1fr)", columnGap: 1.5, alignItems: "center" }}>
@@ -378,31 +355,24 @@ export function GroupAgencies({ listMode, onListModeChange }: { listMode: Agency
         </Box>
       )}
 
-      {/* 2026-12-03 (option B): one sheet instead of four (list › agency › Horaires › Contacter). Desktop: the list on the left,
-          the chosen agency on the right (960 px, like Tous les avis); a card or a pin opens it with that agency chosen.
-          Phones, and choosing an agency for Réputation: the list, then the agency as its second page (back arrow).
-          The hours open under their line, Appeler is a line: no Horaires or Contacter sheet. */}
+      {/* 2026-12-03: like L'équipe. The list in a side sheet; an agency (from the list, a card or a pin) in a wide sheet
+          (960 px, like a profile and Tous les avis), over the list with a back arrow when opened from it.
+          The hours open under their line and Appeler is a line: no Horaires or Contacter sheet over it. */}
+      <ResponsiveSheet side open={allOpen} onClose={closeList} title={<SheetTitle title="Les agences" of={agency.name} />} closeLabel="Fermer" under header={listHeader}>
+        {listBody}
+      </ResponsiveSheet>
       <ResponsiveSheet
         side
-        open={sheetOpen}
+        open={Boolean(open)}
         onClose={closeSheet}
-        title={showList ? <SheetTitle title="Les agences" of={agency.name} /> : isHeadOffice ? "Siège" : "Agence"}
+        title={isHeadOffice ? "Siège" : "Agence"}
         closeLabel="Fermer"
-        under={!open}
-        dialogWidth={split && open ? 960 : 440}
-        onBack={!split && open && allOpen ? () => setOpenId(undefined) : undefined}
+        stacked={allOpen}
+        onBack={allOpen ? () => setOpenId(undefined) : undefined}
         backLabel="Retour à la liste des agences"
-        header={split || open ? undefined : listHeader}
+        dialogWidth={960}
       >
-        {split ? (
-          <Box sx={{ height: "100%", display: "grid", gridTemplateColumns: open ? "400px minmax(0, 1fr)" : "minmax(0, 1fr)" }}>
-            <Box sx={{ minHeight: 0, display: "flex", flexDirection: "column", borderRight: open ? `1px solid ${tokens.grisMoyen1}` : "none" }}>
-              {listHeader}
-              <Box data-agency-list sx={{ flex: 1, minHeight: 0, overflowY: "auto", overscrollBehavior: "contain" }}>{listBody}</Box>
-            </Box>
-            {open && <Box key={open.id} sx={{ minHeight: 0, overflowY: "auto", overscrollBehavior: "contain" }}>{details}</Box>}
-          </Box>
-        ) : open ? details : listBody}
+        {details}
       </ResponsiveSheet>
       <ReportSheet review={reporting} onClose={() => setReporting(null)} />
     </Box>
