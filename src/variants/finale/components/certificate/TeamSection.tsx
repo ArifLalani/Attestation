@@ -29,7 +29,7 @@ import { tokens } from "@/theme/theme";
 import { useCaseData, placeLabel } from "@/variants/finale/cases";
 import { emptyFilters, useCertificate } from "@/components/certificate/CertificateContext";
 import { CardTitle } from "./ReputationCard";
-import { InfoLine, ProfileCard, ProfileLines, ProfileName, RatingSummary, RoundAction } from "./ProfileCard";
+import { InfoLine, ProfileCard, ProfileLines, ProfileName, RatingSummary, ReviewsHead, RoundAction, reviewsFootSx } from "./ProfileCard";
 import { Chevron } from "@/variants/finale/components/ui/Chevron";
 import { RatingChip } from "@/variants/finale/components/ui/RatingChip";
 
@@ -313,7 +313,7 @@ export function TeamSection() {
                 <RatingSummary global={scores[0]} controle={scores[1]} />
               </ProfileLines>
             </ProfileCard>
-            <Typography component="h3" sx={{ fontSize: 18, fontWeight: 600, color: tokens.bleuFonce }}>{t("recentReviews")}</Typography>
+            <ReviewsHead title={t("recentReviews")} count={reviewsForScore(reviews, "global", selected.person.id).length} onClick={() => seeReviews("global")} />
             {!recent.length && (
               <Typography sx={{ fontSize: 14, lineHeight: 1.5, color: tokens.gris }}>
                 Les premiers avis sur {selected.person.name.split(" ")[0]} apparaîtront ici dès qu’ils auront été contrôlés.
@@ -333,7 +333,7 @@ export function TeamSection() {
             {(() => {
               const count = reviewsForScore(reviews, "global", selected.person.id).length;
               return count > 0 ? (
-                <CtaButton variant="secondary" onClick={() => seeReviews("global")} aria-haspopup="dialog">
+                <CtaButton variant="secondary" onClick={() => seeReviews("global")} aria-haspopup="dialog" sx={reviewsFootSx}>
                   Voir tous ses avis ({formatCount(count)})
                 </CtaButton>
               ) : null;

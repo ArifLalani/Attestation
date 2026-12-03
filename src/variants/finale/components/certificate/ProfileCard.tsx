@@ -5,6 +5,7 @@ import ButtonBase from "@mui/material/ButtonBase";
 import Rating from "@mui/material/Rating";
 import Typography from "@mui/material/Typography";
 import StarRounded from "@mui/icons-material/StarRounded";
+import ChevronRightRounded from "@mui/icons-material/ChevronRightRounded";
 import { FigmaIcon } from "@/variants/finale/components/ui/FigmaIcon";
 import type { ReactNode } from "react";
 import { formatCount, formatScore } from "@/lib/format";
@@ -117,3 +118,31 @@ export function ProfileCard({ cover, portrait, children, actions }: { cover?: Re
 export function ProfileName({ children }: { children: ReactNode }) {
   return <Typography component="div" sx={{ fontSize: { xs: 19, md: 22 }, fontWeight: 600, lineHeight: 1.25, color: tokens.bleuFonce, overflowWrap: "anywhere" }}>{children}</Typography>;
 }
+
+/**
+ * The reviews' title in a profile or agency sheet (2026-12-03), with « Voir tous (N) › » on its right: the same place as
+ * the button under the reviews, reachable without scrolling past them.
+ */
+export function ReviewsHead({ title, count, href, onClick }: { title: string; count: number; href?: string; onClick?: () => void }) {
+  return (
+    <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 2 }}>
+      <Typography component="h3" sx={{ fontSize: 18, fontWeight: 600, color: tokens.bleuFonce }}>{title}</Typography>
+      {count > 0 && (
+        <ButtonBase
+          {...(href ? { component: "a", href } : { onClick, "aria-haspopup": "dialog" as const })}
+          sx={{
+            flexShrink: 0, gap: 0.25, px: 1, py: 0.75, mr: -1, borderRadius: "8px", fontFamily: "inherit", fontSize: 14, fontWeight: 600, color: tokens.bleuFonce, whiteSpace: "nowrap",
+            "& svg": { fontSize: 18, transition: "transform 150ms ease" }, "&:hover": { bgcolor: tokens.grisClair1 }, "&:hover svg": { transform: "translateX(2px)" },
+            "&.Mui-focusVisible": { outline: `2px solid ${tokens.bleu600}`, outlineOffset: 2 },
+          }}
+        >
+          Voir tous ({formatCount(count)})
+          <ChevronRightRounded aria-hidden />
+        </ButtonBase>
+      )}
+    </Box>
+  );
+}
+
+/** The button under the reviews: its own width, on the right (not across the sheet). */
+export const reviewsFootSx = { width: "auto", alignSelf: "flex-end", minWidth: 180, px: 2.5 } as const;

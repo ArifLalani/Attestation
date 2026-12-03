@@ -19,11 +19,10 @@ import { useCaseData } from "@/variants/finale/cases";
 import { ReportSheet } from "@/variants/finale/components/reviews/ReportSheet";
 import { ReviewCard } from "@/variants/finale/components/reviews/ReviewCard";
 import { CtaButton } from "@/variants/finale/components/ui/CtaButton";
-import { FigmaIcon } from "@/variants/finale/components/ui/FigmaIcon";
 import { ResponsiveSheet } from "@/variants/finale/components/ui/ResponsiveSheet";
 import { HoursSheet } from "./HoursSheet";
 import { OpenStatus, StatusClock } from "./OpenStatus";
-import { InfoLine, ProfileCard, ProfileLines, ProfileName, RatingSummary, RoundAction } from "./ProfileCard";
+import { InfoLine, ProfileCard, ProfileLines, ProfileName, RatingSummary, ReviewsHead, RoundAction, reviewsFootSx } from "./ProfileCard";
 import OpenInNewRounded from "@mui/icons-material/OpenInNewRounded";
 import ScheduleOutlined from "@mui/icons-material/ScheduleOutlined";
 import DirectionsOutlined from "@mui/icons-material/DirectionsOutlined";
@@ -282,12 +281,11 @@ export function GroupAgencies({ listMode, onListModeChange }: { listMode: Agency
           <InfoLine icon={<StatusClock hours={open.hours} size={18} />}><OpenStatus hours={open.hours} split /></InfoLine>
         </ProfileLines>
       </ProfileCard>
-            <Typography component="h3" sx={{ fontSize: 18, fontWeight: 600, color: tokens.bleuFonce }}>Avis récents</Typography>
+            <ReviewsHead title="Avis récents" count={openReviews.length} {...(page ? { href: `${page}#avis` } : { onClick: () => seeReviews("global") })} />
             {recent.map((review) => <ReviewCard key={review.id} review={review} onReport={setReporting} outlined inlineDetails />)}
             {/* Every review: on the agency's page, or (the head office) in Tous les avis on this page. */}
-            <CtaButton variant="secondary" icon={null} {...(page ? { href: `${page}#avis` } : { onClick: () => seeReviews("global"), "aria-haspopup": "dialog" as const })} sx={{ gap: 1 }}>
-              <FigmaIcon name="rv-all" size={20} />
-              Tous les avis de l’agence ({formatCount(openReviews.length)})
+            <CtaButton variant="secondary" {...(page ? { href: `${page}#avis` } : { onClick: () => seeReviews("global"), "aria-haspopup": "dialog" as const })} sx={reviewsFootSx}>
+              Voir tous ses avis ({formatCount(openReviews.length)})
             </CtaButton>
     </Box>
   );
