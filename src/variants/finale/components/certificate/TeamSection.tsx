@@ -294,7 +294,7 @@ export function TeamSection() {
           setAllOpen(false);
           closeAllSheets();
         }}
-        title={<OneLineTitle title="Collaborateur" of={placeLabel(agency, Boolean(useCase?.group))} />}
+        title={<OneLineTitle title="Équipe" of={placeLabel(agency, Boolean(useCase?.group))} />}
         closeLabel={t("close")}
         dialogWidth={960}
       >
