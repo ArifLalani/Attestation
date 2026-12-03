@@ -284,20 +284,20 @@ export function LoadMore({ onMore, shown, total, noun, allLabel }: { onMore: () 
   );
 }
 
-/** A sheet's title with whose list it is (« Les agences de La Boîte Immo »): one line everywhere since 2026-12-03. */
+/** A sheet's title with whose list it is: « Les agences » / « de La Boîte Immo » (two lines). */
 export function SheetTitle({ title, of }: { title: string; of: string }) {
   return <OneLineTitle title={title} of={of} />;
 }
 
 /**
- * « Agence de … », « Collaborateur de … » (2026-12-03): the title, then « de … » in the small grey of the list titles, on
- * one line; « … » if it is too long.
+ * Every sheet title with whose it is (2026-12-03): the title, then « de … » under it in the small grey, so a long company
+ * name never pushes the title. Les agences, Agence, L'équipe, Tous les avis.
  */
 export function OneLineTitle({ title, of }: { title: string; of: string }) {
   return (
-    <Box component="span" title={`${title} de ${of}`} sx={{ display: "block", fontSize: { xs: 18, md: 20 }, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-      {title}
-      <Box component="span" sx={{ fontSize: 13, fontWeight: 500, color: tokens.gris }}> de {of}</Box>
+    <Box component="span" title={`${title} de ${of}`} sx={{ display: "flex", flexDirection: "column", minWidth: 0 }}>
+      <span>{title}</span>
+      <Box component="span" sx={{ fontSize: 13, fontWeight: 500, lineHeight: 1.35, color: tokens.gris, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>de {of}</Box>
     </Box>
   );
 }

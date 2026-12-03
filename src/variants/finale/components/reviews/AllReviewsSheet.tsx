@@ -30,7 +30,7 @@ export function AllReviewsSheet({ open, onClose, onReport, onBack, backLabel }: 
   const person = team.find((member) => member.id === filters.collaboratorId)?.name;
   const place = filters.agencyId ? agencyName(filters.agencyId) : undefined;
   const whose = [person, place ?? placeLabel(agency, Boolean(useCase?.group))].filter(Boolean).join(" · ");
-  // One line, like every sheet's title (2026-12-03): « Tous les avis » then « de … » in the small grey.
+  // Like every sheet title (2026-12-03): « Tous les avis », then « de … » under it in the small grey.
   const title = <OneLineTitle title="Tous les avis" of={whose} />;
   const list = useMemo(() => sortReviews(applyFilters(reviews, filters), reviewSort), [reviews, filters, reviewSort]);
   // The reviews are drawn once the sheet has slid in (2026-11-30): drawing 20 cards at once would stop the slide.
