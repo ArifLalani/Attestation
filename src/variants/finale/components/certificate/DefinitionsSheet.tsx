@@ -39,7 +39,7 @@ const allKeys = Object.values(definitionGroups).flat() as DefinitionKey[];
 /** "Voir aussi" under a definition. */
 const related: Partial<Record<DefinitionKey, DefinitionKey[]>> = {
   global: ["controle", "source"],
-  controle: ["type", "questionnaire"],
+  controle: ["global", "type", "questionnaire"],
   type: ["controle", "questionnaire"],
   source: ["type"],
   questionnaire: ["type", "controle"],
