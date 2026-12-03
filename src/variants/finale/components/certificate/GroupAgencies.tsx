@@ -299,10 +299,18 @@ export function GroupAgencies({ listMode, onListModeChange }: { listMode: Agency
             {/* 2026-12-03: no « Voir tous » beside the title here; the button under the reviews leads there. */}
             <Typography component="h3" sx={{ fontSize: 18, fontWeight: 600, color: tokens.bleuFonce }}>Avis récents</Typography>
             {recent.map((review) => <ReviewCard key={review.id} review={review} onReport={setReporting} outlined inlineDetails />)}
-            {/* Every review of this agency: Tous les avis on this page, over the sheet (not its page, already scrolled). */}
-            <CtaButton variant="secondary" onClick={seeAllReviews} aria-haspopup="dialog" sx={reviewsFootSx}>
-              Voir tous ses avis ({formatCount(openReviews.length)})
-            </CtaButton>
+            {/* The foot (2026-12-03): every review of this agency (Tous les avis on this page, over the sheet), then its own
+                page at the top. Side by side on the right on desktop, one under the other on phones. */}
+            <Box sx={{ display: "flex", flexDirection: { xs: "column", md: "row" }, justifyContent: "flex-end", gap: { xs: 1, md: 1.5 } }}>
+              <CtaButton variant="secondary" onClick={seeAllReviews} aria-haspopup="dialog" sx={reviewsFootSx}>
+                Voir tous ses avis ({formatCount(openReviews.length)})
+              </CtaButton>
+              {page && (
+                <CtaButton href={page} sx={{ width: { xs: "100%", md: "auto" }, minWidth: { md: 180 }, px: { md: 2.5 } }}>
+                  Voir sa page
+                </CtaButton>
+              )}
+            </Box>
     </Box>
   );
 
