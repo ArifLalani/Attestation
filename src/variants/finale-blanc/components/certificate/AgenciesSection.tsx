@@ -93,7 +93,7 @@ function LocationAgencies() {
           From 1200 px the two columns match Démarche Qualité below (two equal halves, 32 px apart), so their edges line up. */}
       <Box sx={{ display: "grid", gridTemplateColumns: { xs: "minmax(0, 1fr)", md: "minmax(0, 1.35fr) minmax(0, 1fr)", lg: "minmax(0, 1fr) minmax(0, 1fr)" }, columnGap: { xs: 2, lg: 4 }, rowGap: 2, alignItems: "stretch" }}>
         <Box ref={mapContainer} role="region" aria-label={t("mapLabel")} sx={{ height: { xs: 240, sm: 360, md: "auto" }, position: { md: "relative" }, "& > *": { position: { md: "absolute !important" }, inset: { md: 0 } }, borderRadius: { xs: "12px", sm: "16px" }, overflow: "hidden", bgcolor: tokens.grisClair2, border: `1px solid ${tokens.grisMoyen1}` }}>
-          {mapVisible ? <AgencyMap agencies={locations} selectedId={selected.id} onSelect={setSelectedId} scores={scores} letters={!single} cluster={!single} focusFirst places={sector.places} /> : <Box sx={{ height: "100%", display: "grid", placeItems: "center", fontSize: 14, color: tokens.gris }}>{t("mapLoading")}</Box>}
+          {mapVisible ? <AgencyMap agencies={locations} selectedId={selected.id} onSelect={setSelectedId} scores={scores} letters={!single} cluster={!single} focusFirst /> : <Box sx={{ height: "100%", display: "grid", placeItems: "center", fontSize: 14, color: tokens.gris }}>{t("mapLoading")}</Box>}
         </Box>
 
         <Box sx={{ display: "flex", flexDirection: "column", minWidth: 0, px: { xs: 0.5, md: 0 } }}>
