@@ -87,7 +87,7 @@ export function ReviewSearchBar({ compact = false }: { /** The Tous les avis she
             )}
           </ButtonBase>
           <Box component="span" sx={{ display: compact ? "flex" : { xs: "none", sm: "flex" } }}>{divider}</Box>
-          <ButtonBase onClick={() => openPanel("sort")} aria-haspopup="listbox" aria-label={`${t("sort")} : ${tv(`sortShort.${reviewSort}`)}`} sx={inBarButtonSx}>
+          <ButtonBase onClick={(event) => openPanel("sort", event.currentTarget)} aria-haspopup="menu" aria-label={`${t("sort")} : ${tv(`sortShort.${reviewSort}`)}`} sx={inBarButtonSx}>
             <FigmaIcon name="sort-ascending" />
             {/* The chosen sort in words beside the icon, in Tous les avis too from tablets (2026-12-02); phones keep the icon and its dot. */}
             <Box component="span" sx={{ display: { xs: "none", sm: "inline" } }}>{tv(`sortShort.${reviewSort}`)}</Box>
@@ -169,7 +169,7 @@ export function ReviewFilterSummary({ showSort = false, onCount, plain = false }
         <Box sx={{ display: "flex", alignItems: "center", gap: 1, width: "max-content", minWidth: "100%" }}>
           {showSort && (
             <ButtonBase
-              onClick={() => openPanel("sort")}
+              onClick={(event) => openPanel("sort", event.currentTarget)}
               aria-haspopup="dialog"
               aria-label={`${t("sort")} : ${tv(`sortShort.${reviewSort}`)}`}
               sx={{ flexShrink: 0, gap: 0.5, height: 28, px: 1, borderRadius: "6px", border: `1px solid ${tokens.grisMoyen1}`, bgcolor: tokens.blanc, fontFamily: "inherit", fontSize: 14, fontWeight: 600, color: tokens.bleuFonce, whiteSpace: "nowrap", "&:hover": { bgcolor: tokens.bleu10 }, "& img, & svg": { width: 16, height: 16 }, ...focusSx }}

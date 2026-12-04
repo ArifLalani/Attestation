@@ -4,15 +4,12 @@ import Box from "@mui/material/Box";
 import ButtonBase from "@mui/material/ButtonBase";
 import IconButton from "@mui/material/IconButton";
 import InputBase from "@mui/material/InputBase";
-import ArrowDownwardRounded from "@mui/icons-material/ArrowDownwardRounded";
-import ArrowUpwardRounded from "@mui/icons-material/ArrowUpwardRounded";
 import CloseRounded from "@mui/icons-material/CloseRounded";
 import SearchRounded from "@mui/icons-material/SearchRounded";
 import { useEffect, useRef, useState } from "react";
 import { tokens } from "@/theme/theme";
 import { SortSheet } from "@/variants/finale-blanc/components/certificate/SortSheet";
 import { FigmaIcon } from "@/variants/finale-blanc/components/ui/FigmaIcon";
-import { ChoiceChip } from "@/variants/finale-blanc/components/ui/FilterChip";
 
 /**
  * Searching a list of people or agencies (2026-11-30): the same bar as the reviews' search, with only the sort in it
@@ -23,8 +20,8 @@ export type ListSort = "az" | "za" | "best" | "worst";
 export const listSortLabels: Record<ListSort, string> = {
   az: "A → Z",
   za: "Z → A",
-  best: "Score ↓",
-  worst: "Score ↑",
+  best: "Meilleures notes",
+  worst: "Moins bonnes notes",
 };
 
 const sortGroups = [
@@ -51,8 +48,26 @@ export function sortList<T>(items: T[], sort: ListSort, name: (item: T) => strin
 
 const focusSx = { "&.Mui-focusVisible": { outline: `2px solid ${tokens.bleu600}`, outlineOffset: 2 } } as const;
 
+/** The sort inside the bar, like the reviews' one: icon only on phones (and in the sheets), with its word on wider screens. */
+const inBarButtonSx = {
+  height: 36,
+  minWidth: 36,
+  gap: 0.75,
+  px: { xs: 0, sm: 1.25 },
+  justifyContent: "center",
+  borderRadius: "6px",
+  color: tokens.bleuFonce,
+  fontFamily: "inherit",
+  fontSize: 14,
+  fontWeight: 600,
+  whiteSpace: "nowrap",
+  flexShrink: 0,
+  "&:hover": { bgcolor: tokens.bleu10 },
+  ...focusSx,
+} as const;
+
 /** The search with the sort, drawn like the reviews' search bar. */
-export function ListSearchBar({ value, onChange, placeholder, label, controls, sort, onSort }: {
+export function ListSearchBar({ value, onChange, placeholder, label, controls, sort, onSort, compact = false }: {
   /** The sort as an icon only (the « Tous les … » sheets), with a red dot once it is not A → Z (2026-11-30), like Filtres. */
   compact?: boolean;
   value: string;
@@ -65,6 +80,10 @@ export function ListSearchBar({ value, onChange, placeholder, label, controls, s
   sort?: ListSort;
   onSort?: (sort: ListSort) => void;
 }) {
+  // The sort button: the dropdown hangs under it on desktop; phones get the Trier par sheet.
+  const [sortAnchor, setSortAnchor] = useState<HTMLElement | null>(null);
+  // A dot once a sort has been chosen (2026-11-30), whichever it is.
+  const [picked, setPicked] = useState(false);
   return (
     <>
       <Box role="search" sx={{ display: "flex", alignItems: "center", gap: 1, minHeight: 44, pl: 1.75, pr: 0.5, borderRadius: "8px", border: `1px solid ${tokens.grisMoyen1}`, bgcolor: tokens.grisClair1, color: tokens.gris, transition: "border-color 150ms ease", "&:focus-within": { borderColor: tokens.bleuFonce, bgcolor: tokens.blanc }, "& > svg": { fontSize: 20, flexShrink: 0 } }}>
@@ -83,38 +102,17 @@ export function ListSearchBar({ value, onChange, placeholder, label, controls, s
             <CloseRounded fontSize="small" />
           </IconButton>
         )}
+        {/* 2026-12-04: the sort icon back in the bar (no chips): a dropdown on desktop, the Trier par sheet on phones. */}
+        {sort && onSort && <>
+          <Box component="span" aria-hidden sx={{ width: "1px", height: 22, bgcolor: tokens.grisMoyen1, flexShrink: 0 }} />
+          <ButtonBase onClick={(event) => setSortAnchor(event.currentTarget)} aria-haspopup="menu" aria-expanded={Boolean(sortAnchor)} aria-label={`Trier : ${listSortLabels[sort]}`} sx={compact ? { ...inBarButtonSx, px: 0, position: "relative" } : inBarButtonSx}>
+            <FigmaIcon name="sort-ascending" />
+            {compact && picked && <Box component="span" aria-hidden sx={{ position: "absolute", top: 6, right: 6, width: 8, height: 8, borderRadius: "50%", bgcolor: tokens.errorMain, boxShadow: `0 0 0 2px ${tokens.grisClair1}` }} />}
+            <Box component="span" sx={{ display: compact ? "none" : { xs: "none", sm: "inline" } }}>{listSortLabels[sort]}</Box>
+          </ButtonBase>
+        </>}
       </Box>
-      {/* 2026-12-04: the sorts as chips under the search again (no Trier par sheet): one tap sorts. They slide sideways on phones. */}
-      {sort && onSort && (
-        // 2026-12-04: two chips, the name and the note; tapping the chosen one again turns its direction (A → Z ⇄ Z → A, Score ↓ ⇄ Score ↑).
-        <Box role="radiogroup" aria-label="Trier" sx={{ display: "flex", gap: 1, mx: -2, px: 2, py: "3px", my: "-3px", "& > *": { flexShrink: 0 } }}>
-          <ChoiceChip radio selected={sort === "az" || sort === "za"} onClick={() => onSort(sort === "az" ? "za" : "az")}>
-            {sort === "za" ? "Z → A" : "A → Z"}
-          </ChoiceChip>
-          <ChoiceChip radio selected={sort === "best" || sort === "worst"} onClick={() => onSort(sort === "best" ? "worst" : "best")}>
-            {/* « Score », with ↓ for the highest first and ↑ for the lowest first once chosen. */}
-            <Box component="span" sx={{ display: "inline-flex", alignItems: "center", gap: 0.25 }}>
-              Score
-              {sort === "best" && <ArrowDownwardRounded aria-label="du plus haut au plus bas" sx={{ fontSize: 16 }} />}
-              {sort === "worst" && <ArrowUpwardRounded aria-label="du plus bas au plus haut" sx={{ fontSize: 16 }} />}
-            </Box>
-          </ChoiceChip>
-        </Box>
-      )}
-    </>
-  );
-}
-
-/** The current sort as a chip (« ⇅ A → Z »); a tap opens Trier par. */
-export function ListSortChip({ sort, onSort }: { sort: ListSort; onSort: (sort: ListSort) => void }) {
-  const [open, setOpen] = useState(false);
-  return (
-    <>
-      <ButtonBase onClick={() => setOpen(true)} aria-haspopup="dialog" aria-label={`Trier : ${listSortLabels[sort]}`} sx={sortChipSx}>
-        <FigmaIcon name="sort-ascending" size={16} />
-        {listSortLabels[sort]}
-      </ButtonBase>
-      <SortSheet<ListSort> side open={open} onClose={() => setOpen(false)} value={sort} onChange={onSort} groups={sortGroups} />
+      {sort && onSort && <SortSheet<ListSort> open={Boolean(sortAnchor)} onClose={() => setSortAnchor(null)} anchorEl={sortAnchor} value={sort} onChange={(next) => { setPicked(true); onSort(next); }} groups={sortGroups} />}
     </>
   );
 }

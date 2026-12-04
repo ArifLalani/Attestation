@@ -284,9 +284,8 @@ export function ReviewsSection() {
       </Box>
 
       <FiltersSheet />
-      {/* Trier par: its own side sheet on desktop, a bottom sheet on phones, with chips like the filters. One tap applies and closes. */}
+      {/* Trier par: a dropdown under the sort button on desktop, a bottom sheet on phones, with chips like the filters. One tap applies and closes. */}
       <SortSheet<ReviewSort>
-        side
         open={panel === "sort"}
         onClose={() => setPanel(null)}
         anchorEl={panelAnchor}
