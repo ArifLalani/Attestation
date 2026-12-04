@@ -14,7 +14,7 @@ import PlaceOutlined from "@mui/icons-material/PlaceOutlined";
 import StarRounded from "@mui/icons-material/StarRounded";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useCertificate } from "@/components/certificate/CertificateContext";
 import { formatCount, formatScore } from "@/lib/format";
 import { displayScore, isPublic, reviewsForScore, summarize } from "@/lib/scoring";
@@ -100,6 +100,46 @@ export function HeroBand() {
     <LogoInitials name={agency.name} fontSize={{ xs: 18, md: 24 }} />
   );
   const nameSize = { xs: n <= 18 ? 26 : n <= 30 ? 22 : 19, md: n <= 22 ? 40 : n <= 40 ? 32 : 26 };
+  const heroRef = useRef<HTMLElement>(null);
+  const rowRef = useRef<HTMLDivElement>(null);
+
+  // Phones (2026-12-04, as in the Cartes version): the first screen ends right under the Réputation switch (Tous les avis /
+  // Avis Contrôlés), whatever the phone's size and fonts. Measured once the fonts are in; the extra height goes above the logo
+  // and the photo grows with it (it always reaches 70 px under the top of the logo). Only recomputed when the width changes
+  // (the address bar showing or hiding must not make the hero jump).
+  useEffect(() => {
+    const hero = heroRef.current;
+    const row = rowRef.current;
+    if (!hero || !row) return;
+    let width = 0;
+    const fit = () => {
+      if (window.innerWidth >= 600) {
+        hero.style.removeProperty("--hero-fold-min");
+        hero.style.removeProperty("--hero-photo-height");
+        return;
+      }
+      const toggle = document.querySelector<HTMLElement>("#synthese [role=radiogroup]");
+      if (toggle) {
+        const heroBox = hero.getBoundingClientRect();
+        const heroTop = heroBox.top + window.scrollY;
+        const below = toggle.getBoundingClientRect().bottom - heroBox.bottom;
+        hero.style.setProperty("--hero-fold-min", `${Math.round(window.innerHeight - 12 - below - heroTop)}px`);
+      }
+      requestAnimationFrame(() => {
+        const top = row.getBoundingClientRect().top - hero.getBoundingClientRect().top;
+        hero.style.setProperty("--hero-photo-height", `${Math.round(top + 70)}px`);
+      });
+    };
+    const onResize = () => {
+      if (window.innerWidth === width) return;
+      width = window.innerWidth;
+      fit();
+    };
+    onResize();
+    document.fonts?.ready.then(fit);
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, []);
 
   const share = async () => {
     const data = { title: agency.name, text: t("shareText", { name: agency.name }), url: window.location.href };
@@ -133,14 +173,14 @@ export function HeroBand() {
   );
 
   return (
-    <Box component="section" aria-label={agency.name} sx={{ position: "relative", isolation: "isolate", overflow: "hidden", color: tokens.blanc, background: appGradientWide }}>
+    <Box component="section" ref={heroRef} aria-label={agency.name} sx={{ position: "relative", isolation: "isolate", overflow: "hidden", color: tokens.blanc, background: appGradientWide }}>
       {/* The photo. Phones: the top 300 px, dissolving into the gradient (2026-12-04) so the logo and the name sit where it
           fades. Desktop: behind the whole band, under a navy fade on the left (for the text) and at the
           bottom, anchored by the agency's coverPosition (La Boîte Immo: near the top, so the roof stays in). */}
       {/* No photo (2026-12-04, option B « Courbes »): fine contour lines from the top right over the gradient. */}
       {!photo && <Box aria-hidden sx={contourWallpaperSx} />}
       {photo && (
-        <Box aria-hidden sx={{ position: "absolute", zIndex: -1, inset: { xs: "0 0 auto 0", md: 0 }, height: { xs: 300, md: "auto" }, maskImage: { xs: photoMaskPhone, md: "none" }, WebkitMaskImage: { xs: photoMaskPhone, md: "none" } }}>
+        <Box aria-hidden sx={{ position: "absolute", zIndex: -1, inset: { xs: "0 0 auto 0", md: 0 }, height: { xs: "var(--hero-photo-height, 300px)", md: "auto" }, maskImage: { xs: photoMaskPhone, md: "none" }, WebkitMaskImage: { xs: photoMaskPhone, md: "none" } }}>
           <Image src={photo} alt="" fill priority sizes="100vw" style={{ objectFit: "cover", objectPosition: agency.coverPosition ?? "60% center" }} />
           <Box sx={{
             position: "absolute", inset: 0,
@@ -152,9 +192,9 @@ export function HeroBand() {
         </Box>
       )}
 
-      <Box sx={{ ...contentColumnSx, position: "relative", px: { xs: 2, md: 3 }, pt: { xs: "230px", md: 7 }, pb: { xs: 3, md: 4.5 }, minHeight: { md: 460 }, display: "flex", flexDirection: "column", justifyContent: "flex-end", gap: { xs: 2.5, md: 3.5 } }}>
+      <Box sx={{ ...contentColumnSx, position: "relative", px: { xs: 2, md: 3 }, pt: { xs: "230px", md: 7 }, pb: { xs: 3, md: 4.5 }, minHeight: { md: 460 }, "@media (max-width: 599.95px)": { minHeight: "var(--hero-fold-min, 0px)" }, display: "flex", flexDirection: "column", justifyContent: "flex-end", gap: { xs: 2.5, md: 3.5 } }}>
         {/* The company: the logo, the name and the sector; the two buttons on the right (under it on phones). */}
-        <Box sx={{ display: "flex", flexDirection: { xs: "column", md: "row" }, alignItems: { xs: "stretch", md: "flex-end" }, justifyContent: "space-between", gap: { xs: 2, md: 4 } }}>
+        <Box ref={rowRef} sx={{ display: "flex", flexDirection: { xs: "column", md: "row" }, alignItems: { xs: "stretch", md: "flex-end" }, justifyContent: "space-between", gap: { xs: 2, md: 4 } }}>
           <Box sx={{ display: "flex", alignItems: "flex-start", gap: { xs: 1.75, md: 2.5 }, minWidth: 0 }}>{/* The logo level with the top of the name, also when a long name wraps (2026-12-04). */}
             <Box sx={{ ...tileSx, height: { xs: 52, md: 72 }, bgcolor: tokens.blanc, display: "grid", placeItems: "center", boxShadow: "0 8px 24px rgba(0,0,0,0.25)" }}>{logo}</Box>
             <Box sx={{ minWidth: 0 }}>
