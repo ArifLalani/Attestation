@@ -181,7 +181,19 @@ export function HeroBand() {
       {!photo && <Box aria-hidden sx={contourWallpaperSx} />}
       {photo && (
         <Box aria-hidden sx={{ position: "absolute", zIndex: -1, inset: { xs: "0 0 auto 0", md: 0 }, height: { xs: "var(--hero-photo-height, 300px)", md: "auto" }, maskImage: { xs: photoMaskPhone, md: "none" }, WebkitMaskImage: { xs: photoMaskPhone, md: "none" } }}>
-          <Image src={photo} alt="" fill priority sizes="100vw" style={{ objectFit: "cover", objectPosition: agency.coverPosition ?? "60% center" }} />
+          {agency.coverPhotoWide ? (
+            <>
+              {/* 2026-12-04: a crop made for the desktop band (1920 × 460); phones keep the taller cover. Only the one shown loads. */}
+              <Box sx={{ position: "absolute", inset: 0, display: { xs: "block", md: "none" } }}>
+                <Image src={photo} alt="" fill sizes="100vw" style={{ objectFit: "cover", objectPosition: agency.coverPosition ?? "60% center" }} />
+              </Box>
+              <Box sx={{ position: "absolute", inset: 0, display: { xs: "none", md: "block" } }}>
+                <Image src={agency.coverPhotoWide} alt="" fill sizes="100vw" style={{ objectFit: "cover", objectPosition: "center" }} />
+              </Box>
+            </>
+          ) : (
+            <Image src={photo} alt="" fill priority sizes="100vw" style={{ objectFit: "cover", objectPosition: agency.coverPosition ?? "60% center" }} />
+          )}
           <Box sx={{
             position: "absolute", inset: 0,
             background: {

@@ -107,6 +107,8 @@ export interface Agency {
   coverPhoto: string;
   /** A taller crop for phones (Case 10), when the cover cut to the phone’s shape loses what matters (a sign’s words). */
   coverPhotoMobile?: string;
+  /** A band-shaped crop (1920 × 460) for the Version Hero's desktop banner, so the wide band shows the whole subject. */
+  coverPhotoWide?: string;
   /** Where the cover is anchored when a wide band crops it (CSS object-position), e.g. "center 12%" to keep a roof in view. */
   coverPosition?: string;
   /** The agency's office or team (free Pexels image): the thumbnail in the list of agencies. */

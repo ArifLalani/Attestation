@@ -42,6 +42,8 @@ const base = {
   },
   // 2026-12-04: the head office, the whole team on the balconies; anchored a quarter down: the roof and both balconies in the band.
   coverPhoto: "/images/la-boite-immo-siege-hd.jpg",
+  // 2026-12-04: the same photo cut to the desktop banner (1920 × 460): both balconies, the whole team.
+  coverPhotoWide: "/images/la-boite-immo-1920x460.jpg",
   coverPosition: "center 25%",
   logo: "/images/logo-lbi.png",
   memberSince: "mars 2022",
