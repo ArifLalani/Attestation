@@ -231,6 +231,8 @@ export function ReputationCard({ agencyOpen, onOpenAgencies }: { agencyOpen: boo
         <Box sx={{ gridColumn: { md: "1 / -1", lg: "auto" }, display: "flex", "& > *": { flex: 1, minHeight: 56, boxSizing: "border-box" } }}>
           <ViewToggle view={scoreView} counts={counts} onChange={(view) => {
             setScoreView(view);
+            // 2026-12-04: desktop stays where it is (the whole card is on screen); phones still bring Réputation to the top.
+            if (window.matchMedia("(min-width: 900px)").matches) return;
             const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
             document.getElementById("note")?.scrollIntoView({ behavior: reduced ? "instant" : "smooth" });
           }} />
