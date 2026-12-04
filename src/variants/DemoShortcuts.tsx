@@ -19,7 +19,7 @@ import { ResponsiveSheet } from "@/variants/finale/components/ui/ResponsiveSheet
  *
  * Use cases — the home row, in the current version:
  *   A = Groupe · S = Sans photo, sans logo, nom long · D = Une seule personne · F = Assurance · G = Auto-école · H = Aucun avis
- * Pressing the current case's letter again goes back to the reference agency (La Boîte Immo).
+ * Pressing the current version's number, or the current case's letter, again goes back to the reference agency (La Boîte Immo).
  *
  * « ? » opens the legend; on phones, holding the Opinion System logo (or the company tile once scrolled) for 0.6 s.
  * Ignored while typing in a field, or with Ctrl / Cmd / Alt held.
@@ -95,7 +95,9 @@ export function DemoShortcuts() {
       if (version) {
         event.preventDefault();
         setOpen(false);
-        if (version !== currentVersion(path)) router.push(versionHref(path, version) + window.location.hash);
+        // The version already shown: back to its reference agency (La Boîte Immo, top of the page).
+        if (version === currentVersion(path)) router.push(caseHref(path));
+        else router.push(versionHref(path, version) + window.location.hash);
         return;
       }
       const item = cases.find((entry) => entry.key === event.key.toUpperCase());
@@ -171,7 +173,7 @@ export function DemoShortcuts() {
             <Row key={item.key} shortcut={item.key} title={item.title} detail={item.detail} current={item === shown} onPick={() => go(caseHref(pathname, item))} />
           ))}
         </Box>
-        <Typography sx={{ px: 2, pt: 2, pb: 1, fontSize: 12.5, color: tokens.gris }}>Sur ordinateur : appuyez sur la touche indiquée, ou « ? » pour cette liste ; la lettre du cas affiché ramène à l’agence de référence. Sur téléphone : gardez le doigt sur le logo Opinion System.</Typography>
+        <Typography sx={{ px: 2, pt: 2, pb: 1, fontSize: 12.5, color: tokens.gris }}>Sur ordinateur : appuyez sur la touche indiquée, ou « ? » pour cette liste ; appuyer à nouveau sur la version ou le cas affiché ramène à l’agence de référence. Sur téléphone : gardez le doigt sur le logo Opinion System.</Typography>
       </Box>
     </ResponsiveSheet>
   );
