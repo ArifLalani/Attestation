@@ -269,7 +269,7 @@ export function ReputationCard({ agencyOpen, onOpenAgencies }: { agencyOpen: boo
             opensSide
           />}
           {showPerson && <PickerField
-            label="Collaborateur"
+            label="Données affichées pour"
             person={person}
             avatar={Boolean(person)}
             emptyText={`${t("wholeTeam")} (${teamCount})`}
