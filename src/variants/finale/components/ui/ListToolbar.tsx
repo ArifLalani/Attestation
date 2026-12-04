@@ -4,6 +4,8 @@ import Box from "@mui/material/Box";
 import ButtonBase from "@mui/material/ButtonBase";
 import IconButton from "@mui/material/IconButton";
 import InputBase from "@mui/material/InputBase";
+import ArrowDownwardRounded from "@mui/icons-material/ArrowDownwardRounded";
+import ArrowUpwardRounded from "@mui/icons-material/ArrowUpwardRounded";
 import CloseRounded from "@mui/icons-material/CloseRounded";
 import SearchRounded from "@mui/icons-material/SearchRounded";
 import { useEffect, useRef, useState } from "react";
@@ -21,8 +23,8 @@ export type ListSort = "az" | "za" | "best" | "worst";
 export const listSortLabels: Record<ListSort, string> = {
   az: "A → Z",
   za: "Z → A",
-  best: "Note 5 → 1",
-  worst: "Note 1 → 5",
+  best: "Score ↓",
+  worst: "Score ↑",
 };
 
 const sortGroups = [
@@ -84,13 +86,18 @@ export function ListSearchBar({ value, onChange, placeholder, label, controls, s
       </Box>
       {/* 2026-12-04: the sorts as chips under the search again (no Trier par sheet): one tap sorts. They slide sideways on phones. */}
       {sort && onSort && (
-        // 2026-12-04: two chips, the name and the note; tapping the chosen one again turns its direction (A → Z ⇄ Z → A, 5 → 1 ⇄ 1 → 5).
+        // 2026-12-04: two chips, the name and the note; tapping the chosen one again turns its direction (A → Z ⇄ Z → A, Score ↓ ⇄ Score ↑).
         <Box role="radiogroup" aria-label="Trier" sx={{ display: "flex", gap: 1, mx: -2, px: 2, py: "3px", my: "-3px", "& > *": { flexShrink: 0 } }}>
           <ChoiceChip radio selected={sort === "az" || sort === "za"} onClick={() => onSort(sort === "az" ? "za" : "az")}>
             {sort === "za" ? "Z → A" : "A → Z"}
           </ChoiceChip>
           <ChoiceChip radio selected={sort === "best" || sort === "worst"} onClick={() => onSort(sort === "best" ? "worst" : "best")}>
-            {sort === "best" ? "Note 5 → 1" : sort === "worst" ? "Note 1 → 5" : "Note"}
+            {/* « Score », with ↓ for the highest first and ↑ for the lowest first once chosen. */}
+            <Box component="span" sx={{ display: "inline-flex", alignItems: "center", gap: 0.25 }}>
+              Score
+              {sort === "best" && <ArrowDownwardRounded aria-label="du plus haut au plus bas" sx={{ fontSize: 16 }} />}
+              {sort === "worst" && <ArrowUpwardRounded aria-label="du plus bas au plus haut" sx={{ fontSize: 16 }} />}
+            </Box>
           </ChoiceChip>
         </Box>
       )}
