@@ -8,7 +8,6 @@ import { useScrollSpy } from "@/lib/hooks";
 import { tokens } from "@/theme/theme";
 import { AppHeader, contentColumnSx } from "./AppHeader";
 import { HeroBand } from "./HeroBand";
-import GlobalStyles from "@mui/material/GlobalStyles";
 import { CertificateProvider, emptyFilters, sectionIds, useCertificate, type SectionId } from "@/components/certificate/CertificateContext";
 import { ReputationCard } from "./ReputationCard";
 import { TeamSection } from "./TeamSection";
@@ -23,27 +22,11 @@ import { CertificateFooter } from "./CertificateFooter";
 import { CertificateActions } from "./CertificateActions";
 import { buildCase, CaseProvider } from "@/variants/finale-blanc/cases";
 
-/**
- * Version blanche (2026-12-03): the page on white, without cards. Each block of a section loses its card (background, shadow,
- * corners and side padding) and is set apart by generous spacing (2026-12-04: no line between them); the section titles (eyebrow and
- * heading) are the only markers. The hero is a band across the whole width, above the column.
- */
-const flatSx = {
-  "& #synthese > *, & #avis > *, & #agences > *, & #qualite > *": {
-    bgcolor: "transparent !important", boxShadow: "none !important", borderRadius: "0 !important",
-    px: "0 !important", pt: { xs: "32px !important", md: "56px !important" }, pb: "0 !important",
-  },
-  // « Vous êtes une entreprise ? »: a banner, it keeps its corners; the space goes above it, outside.
-  "& #qualite > section[aria-labelledby='business-pitch-title']": { borderRadius: "20px !important", pt: "0 !important", mt: { xs: 1, md: 2 } },
-  // The first block under the hero: less space.
-  "& #synthese > *:first-of-type": { pt: { xs: "24px !important", md: "40px !important" } },
-} as const;
-
 const sectionSx = {
   display: "flex",
   flexDirection: "column",
   // The same space between every section: 16 px on phones, 24 px on desktop (as between the groups).
-  gap: { xs: 4, md: 7 },
+  gap: { xs: 2, md: 3 },
   // 16 px under the pinned bar, whatever its height (96 px on phones, 64 px on desktop).
   scrollMarginTop: `calc(var(--certificate-header-height, ${tokens.headerHeight}px) + 16px)`,
 } as const;
@@ -122,12 +105,12 @@ export function CertificatePage({ agencyId, caseSlug }: { agencyId: string; case
     <CertificateProvider agency={agency} goToSection={goToSection} dataset={useCase?.dataset} initialSort="recent">
       <DemoShortcuts />
       <OpenFromLink />
-      <GlobalStyles styles={{ body: { backgroundColor: tokens.blanc } }} />
       <AppHeader active={active as SectionId} onSelect={goToSection} />
-      {/* The hero: a band across the whole width (2026-12-03), the storefront photo edge to edge. */}
+      {/* The hero: a band across the whole width (2026-12-03), the storefront photo edge to edge. Under it (2026-12-04),
+          the page of the Cartes version: the light blue background and every section in its white card. */}
       <HeroBand />
-      <Box component="main" sx={{ ...contentColumnSx, px: { xs: 2, md: 3 }, pt: 0, pb: { xs: 4, md: 7 }, ...flatSx }}>
-        <Box sx={{ display: "flex", flexDirection: "column", gap: { xs: 4, md: 7 }, minWidth: 0 }}>
+      <Box component="main" sx={{ ...contentColumnSx, px: 1.5, pt: { xs: 2, md: 3 }, pb: 2 }}>
+        <Box sx={{ display: "flex", flexDirection: "column", gap: { xs: 2, md: 3 }, minWidth: 0 }}>
           <Box id="synthese" sx={sectionSx}>
             {/* No reviews yet (Case 7): one card explains the label instead of Réputation and the reviews. */}
             {hasReviews ? <ReputationCard agencyOpen={agencyListMode === "reputation"} onOpenAgencies={() => setAgencyListMode("reputation")} /> : <NoReviewsCard />}

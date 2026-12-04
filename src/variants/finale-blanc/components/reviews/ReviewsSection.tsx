@@ -197,7 +197,7 @@ export function ReviewsSection() {
   return (
     <Box component="section" ref={sectionRef} aria-labelledby="reviews-heading" sx={{ ...cardSx, display: "flex", flexDirection: "column" }}>
       {/* One white Avis card: the title; the search line, sticky; the suggested filters; the count with the active filters; the reviews. */}
-      <Box sx={{ px: 0, pt: 0 }}>
+      <Box sx={{ px: { xs: 1.5, md: 3 }, pt: { xs: 1.5, md: 3 } }}>
         {/* Title, and on desktop « Demander à déposer un avis » on its right (phones and tablets: at the foot). */}
         <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 2, minHeight: { md: 45 } }}>
           <Typography id="reviews-heading" component="h2" sx={{ fontSize: 16, fontWeight: 700, color: tokens.vertOs, letterSpacing: "0.8px", textTransform: "uppercase", lineHeight: "normal" }}>
@@ -216,7 +216,7 @@ export function ReviewsSection() {
           position: "sticky",
           top: "var(--certificate-header-height, 104px)",
           zIndex: 3,
-          px: 0,
+          px: { xs: 1.5, md: 3 },
           pt: { xs: 1.25, md: 1.5 },
           pb: 0.5,
           bgcolor: tokens.blanc,
@@ -228,7 +228,7 @@ export function ReviewsSection() {
       </Box>
 
       {/* The suggested filters scroll on, under the search line. */}
-      <Box sx={{ px: 0, pt: 0.75, pb: { xs: 1.5, md: 2 } }}>
+      <Box sx={{ px: { xs: 1.5, md: 3 }, pt: 0.75, pb: { xs: 1.5, md: 2 } }}>
         <ReviewQuickChips page />
       </Box>
 
@@ -240,7 +240,7 @@ export function ReviewsSection() {
           position: "sticky",
           top: "calc(var(--certificate-header-height, 104px) + var(--reviews-search-height, 72px))",
           zIndex: 2,
-          px: 0,
+          px: { xs: 1.5, md: 3 },
           pb: { xs: 1, md: 1.25 },
           bgcolor: tokens.blanc,
           ...stuckBandSx,
@@ -253,7 +253,7 @@ export function ReviewsSection() {
       </Box>
 
       {/* Then the reviews, each an outlined card close to the edges (8 px on phones, 16 px on desktop), and Afficher plus / moins. */}
-      <Box sx={{ px: 0, pt: { xs: 1.5, md: 2 }, pb: 0, display: "flex", flexDirection: "column", gap: { xs: 1, md: 1.5 } }}>
+      <Box sx={{ p: { xs: 1.5, md: 2 }, display: "flex", flexDirection: "column", gap: { xs: 1, md: 1.5 } }}>
         {list.slice(0, PAGE_SIZE).map((review) => (
           <ReviewCard key={review.id} review={review} onReport={setReporting} outlined inlineDetails />
         ))}

@@ -244,7 +244,7 @@ export function AskYourAi() {
         sx={{ display: "block", position: "absolute", inset: 0, zIndex: 1, m: 0, p: 0, border: 0, borderRadius: "inherit", bgcolor: "transparent", cursor: "pointer", "&:focus-visible": { outline: `2px solid ${tokens.bleuFonce}`, outlineOffset: -3 } }}
       />
 
-      <Box sx={{ gridArea: "pitch", position: "relative", minWidth: 0, display: "flex", flexDirection: "column", justifyContent: "center", gap: { xs: 1, md: 1.5 }, px: 0, pt: 0, pb: 0, pr: { md: 4 } }}>
+      <Box sx={{ gridArea: "pitch", position: "relative", minWidth: 0, display: "flex", flexDirection: "column", justifyContent: "center", gap: { xs: 1, md: 1.5 }, px: { xs: 2, sm: 3, md: 4.5 }, pt: { xs: 2.5, sm: 3, md: 4.5 }, pb: { xs: 0, md: 4.5 } }}>
         <Typography id={titleId} component="h2" sx={{ fontSize: { xs: 18, sm: 22, md: 28 }, "@media (max-width:374.95px)": { fontSize: 16 }, fontWeight: 700, lineHeight: 1.2, letterSpacing: { xs: "-0.3px", md: "-0.5px" }, textWrap: "balance" }}>{t("heading", { name: agency.name })}</Typography>
         <Typography sx={{ display: { xs: "none", sm: "block" }, fontSize: 14, lineHeight: 1.6, color: tokens.gris }}>Choisissez votre IA et une question : elle lit cette page ({reads}) et vous répond en quelques secondes.</Typography>
       </Box>
@@ -261,7 +261,7 @@ export function AskYourAi() {
           justifySelf: { xs: "stretch", md: "center" },
           listStyle: "none",
           m: 0,
-          px: 0,
+          px: { xs: 2, sm: 3, md: 4.5 },
           pt: { xs: 2, sm: 2.5, md: 0 },
           pb: { xs: 0, md: 1.75 },
           display: "flex",
@@ -302,7 +302,7 @@ export function AskYourAi() {
 
       {/* 2026-12-02: « Demandez à votre IA » as a secondary (outlined) button under the tiles (desktop: the width of the right half, like Lire les
           avis in Démarche Qualité), instead of the line under the title and the question pills. */}
-      <Box sx={{ gridArea: "cta", position: "relative", zIndex: 2, display: "flex", justifyContent: "center", px: 0, pt: { xs: 2, sm: 2.5, md: 3.5 }, pb: 0 }}>
+      <Box sx={{ gridArea: "cta", position: "relative", zIndex: 2, display: "flex", justifyContent: "center", px: { xs: 2, sm: 3, md: 4.5 }, pt: { xs: 2, sm: 2.5, md: 3.5 }, pb: { xs: 2, sm: 3, md: 0 } }}>
         <CtaButton variant="secondary" onClick={() => openAssistant()} aria-haspopup="dialog" sx={{ width: "100%", px: 2.5, bgcolor: tokens.blanc }}>
           {t("eyebrow")}
         </CtaButton>
