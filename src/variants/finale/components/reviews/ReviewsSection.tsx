@@ -5,23 +5,20 @@ import Link from "@mui/material/Link";
 import Typography from "@mui/material/Typography";
 import SearchOff from "@mui/icons-material/SearchOff";
 import { useTranslations } from "next-intl";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useCertificate } from "@/components/certificate/CertificateContext";
 import { SortSheet } from "@/variants/finale/components/certificate/SortSheet";
 import { CtaButton } from "@/variants/finale/components/ui/CtaButton";
 import type { Review } from "@/data/types";
-import { emptyFilters, sortReviews, type ReviewSort } from "@/lib/reviewFilters";
+import { applyFilters, emptyFilters, sortReviews, type ReviewSort } from "@/lib/reviewFilters";
 import { tokens } from "@/theme/theme";
 import { FiltersSheet } from "./FiltersSheet";
 import { ReportSheet } from "./ReportSheet";
 import { ReviewCard } from "./ReviewCard";
 import { AllReviewsSheet } from "./AllReviewsSheet";
 import { formatCount } from "@/lib/format";
-import { CardTitle } from "@/variants/finale/components/certificate/ReputationCard";
-import { ActiveChip } from "@/variants/finale/components/ui/FilterChip";
-import { StaffAvatar } from "@/variants/finale/components/ui/StaffAvatar";
-import { AgencyAvatar } from "@/variants/finale/components/certificate/AgencyChooser";
-import { useCaseData } from "@/variants/finale/cases";
+import { ReviewFilterSummary, ReviewSearchBar } from "./ReviewToolbar";
+import { ReviewQuickChips } from "./ReviewQuickChips";
 
 const endButtonSx = { width: { xs: "100%", sm: "auto" }, minWidth: { sm: 180 }, px: 2.5, bgcolor: tokens.blanc } as const;
 const PAGE_SIZE = 3;
@@ -33,18 +30,64 @@ const sortGroups: { key: "date" | "note" | "other"; sorts: ReviewSort[] }[] = [
 ];
 
 
+/** Under the lowest stuck line of the reviews' top. */
+const stuckShadow = "0px 6px 16px 0px rgba(4, 27, 68, 0.10)";
+
+/**
+ * Once stuck, a line of the reviews' top spreads its white across the whole width of the page, like the header above it
+ * (a band behind it, from the left edge of the screen to the right one, measured: never wider, so no sideways scroll).
+ * The shadow goes under the band. Switched by data attributes written during the scroll, so React never redraws the list
+ * at that moment (that redraw is what made the sticking stutter).
+ */
+const stuckBandSx = {
+  "&::before": {
+    content: "\"\"",
+    position: "absolute",
+    // One pixel over each neighbour, so no seam shows between the bands with screen scaling.
+    top: -1,
+    bottom: -1,
+    left: "var(--reviews-band-left, 0px)",
+    width: "var(--reviews-band-width, 100%)",
+    zIndex: -1,
+    bgcolor: tokens.blanc,
+    pointerEvents: "none",
+    opacity: 0,
+    transition: "opacity 120ms ease, box-shadow 120ms ease, transform 220ms cubic-bezier(0.2, 0, 0, 1)",
+  },
+  '&[data-band="on"]::before': { opacity: 1 },
+  '&[data-shadow="on"]::before': { boxShadow: stuckShadow },
+} as const;
+
+/**
+ * Reading down the reviews slides the stuck lines up under the tabs; the smallest scroll up brings them back.
+ * The sticky boxes themselves never move (they are measured to know when they are stuck): their content and their
+ * white band slide, and the box lets taps through while it is empty. `shift` is how far up they go.
+ */
+const slideAwaySx = (shift: string) =>
+  ({
+    "& > *": { transition: "transform 220ms cubic-bezier(0.2, 0, 0, 1)" },
+    // Set on the line itself (not on the page or the section): only this line's style is recomputed when it toggles.
+    '&[data-hide="on"]': {
+      bgcolor: "transparent",
+      pointerEvents: "none",
+      "& > *, &::before": { transform: `translateY(calc(-1 * ${shift}))` },
+    },
+    "@media (prefers-reduced-motion: reduce)": { "& > *, &::before": { transition: "none" } },
+  }) as const;
+
 /** The white cards of the section: the header card and the empty state (the reviews use the same look). */
 const cardSx = { bgcolor: tokens.blanc, borderRadius: "20px", boxShadow: tokens.shadowCardSoft } as const;
 
 
 /**
- * Avis (2026-12-02: a preview): the title and Déposer un avis, the number of reviews with any active filters, the first 3
- * reviews and « Voir tous les avis », which opens every review with the search, the suggested filters, Filtres and the sort.
+ * Avis (2026-12-04: the search back on the page): the title and Déposer un avis; the search with Filtres and the sort, sticky;
+ * the suggested filters; the count with the active filters, sticky under the search; the first 3 reviews of that search,
+ * then « Voir tous les avis », which opens all of them in the sheet (same search, filters and sort).
  */
 export function ReviewsSection() {
   const t = useTranslations("Reviews");
   const tv = useTranslations("VarianteFinale.reviews");
-  const { reviews, team, filters, setFilters, reviewSort, setReviewSort, panel, setPanel, panelAnchor } = useCertificate();
+  const { reviews, filters, setFilters, reviewSort, setReviewSort, panel, setPanel, panelAnchor } = useCertificate();
   const [reporting, setReporting] = useState<Review | null>(null);
   const [allOpen, setAllOpen] = useState(false);
   // Opened from a sheet (2026-12-03, a profile's « Voir tous ses avis »): the back arrow returns to it, the × closes both.
@@ -58,64 +101,155 @@ export function ReviewsSection() {
     window.addEventListener("open-all-reviews", open);
     return () => window.removeEventListener("open-all-reviews", open);
   }, []);
-  // The page always shows the 3 latest reviews (2026-12-02): the filters and the sort only change « Tous les avis ». One
-  // exception: the person chosen in Réputation (or a profile) — then their 3 latest, their name in the line and their chip.
-  const person = team.find((member) => member.id === filters.collaboratorId);
-  // A group's agency chosen in Réputation (2026-12-03) works like a person: its 3 latest reviews, its name in the line, its chip.
-  const { agencyById, agencyName } = useCaseData();
-  const placeId = filters.agencyId;
-  const place = placeId ? agencyById(placeId) : undefined;
-  const placeLabel = placeId ? agencyName(placeId) ?? placeId : undefined;
-  const list = useMemo(
-    () => sortReviews(reviews.filter((review) => (!person || review.collaboratorId === person.id) && (!placeId || review.agencyId === placeId)), "recent"),
-    [reviews, person, placeId],
-  );
+  const list = useMemo(() => sortReviews(applyFilters(reviews, filters), reviewSort), [reviews, filters, reviewSort]);
   const total = formatCount(list.length);
-  const ofName = (name: string) => `${/^[aeiouyhàâéèêîïôû]/i.test(name) ? "d’" : "de "}${name}`;
-  const whose = [person?.name, placeLabel].filter(Boolean).join(" · ");
-  const of = whose ? `${total} avis ${ofName(whose)}` : `${total} avis`;
-  const lead = list.length > PAGE_SIZE ? `Les ${PAGE_SIZE} derniers des ${of}.` : list.length > 1 ? `Les ${of}.` : "";
+  const sectionRef = useRef<HTMLElement>(null);
+  const toolbarRef = useRef<HTMLDivElement>(null);
+  const summaryRef = useRef<HTMLDivElement>(null);
 
+  // Two sticky lines, plain CSS so they move exactly with the scroll: the search line stops under the header,
+  // and the count with the active filters stops under the search line. Both leave with the end of the reviews.
+  // The search line's height is handed to the second one as a CSS variable.
+  useEffect(() => {
+    const section = sectionRef.current;
+    const toolbar = toolbarRef.current;
+    if (!section || !toolbar) return;
+    const write = () => {
+      section.style.setProperty("--reviews-search-height", `${toolbar.offsetHeight}px`);
+      // How far each stuck line slides up to hide under the tabs (its own height, the lines above it, and its shadow).
+      const summaryHeight = summaryRef.current?.offsetHeight ?? 0;
+      section.style.setProperty("--reviews-search-shift", `${toolbar.offsetHeight + 20}px`);
+      section.style.setProperty("--reviews-summary-shift", `${toolbar.offsetHeight + summaryHeight + 20}px`);
+      // The stuck lines' white band runs from the screen's left edge to its right edge (scrollbar excluded).
+      section.style.setProperty("--reviews-band-left", `${-toolbar.getBoundingClientRect().left}px`);
+      section.style.setProperty("--reviews-band-width", `${document.documentElement.clientWidth}px`);
+    };
+    const observer = new ResizeObserver(write);
+    observer.observe(toolbar);
+    if (summaryRef.current) observer.observe(summaryRef.current);
+    observer.observe(document.documentElement);
+    write();
+    return () => observer.disconnect();
+  }, []);
+
+  // Notes which line is stuck, for the white band and the shadow under the lowest stuck one, and tells the header
+  // (solid tabs). Written straight on the page as data attributes: no React state, so nothing redraws while scrolling.
+  useEffect(() => {
+    let frame = 0;
+    // Hide after about 24 px down while stuck; show again after about 6 px up (so a small jitter does nothing).
+    let lastY = window.scrollY;
+    let travel = 0;
+    let hidden = false;
+    const update = () => {
+      frame = 0;
+      const toolbarEl = toolbarRef.current;
+      const summaryEl = summaryRef.current;
+      if (!toolbarEl || !summaryEl) return;
+      const toolbar = toolbarEl.getBoundingClientRect();
+      const summary = summaryEl.getBoundingClientRect();
+      // Both read on screen (with any browser zoom or screen scaling), with a little slack for sub-pixel rounding.
+      const headerBottom = document.querySelector("header")?.getBoundingClientRect().bottom ?? tokens.headerHeight;
+      const stuck = Math.abs(toolbar.top - headerBottom) <= 2;
+      const summaryStuck = stuck && Math.abs(summary.top - toolbar.bottom) <= 2;
+      const set = (el: HTMLElement, key: string, on: boolean) => {
+        const value = on ? "on" : "off";
+        if (el.dataset[key] !== value) el.dataset[key] = value;
+      };
+      set(toolbarEl, "band", stuck);
+      set(toolbarEl, "shadow", stuck && !summaryStuck);
+      set(summaryEl, "band", summaryStuck);
+      set(summaryEl, "shadow", summaryStuck);
+      const y = window.scrollY;
+      const delta = y - lastY;
+      lastY = y;
+      travel = Math.sign(delta) === Math.sign(travel) ? travel + delta : delta;
+      const typing = toolbarEl.contains(document.activeElement);
+      if (!stuck || typing) hidden = false;
+      else if (travel > 24) hidden = true;
+      else if (travel < -6) hidden = false;
+      set(toolbarEl, "hide", hidden);
+      set(summaryEl, "hide", hidden && summaryStuck);
+      // The tabs bar: solid while the search line is stuck under it, its own shadow back once the line has slid away.
+      const nav = document.querySelector<HTMLElement>("header nav");
+      if (nav) {
+        set(nav, "reviewsStuck", stuck);
+        set(nav, "reviewsSearchHidden", hidden);
+      }
+    };
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+      if (frame) cancelAnimationFrame(frame);
+      const nav = document.querySelector<HTMLElement>("header nav");
+      if (nav) {
+        delete nav.dataset.reviewsStuck;
+        delete nav.dataset.reviewsSearchHidden;
+      }
+    };
+  }, []);
 
   return (
-    <Box component="section" aria-labelledby="reviews-heading" sx={{ ...cardSx, display: "flex", flexDirection: "column" }}>
-      {/* One white Avis card (2026-12-02: a preview of the latest reviews): the title and a line saying which reviews these
-          are, the 3 latest reviews, then « Voir tous les avis » and Déposer un avis. */}
-      <Box sx={{ px: { xs: 1.5, md: 3 }, pt: { xs: 1.5, md: 3 }, display: "flex", flexDirection: "column", gap: 1 }}>
-        {/* Desktop (2026-12-03): « Demander à déposer un avis » back at the top, on the right of the title. */}
-        <Box sx={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 2 }}>
-          <CardTitle id="reviews-heading" eyebrow={t("eyebrow")} heading="Ce que nos clients disent en ce moment" />
+    <Box component="section" ref={sectionRef} aria-labelledby="reviews-heading" sx={{ ...cardSx, display: "flex", flexDirection: "column" }}>
+      {/* One white Avis card: the title; the search line, sticky; the suggested filters; the count with the active filters; the reviews. */}
+      <Box sx={{ px: { xs: 1.5, md: 3 }, pt: { xs: 1.5, md: 3 } }}>
+        {/* Title, and on desktop « Demander à déposer un avis » on its right (phones and tablets: at the foot). */}
+        <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 2, minHeight: { md: 45 } }}>
+          <Typography id="reviews-heading" component="h2" sx={{ fontSize: 16, fontWeight: 700, color: tokens.vertOs, letterSpacing: "0.8px", textTransform: "uppercase", lineHeight: "normal" }}>
+            {t("eyebrow")}
+          </Typography>
           <CtaButton onClick={() => setPanel("reviewRequest")} sx={{ display: { xs: "none", md: "inline-flex" }, width: "auto", flexShrink: 0, px: 2.5 }}>
             {t("leaveReview")}
           </CtaButton>
         </Box>
-        {lead && <Typography sx={{ fontSize: 14, lineHeight: 1.5, color: tokens.gris }}>{lead}</Typography>}
-        {(person || placeLabel) && (
-          <Box sx={{ display: "flex", flexWrap: "wrap", gap: 1 }}>
-            {/* The name opens their profile; the × goes back to every review (and to the whole team in Réputation). */}
-            {person && (
-            <ActiveChip
-              label={person.name}
-              avatar={<StaffAvatar person={person} size={24} />}
-              onRemove={() => setFilters({ ...filters, collaboratorId: undefined })}
-              removeLabel={`Retirer le filtre ${person.name}`}
-              onOpen={() => window.dispatchEvent(new CustomEvent("open-collaborator", { detail: { id: person.id }, cancelable: true }))}
-              openLabel={`Voir le profil de ${person.name}`}
-            />
-            )}
-            {/* The agency: its name opens its sheet; the × goes back to every agency (in Réputation too). */}
-            {placeLabel && (
-              <ActiveChip
-                label={placeLabel}
-                avatar={<AgencyAvatar agency={place} network={!place} size={24} />}
-                onRemove={() => setFilters({ ...filters, agencyId: undefined })}
-                removeLabel={`Retirer le filtre ${placeLabel}`}
-                onOpen={place ? () => window.dispatchEvent(new CustomEvent("open-agency", { detail: { id: place.id }, cancelable: true })) : undefined}
-                openLabel={`Voir ${placeLabel}`}
-              />
-            )}
-          </Box>
-        )}
+      </Box>
+
+      {/* The search line scrolls with the page until it reaches the header, then stays there to the end of the reviews. */}
+      <Box
+        ref={toolbarRef}
+        sx={{
+          position: "sticky",
+          top: "var(--certificate-header-height, 104px)",
+          zIndex: 3,
+          px: { xs: 1.5, md: 3 },
+          pt: { xs: 1.25, md: 1.5 },
+          pb: 0.5,
+          bgcolor: tokens.blanc,
+          ...stuckBandSx,
+          ...slideAwaySx("var(--reviews-search-shift, 80px)"),
+        }}
+      >
+        <ReviewSearchBar />
+      </Box>
+
+      {/* The suggested filters scroll on, under the search line. */}
+      <Box sx={{ px: { xs: 1.5, md: 3 }, pt: 0.75, pb: { xs: 1.5, md: 2 } }}>
+        <ReviewQuickChips page />
+      </Box>
+
+      {/* Under a thin line: the number of reviews found (opens them all) and every active filter as a removable chip
+          (the person and the agency chosen in Réputation included). Sticky too: it stops right under the search line. */}
+      <Box
+        ref={summaryRef}
+        sx={{
+          position: "sticky",
+          top: "calc(var(--certificate-header-height, 104px) + var(--reviews-search-height, 72px))",
+          zIndex: 2,
+          px: { xs: 1.5, md: 3 },
+          pb: { xs: 1, md: 1.25 },
+          bgcolor: tokens.blanc,
+          ...stuckBandSx,
+          ...slideAwaySx("var(--reviews-summary-shift, 140px)"),
+        }}
+      >
+        <Box sx={{ borderTop: `1px solid ${tokens.grisMoyen1}`, pt: 1 }}>
+          <ReviewFilterSummary onCount={() => setAllOpen(true)} />
+        </Box>
       </Box>
 
       {/* Then the reviews, each an outlined card close to the edges (8 px on phones, 16 px on desktop), and Afficher plus / moins. */}

@@ -12,7 +12,7 @@ import { useQuickCategories } from "./ActiveFilterChips";
  * Suggested filters under the search (in « Tous les avis » since 2026-12-02): tapping one moves it down to the active
  * filters; its × there brings it back up here. The row disappears when every suggestion is in use. One line that scrolls.
  */
-export function ReviewQuickChips() {
+export function ReviewQuickChips({ page = false }: { /** On the page (2026-12-04): shown on phones too, one line that scrolls; desktop wraps. */ page?: boolean } = {}) {
   const tv = useTranslations("VarianteFinale.reviews");
   const tvf = useTranslations("VarianteFinale.filters");
   const tf = useTranslations("Filters");
@@ -26,7 +26,7 @@ export function ReviewQuickChips() {
       role="group"
       aria-label={tv("quickFilters")}
       // Desktop only (2026-12-02): on phones the row took too much of the sheet; Filtres has them all.
-      sx={{ display: { xs: "none", md: "flex" }, gap: 1, overflowX: "auto", flexWrap: "nowrap", mx: -2, px: 2, py: 0.25, scrollbarWidth: "none", "&::-webkit-scrollbar": { display: "none" }, "&:empty": { display: "none !important" }, "& > *": { flexShrink: 0 } }}
+      sx={{ display: page ? "flex" : { xs: "none", md: "flex" }, gap: 1, overflowX: page ? { xs: "auto", md: "visible" } : "auto", flexWrap: page ? { xs: "nowrap", md: "wrap" } : "nowrap", mx: page ? { xs: -1.5, md: 0 } : -2, px: page ? { xs: 1.5, md: 0 } : 2, py: 0.25, scrollbarWidth: "none", "&::-webkit-scrollbar": { display: "none" }, "&:empty": { display: "none !important" }, "& > *": { flexShrink: 0 } }}
     >
       {filters.type !== "controle" && (
         <ChoiceChip
