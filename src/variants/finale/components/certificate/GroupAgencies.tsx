@@ -8,15 +8,13 @@ import StarRounded from "@mui/icons-material/StarRounded";
 import dynamic from "next/dynamic";
 import Image from "next/image";
 import { useEffect, useMemo, useRef, useState } from "react";
-import type { Agency, Review } from "@/data/types";
+import type { Agency } from "@/data/types";
 import { normalize } from "@/lib/assistant";
 import { formatCount, formatScore } from "@/lib/format";
 import { isPublic, reviewsForScore, summarize } from "@/lib/scoring";
 import { tokens } from "@/theme/theme";
-import { emptyFilters, useCertificate } from "@/components/certificate/CertificateContext";
+import { useCertificate } from "@/components/certificate/CertificateContext";
 import { useCaseData } from "@/variants/finale/cases";
-import { ReportSheet } from "@/variants/finale/components/reviews/ReportSheet";
-import { ReviewCard } from "@/variants/finale/components/reviews/ReviewCard";
 import { CtaButton } from "@/variants/finale/components/ui/CtaButton";
 import { ResponsiveSheet } from "@/variants/finale/components/ui/ResponsiveSheet";
 import { CompactRow, compactRowSx } from "@/variants/finale/components/ui/ListRow";
@@ -25,7 +23,7 @@ import { AgencyAvatar } from "./AgencyChooser";
 import { closeAllSheets } from "@/variants/finale/components/ui/sheetStack";
 import { HoursSheet } from "./HoursSheet";
 import { OpenStatus, StatusClock } from "./OpenStatus";
-import { InfoLine, ProfileCard, ProfileLines, ProfileName, RatingSummary, ReviewsHead, RoundAction, reviewsFootSx } from "./ProfileCard";
+import { InfoLine, ProfileCard, ProfileLines, ProfileName, RatingSummary, RoundAction } from "./ProfileCard";
 import OpenInNewRounded from "@mui/icons-material/OpenInNewRounded";
 import ScheduleOutlined from "@mui/icons-material/ScheduleOutlined";
 import DirectionsOutlined from "@mui/icons-material/DirectionsOutlined";
@@ -97,7 +95,7 @@ function HeadOfficeTag() {
 export type AgencyListMode = "browse" | "reputation" | null;
 
 export function GroupAgencies({ listMode, onListModeChange }: { listMode: AgencyListMode; onListModeChange: (mode: AgencyListMode) => void }) {
-  const { agency, filters, setFilters, reviewSort, setReviewSort } = useCertificate();
+  const { agency, filters, setFilters } = useCertificate();
   const { sector, agencyById, datasetFor, useCase } = useCaseData();
   const [query, setQuery] = useState("");
   const allOpen = listMode !== null;
@@ -109,7 +107,6 @@ export function GroupAgencies({ listMode, onListModeChange }: { listMode: Agency
   };
   const [sort, setSort] = useState<ListSort>("az");
   const [openId, setOpenId] = useState<string>();
-  const [reporting, setReporting] = useState<Review | null>(null);
   const [mapVisible, setMapVisible] = useState(false);
   const mapContainer = useRef<HTMLDivElement>(null);
 
@@ -145,33 +142,8 @@ export function GroupAgencies({ listMode, onListModeChange }: { listMode: Agency
   const isHeadOffice = open?.id === agency.id;
   const openReviews = open ? datasetFor(open).reviews : [];
   const openScores = open ? (["global", "controle"] as const).map((view) => ({ view, ...summarize(reviewsForScore(openReviews, view)) })) : [];
-  const recent = open ? openReviews.slice().sort((a, b) => a.daysAgo - b.daysAgo).slice(0, 3) : [];
   // An agency's own page (2026-11-30): « Voir la page » opens it at the top, the scores open it on its reviews.
   const page = open && !isHeadOffice ? useCase?.pageOf?.(open) : undefined;
-
-  // « Voir tous les avis » (2026-12-03): Tous les avis on this page, filtered to this agency (the head office: every review),
-  // over the agency's sheet like a profile's. The back arrow returns to the agency and puts the filters back; the × closes all.
-  const seeAllReviews = () => {
-    if (!open) return;
-    const before = { filters, reviewSort };
-    setFilters({ ...emptyFilters, agencyId: isHeadOffice ? undefined : open.id });
-    setReviewSort("recent");
-    window.dispatchEvent(new CustomEvent("open-all-reviews", {
-      detail: {
-        backLabel: `Retour à ${open.name}`,
-        onBack: () => {
-          setFilters(before.filters);
-          setReviewSort(before.reviewSort);
-        },
-        onClose: () => {
-          setHoursOpen(false);
-          setOpenId(undefined);
-          closeList();
-          closeAllSheets();
-        },
-      },
-    }));
-  };
 
   // An agency's name in a review's details (2026-11-30) opens its sheet here.
   useEffect(() => {
@@ -285,14 +257,7 @@ export function GroupAgencies({ listMode, onListModeChange }: { listMode: Agency
           <InfoLine icon={<StatusClock hours={open.hours} size={18} />}><OpenStatus hours={open.hours} split /></InfoLine>
         </ProfileLines>
       </ProfileCard>
-            {/* As in a profile (2026-12-03): « Voir tous les avis (N) › » beside the title on desktop and the button under the reviews,
-                both opening Tous les avis on this page filtered to this agency, over the sheet with a back arrow. */}
-            <ReviewsHead title="Avis récents" count={openReviews.length} onClick={seeAllReviews} />
-            {recent.map((review) => <ReviewCard key={review.id} review={review} onReport={setReporting} outlined inlineDetails />)}
-            {/* Every review of this agency: Tous les avis on this page, over the sheet (not its page, already scrolled). */}
-            <CtaButton variant="secondary" onClick={seeAllReviews} aria-haspopup="dialog" sx={reviewsFootSx}>
-              Voir tous les avis ({formatCount(openReviews.length)})
-            </CtaButton>
+      {/* 2026-12-04 (JF): no reviews here any more: an agency's sheet says where it is and who works there. */}
     </Box>
   );
 
@@ -365,7 +330,6 @@ export function GroupAgencies({ listMode, onListModeChange }: { listMode: Agency
         {details}
       </ResponsiveSheet>
       {open && <HoursSheet agency={open} open={hoursOpen} onClose={() => setHoursOpen(false)} />}
-      <ReportSheet review={reporting} onClose={() => setReporting(null)} />
     </Box>
   );
 }
