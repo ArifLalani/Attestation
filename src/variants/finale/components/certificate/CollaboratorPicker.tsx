@@ -5,14 +5,13 @@ import ButtonBase, { type ButtonBaseProps } from "@mui/material/ButtonBase";
 import Typography from "@mui/material/Typography";
 import { useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
-import { RatingChip } from "@/variants/finale/components/ui/RatingChip";
 import { ResponsiveSheet } from "@/variants/finale/components/ui/ResponsiveSheet";
 import { StaffAvatar, TeamAvatar, CheckAvatar } from "@/variants/finale/components/ui/StaffAvatar";
-import { formatCount } from "@/lib/format";
 import { isPublic, reviewsForScore, summarize, type ScoreView } from "@/lib/scoring";
 import { tokens } from "@/theme/theme";
 import { ListSearchBar, type ListSort } from "@/variants/finale/components/ui/ListToolbar";
 import { useCertificate } from "@/components/certificate/CertificateContext";
+import { CompactRow, compactRowSx } from "@/variants/finale/components/ui/ListRow";
 import type { Collaborator } from "@/data/types";
 
 type StaffSort = ListSort;
@@ -20,18 +19,7 @@ type StaffSort = ListSort;
 const normalize = (text: string) =>
   text.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 
-const rowSx = (selected: boolean) => ({
-  width: "100%",
-  justifyContent: "flex-start",
-  gap: 1.5,
-  px: 2,
-  py: 1.25,
-  minHeight: 60,
-  textAlign: "left" as const,
-  bgcolor: selected ? tokens.bleu10 : "transparent",
-  "&:hover": { bgcolor: selected ? tokens.bleu10 : tokens.bleu5 },
-  "&.Mui-focusVisible": { outline: `2px solid ${tokens.bleuFonce}`, outlineOffset: -2 },
-});
+const rowSx = compactRowSx;
 
 
 /**
@@ -45,22 +33,10 @@ export function CollaboratorRow({ person, count, average, selected = false, trai
   selected?: boolean;
   trailing?: React.ReactNode;
 } & Omit<ButtonBaseProps, "children">) {
-  const tp = useTranslations("VarianteFinale.picker");
   const { agency } = useCertificate();
   return (
-    <ButtonBase {...button} sx={rowSx(selected)}>
-      {selected ? <CheckAvatar /> : <StaffAvatar person={person} size={40} />}
-      <Box sx={{ flex: 1, minWidth: 0 }}>
-        <Typography sx={{ fontSize: 16, fontWeight: 600, lineHeight: 1.3, color: tokens.bleuFonce }}>{person.name}</Typography>
-        {/* One line at any width (2026-12-04): a long job ends in « … », the number of reviews is never cut. */}
-        <Typography sx={{ display: "flex", fontSize: 13, lineHeight: 1.3, color: tokens.gris }}>
-          <Box component="span" sx={{ minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{person.role}</Box>
-          <Box component="span" sx={{ flexShrink: 0, whiteSpace: "pre" }}>{tp("count", { count: formatCount(count) })}</Box>
-        </Typography>
-      </Box>
-      {average !== null && isPublic(count, agency.publicThreshold) && <RatingChip value={average} />}
-      {trailing}
-    </ButtonBase>
+    <CompactRow {...button} picture={<StaffAvatar person={person} size={40} />} name={person.name} detail={person.role} count={count}
+      average={average !== null && isPublic(count, agency.publicThreshold) ? average : null} selected={selected} trailing={trailing} />
   );
 }
 

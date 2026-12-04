@@ -5,7 +5,6 @@ import ButtonBase from "@mui/material/ButtonBase";
 import Link from "@mui/material/Link";
 import Typography from "@mui/material/Typography";
 import StarRounded from "@mui/icons-material/StarRounded";
-import CheckRounded from "@mui/icons-material/CheckRounded";
 import dynamic from "next/dynamic";
 import Image from "next/image";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -20,7 +19,9 @@ import { ReportSheet } from "@/variants/finale/components/reviews/ReportSheet";
 import { ReviewCard } from "@/variants/finale/components/reviews/ReviewCard";
 import { CtaButton } from "@/variants/finale/components/ui/CtaButton";
 import { ResponsiveSheet } from "@/variants/finale/components/ui/ResponsiveSheet";
-import { ListRow, StorefrontThumb, listRowSx } from "@/variants/finale/components/ui/ListRow";
+import { CompactRow, compactRowSx } from "@/variants/finale/components/ui/ListRow";
+import { CheckAvatar } from "@/variants/finale/components/ui/StaffAvatar";
+import { AgencyAvatar } from "./AgencyChooser";
 import { closeAllSheets } from "@/variants/finale/components/ui/sheetStack";
 import { HoursSheet } from "./HoursSheet";
 import { OpenStatus, StatusClock } from "./OpenStatus";
@@ -208,14 +209,15 @@ export function GroupAgencies({ listMode, onListModeChange }: { listMode: Agency
   );
   const listBody = (
     <>
-      <Box id="all-agencies" component="ul" sx={{ listStyle: "none", m: 0, p: 0 }}>
+      <Box id="all-agencies" component="ul" sx={{ listStyle: "none", m: 0, py: 1, px: 0 }}>
+          {/* 2026-12-04: as « Tous les collaborateurs (N) » in L'équipe: a check once chosen, light blue. */}
           {picking && !words.length && (
             <li>
-              <ButtonBase onClick={() => pickAgency(undefined)} aria-pressed={!filters.agencyId} sx={{ ...listRowSx, minHeight: 64 }}>
-                <Typography component="span" sx={{ flex: 1, fontSize: 15, fontWeight: 600, color: tokens.bleuFonce }}>
+              <ButtonBase onClick={() => pickAgency(undefined)} aria-pressed={!filters.agencyId} sx={compactRowSx(!filters.agencyId)}>
+                {!filters.agencyId ? <CheckAvatar /> : <AgencyAvatar network size={40} />}
+                <Typography component="span" sx={{ flex: 1, fontSize: 16, fontWeight: 600, color: tokens.bleuFonce }}>
                   Toutes les agences ({formatCount(pickable.filter((location) => location.id !== agency.id).length)})
                 </Typography>
-                {!filters.agencyId && <CheckRounded sx={{ color: tokens.bleuFonce }} />}
               </ButtonBase>
             </li>
           )}
@@ -225,18 +227,22 @@ export function GroupAgencies({ listMode, onListModeChange }: { listMode: Agency
             const canPick = picking && !headOffice;
             return (
               <li key={location.id}>
-                {/* 2026-12-03 (option A): the same row as L'équipe. */}
-                <ListRow
+                {/* 2026-12-04: the same row as L'équipe (40 px photo, « address · N avis », the score chip). Choosing in
+                    Réputation: a check once chosen, no chevron; elsewhere the chevron opens the agency. */}
+                <CompactRow
                   onClick={() => canPick ? pickAgency(location.id) : setOpenId(location.id)}
-                  haspopup={!canPick}
-                  pressed={canPick ? filters.agencyId === location.id : undefined}
-                  ariaLabel={canPick ? `Sélectionner ${location.name}` : `Voir ${location.name}`}
-                  picture={<StorefrontThumb><Image src={location.officePhoto} alt="" fill sizes="56px" style={{ objectFit: "cover" }} /></StorefrontThumb>}
-                  name={<>{location.name}{headOffice && <Box component="span" sx={{ ml: 0.75, verticalAlign: "middle" }}><HeadOfficeTag /></Box>}</>}
+                  aria-haspopup={canPick ? undefined : "dialog"}
+                  aria-pressed={canPick ? filters.agencyId === location.id : undefined}
+                  aria-label={canPick ? `Sélectionner ${location.name}` : `Voir ${location.name}`}
+                  picture={<AgencyAvatar agency={location} size={40} />}
+                  // The group name is in the title (« de Nestenn Immobilier »): each agency by what follows it (« Aix-en-Provence Centre »), on one line.
+                  name={<>{!headOffice && location.name.startsWith(agency.name + " ") ? location.name.slice(agency.name.length + 1) : location.name}</>}
+                  badge={headOffice ? <HeadOfficeTag /> : undefined}
                   detail={location.address.replace(/, France$/, "")}
                   average={scores[location.id] ?? null}
                   count={stats.count}
-                  trailing={canPick && filters.agencyId === location.id ? <CheckRounded sx={{ color: tokens.bleuFonce }} /> : <Chevron />}
+                  selected={canPick && filters.agencyId === location.id}
+                  trailing={canPick ? undefined : <Chevron />}
                 />
               </li>
             );
@@ -333,10 +339,10 @@ export function GroupAgencies({ listMode, onListModeChange }: { listMode: Agency
         </Box>
       )}
 
-      {/* 2026-12-03: like L'équipe. The list in a side sheet; an agency (from the list, a card or a pin) in a wide sheet
+      {/* 2026-12-04: the list in the narrow side sheet, like L'équipe. 2026-12-03: the list in a side sheet; an agency (from the list, a card or a pin) in a wide sheet
           (960 px, like a profile and Tous les avis), over the list with a back arrow when opened from it.
           The hours open under their line and Appeler is a line: no Horaires or Contacter sheet over it. */}
-      <ResponsiveSheet side open={allOpen} onClose={closeList} title={<SheetTitle title="Les agences" of={agency.name} />} closeLabel="Fermer" under header={listHeader} dialogWidth={960}>
+      <ResponsiveSheet side open={allOpen} onClose={closeList} title={<SheetTitle title="Les agences" of={agency.name} />} closeLabel="Fermer" under header={listHeader}>
         {listBody}
       </ResponsiveSheet>
       <ResponsiveSheet
