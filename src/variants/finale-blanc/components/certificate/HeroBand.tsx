@@ -12,7 +12,6 @@ import DirectionsOutlined from "@mui/icons-material/DirectionsOutlined";
 import LanguageOutlined from "@mui/icons-material/LanguageOutlined";
 import PlaceOutlined from "@mui/icons-material/PlaceOutlined";
 import StarRounded from "@mui/icons-material/StarRounded";
-import Verified from "@mui/icons-material/Verified";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
@@ -61,16 +60,17 @@ const lineSx = {
 /**
  * Version blanche (2026-12-03): the hero as a band across the whole width, like the footer. The storefront photo edge to
  * edge under a navy fade (the brand gradient when there is no photo), and on it, in the page's column, the same information
- * as the card of the version finale laid out horizontally: the kicker and the tagline; then the logo, the name and the
- * sector; then a thin line, the info lines (hours, address, website, directions) and the two buttons on the right. No score
- * on desktop (2026-12-03): Réputation shows it right below. Phones: the photo on top, the same blocks one under the other on the navy.
+ * as the card of the version finale laid out horizontally: the logo, the name and the sector, with the score on the right on
+ * desktop (2026-12-04: « 4,3 ★ » in a glass card; no kicker or tagline any more); then a thin line, the info lines (hours,
+ * address, website, directions) and the buttons on the right. Phones: the photo on top, the same blocks one under the other
+ * on the navy, the score card with its stars and the number of reviews under the line.
  */
 export function HeroBand() {
   const t = useTranslations("Business");
   const th = useTranslations("VarianteFinale.hero");
   const tr = useTranslations("Reputation.views");
   const { agency, reviews, scoreView, scoreCollaboratorId, setPanel, goToSection } = useCertificate();
-  const { sector, useCase } = useCaseData();
+  const { useCase } = useCaseData();
   const [copied, setCopied] = useState(false);
   const [nameOpen, setNameOpen] = useState(false);
   const noReviews = reviews.length === 0;
@@ -128,16 +128,7 @@ export function HeroBand() {
         </Box>
       )}
 
-      <Box sx={{ ...contentColumnSx, position: "relative", px: { xs: 2, md: 3 }, pt: { xs: photo ? "150px" : 4, md: 7 }, pb: { xs: 3, md: 4.5 }, minHeight: { md: 460 }, display: "flex", flexDirection: "column", justifyContent: "flex-end", gap: { xs: 2.5, md: 3.5 } }}>
-        {/* The kicker and the tagline. */}
-        <Box sx={{ maxWidth: 620, textShadow: "0 1px 12px rgba(4,27,68,0.45)" }}>
-          <Typography sx={{ display: "flex", alignItems: "center", gap: 0.75, fontSize: { xs: 12.5, md: 14 }, fontWeight: 500 }}>
-            <Verified sx={{ fontSize: 18, color: "#7ee0c9" }} />
-            {sector.kicker}
-          </Typography>
-          <Typography sx={{ mt: 0.5, fontSize: { xs: 20, md: 30 }, fontWeight: 600, lineHeight: 1.2, letterSpacing: "-0.02em", textWrap: "balance" }}>{sector.tagline}</Typography>
-        </Box>
-
+      <Box sx={{ ...contentColumnSx, position: "relative", px: { xs: 2, md: 3 }, pt: { xs: photo ? "150px" : 4, md: 7 }, pb: { xs: 3, md: 4.5 }, minHeight: { md: photo ? 460 : 0 }, display: "flex", flexDirection: "column", justifyContent: "flex-end", gap: { xs: 2.5, md: 3.5 } }}>
         {/* The company: the logo, the name and the sector; the two buttons on the right (under it on phones). */}
         <Box sx={{ display: "flex", flexDirection: { xs: "column", md: "row" }, alignItems: { xs: "stretch", md: "flex-end" }, justifyContent: "space-between", gap: { xs: 2, md: 4 } }}>
           <Box sx={{ display: "flex", alignItems: "center", gap: { xs: 1.5, md: 2 }, minWidth: 0 }}>
@@ -161,6 +152,19 @@ export function HeroBand() {
               </Typography>
             </Box>
           </Box>
+          {/* Desktop (2026-12-04): the score in a small glass card, just the number and a star, on the right of the name; it
+              opens Réputation, like the card on phones. */}
+          {average !== null && (
+            <ButtonBase
+              onClick={() => scrollToId("note")}
+              aria-label={th("scoreAria", { mode: tr(scoreView), score: formatScore(average), count: th("reviews", { count: formatCount(summary.count) }) })}
+              sx={{ display: { xs: "none", md: "inline-flex" }, flexShrink: 0, alignItems: "center", gap: 1, pl: 2.25, pr: 1.25, py: 1.25, borderRadius: "12px", bgcolor: "rgba(255,255,255,0.12)", border: "1px solid rgba(255,255,255,0.25)", backdropFilter: "blur(10px)", WebkitBackdropFilter: "blur(10px)", fontFamily: "inherit", color: tokens.blanc, "&:hover": { bgcolor: "rgba(255,255,255,0.18)" }, "&:hover .chev": { transform: "translateX(2px)" }, "&.Mui-focusVisible": { outline: "2px solid #fff", outlineOffset: 2 } }}
+            >
+              <Box component="span" sx={{ fontSize: 40, fontWeight: 700, lineHeight: 1, letterSpacing: "-0.05em", fontVariantNumeric: "tabular-nums" }}>{formatScore(average)}</Box>
+              <StarRounded aria-hidden sx={{ fontSize: 34, color: tokens.rating }} />
+              <ChevronRight aria-hidden className="chev" sx={{ fontSize: 20, opacity: 0.85, transition: "transform 150ms ease" }} />
+            </ButtonBase>
+          )}
         </Box>
 
         {/* A thin line, then the score and the info lines side by side (one under the other on phones). */}
