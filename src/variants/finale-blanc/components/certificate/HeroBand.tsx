@@ -130,21 +130,22 @@ export function HeroBand() {
 
   return (
     <Box component="section" aria-label={agency.name} sx={{ position: "relative", isolation: "isolate", overflow: "hidden", color: tokens.blanc, background: appGradientWide }}>
-      {/* The photo: behind the whole band on desktop (fading into navy on the left and at the bottom); the top 240 px on phones. */}
+      {/* The photo: behind the whole band on desktop (fading into navy on the left and at the bottom); on phones the top 300 px,
+          dissolving into the gradient (2026-12-04) so the logo and the name sit where the photo fades, with no hard edge. */}
       {photo && (
-        <Box aria-hidden sx={{ position: "absolute", zIndex: -1, inset: { xs: "0 0 auto 0", md: 0 }, height: { xs: 260, md: "auto" } }}>
+        <Box aria-hidden sx={{ position: "absolute", zIndex: -1, inset: { xs: "0 0 auto 0", md: 0 }, height: { xs: 300, md: "auto" }, maskImage: { xs: "linear-gradient(#000 45%, transparent 100%)", md: "none" }, WebkitMaskImage: { xs: "linear-gradient(#000 45%, transparent 100%)", md: "none" } }}>
           <Image src={photo} alt="" fill priority sizes="100vw" style={{ objectFit: "cover", objectPosition: "60% center" }} />
           <Box sx={{
             position: "absolute", inset: 0,
             background: {
-              xs: "linear-gradient(rgba(4,27,68,0.05) 30%, rgba(4,27,68,0.55) 75%, #062352 100%)",
+              xs: "linear-gradient(rgba(4,27,68,0) 35%, rgba(4,27,68,0.5) 100%)",
               md: "linear-gradient(90deg, rgba(4,27,68,0.92) 0%, rgba(4,27,68,0.78) 32%, rgba(4,27,68,0.35) 62%, rgba(4,27,68,0.15) 100%), linear-gradient(rgba(4,27,68,0) 45%, rgba(4,27,68,0.75) 100%)",
             },
           }} />
         </Box>
       )}
 
-      <Box sx={{ ...contentColumnSx, position: "relative", px: { xs: 2, md: 3 }, pt: { xs: photo ? "150px" : 4, md: 7 }, pb: { xs: 3, md: 4.5 }, minHeight: { md: photo ? 460 : 0 }, display: "flex", flexDirection: "column", justifyContent: "flex-end", gap: { xs: 2.5, md: 3.5 } }}>
+      <Box sx={{ ...contentColumnSx, position: "relative", px: { xs: 2, md: 3 }, pt: { xs: photo ? "230px" : 4, md: 7 }, pb: { xs: 3, md: 4.5 }, minHeight: { md: photo ? 460 : 0 }, display: "flex", flexDirection: "column", justifyContent: "flex-end", gap: { xs: 2.5, md: 3.5 } }}>
         {/* The company: the logo, the name and the sector; the two buttons on the right (under it on phones). */}
         <Box sx={{ display: "flex", flexDirection: { xs: "column", md: "row" }, alignItems: { xs: "stretch", md: "flex-end" }, justifyContent: "space-between", gap: { xs: 2, md: 4 } }}>
           <Box sx={{ display: "flex", alignItems: "center", gap: { xs: 1.75, md: 2.5 }, minWidth: 0 }}>
