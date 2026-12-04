@@ -6,13 +6,14 @@ import Collapse from "@mui/material/Collapse";
 import ChevronRight from "@mui/icons-material/ChevronRight";
 import DirectionsOutlined from "@mui/icons-material/DirectionsOutlined";
 import ExpandMore from "@mui/icons-material/ExpandMore";
-import PhoneOutlined from "@mui/icons-material/PhoneOutlined";
+import ChatBubbleOutlineRounded from "@mui/icons-material/ChatBubbleOutlineRounded";
 import PlaceOutlined from "@mui/icons-material/PlaceOutlined";
 import { useTranslations } from "next-intl";
 import { useId, useState } from "react";
 import type { Agency } from "@/data/types";
 import { tokens } from "@/theme/theme";
 import { CtaButton } from "@/variants/finale-blanc/components/ui/CtaButton";
+import { ContactSheet } from "./ContactSheet";
 import { HoursDetails, HoursSheet } from "./HoursSheet";
 import { OpenStatus } from "./OpenStatus";
 
@@ -82,7 +83,7 @@ export function OpeningHours({ agency, inline = false }: { agency: Agency; inlin
   );
 }
 
-/** Address (not a link: Itinéraire opens the map), Horaires, Appeler, Itinéraire: the lines of Notre agence. */
+/** Address (not a link: Itinéraire opens the map), Horaires, Contacter l’agence, Itinéraire: the lines of Notre agence. */
 export function AgencyInfoLines({ agency, inlineHours = false }: { agency: Agency; inlineHours?: boolean }) {
   return (
     <>
@@ -95,13 +96,19 @@ export function AgencyInfoLines({ agency, inlineHours = false }: { agency: Agenc
   );
 }
 
-/** Appeler and Itinéraire as two outlined buttons side by side, under the lines (2026-12-03, option E). */
+/**
+ * Contacter l’agence and Itinéraire as two outlined buttons side by side, under the lines (2026-12-03, option E).
+ * 2026-12-04 (JF’s review): « Appeler » became « Contacter l’agence »: it opens that agency’s Contacter sheet (call, e-mail,
+ * WhatsApp, its networks) instead of dialling straight away. Phones: one under the other (the label needs the width).
+ */
 export function AgencyActionButtons({ agency }: { agency: Agency }) {
+  const [contactOpen, setContactOpen] = useState(false);
   return (
-    <Box sx={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 1, mt: 1.5 }}>
-      <CtaButton variant="secondary" icon={null} href={`tel:${agency.phone.replace(/\s/g, "")}`} aria-label={`Appeler ${agency.name} au ${agency.phone}`} startIcon={<PhoneOutlined />} sx={{ gap: 0.25 }}>
-        Appeler
+    <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", sm: "1fr 1fr" }, gap: 1, mt: 1.5 }}>
+      <CtaButton variant="secondary" icon={null} onClick={() => setContactOpen(true)} aria-haspopup="dialog" startIcon={<ChatBubbleOutlineRounded />} sx={{ gap: 0.25, whiteSpace: "nowrap" }}>
+        Contacter l’agence
       </CtaButton>
+      <ContactSheet agency={agency} open={contactOpen} onClose={() => setContactOpen(false)} />
       <CtaButton variant="secondary" icon={null} href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(agency.address)}`} target="_blank" rel="noopener" aria-label={`Itinéraire vers ${agency.name} (Google Maps)`} startIcon={<DirectionsOutlined />} sx={{ gap: 0.25 }}>
         Itinéraire
       </CtaButton>
