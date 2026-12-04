@@ -200,8 +200,9 @@ export function HeroBand() {
           </Box>
         )}
 
-        {/* A thin line, then the info lines and, on desktop, the buttons on the right. */}
-        <Box sx={{ pt: { xs: 2, md: 2.5 }, borderTop: "1px solid rgba(255,255,255,0.22)", display: "flex", flexDirection: { xs: "column", md: "row" }, alignItems: { xs: "stretch", md: "center" }, gap: { xs: 2, md: 4 } }}>
+        {/* The info lines and, on desktop, the buttons on the right. 2026-12-04: no line above them any more (the score card already
+            separates them from the name). */}
+        <Box sx={{ display: "flex", flexDirection: { xs: "column", md: "row" }, alignItems: { xs: "stretch", md: "center" }, gap: { xs: 2, md: 4 } }}>
           <Box sx={{ minWidth: 0, display: "grid", gridTemplateColumns: { xs: "minmax(0, 1fr)", md: "repeat(2, minmax(0, max-content))" }, columnGap: 4, rowGap: 1.25 }}>
             {/* A group has no hours of its own (each agency has its own). */}
             {!useCase?.group && (
