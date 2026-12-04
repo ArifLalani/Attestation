@@ -145,7 +145,7 @@ export function HeroBand() {
         </Box>
       )}
 
-      <Box sx={{ ...contentColumnSx, position: "relative", px: { xs: 2, md: 3 }, pt: { xs: photo ? "230px" : 4, md: 7 }, pb: { xs: 3, md: 4.5 }, minHeight: { md: photo ? 460 : 0 }, display: "flex", flexDirection: "column", justifyContent: "flex-end", gap: { xs: 2.5, md: 3.5 } }}>
+      <Box sx={{ ...contentColumnSx, position: "relative", px: { xs: 2, md: 3 }, pt: { xs: "230px", md: 7 }, pb: { xs: 3, md: 4.5 }, minHeight: { md: 460 }, display: "flex", flexDirection: "column", justifyContent: "flex-end", gap: { xs: 2.5, md: 3.5 } }}>
         {/* The company: the logo, the name and the sector; the two buttons on the right (under it on phones). */}
         <Box sx={{ display: "flex", flexDirection: { xs: "column", md: "row" }, alignItems: { xs: "stretch", md: "flex-end" }, justifyContent: "space-between", gap: { xs: 2, md: 4 } }}>
           <Box sx={{ display: "flex", alignItems: "center", gap: { xs: 1.75, md: 2.5 }, minWidth: 0 }}>
