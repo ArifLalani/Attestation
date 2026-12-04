@@ -25,19 +25,18 @@ import { buildCase, CaseProvider } from "@/variants/finale-blanc/cases";
 
 /**
  * Version blanche (2026-12-03): the page on white, without cards. Each block of a section loses its card (background, shadow,
- * corners and side padding) and is set apart by generous spacing and a thin line above it; the section titles (eyebrow and
+ * corners and side padding) and is set apart by generous spacing (2026-12-04: no line between them); the section titles (eyebrow and
  * heading) are the only markers. The hero is a band across the whole width, above the column.
  */
 const flatSx = {
   "& #synthese > *, & #avis > *, & #agences > *, & #qualite > *": {
     bgcolor: "transparent !important", boxShadow: "none !important", borderRadius: "0 !important",
     px: "0 !important", pt: { xs: "32px !important", md: "56px !important" }, pb: "0 !important",
-    borderTop: `1px solid ${tokens.grisMoyen1}`,
   },
-  // « Vous êtes une entreprise ? »: a banner, it keeps its corners; the space and the line go above it, outside.
-  "& #qualite > section[aria-labelledby='business-pitch-title']": { borderRadius: "20px !important", pt: "0 !important", borderTop: "none", mt: { xs: 1, md: 2 } },
-  // The first block under the hero needs no line.
-  "& #synthese > *:first-of-type": { borderTop: "none", pt: { xs: "24px !important", md: "40px !important" } },
+  // « Vous êtes une entreprise ? »: a banner, it keeps its corners; the space goes above it, outside.
+  "& #qualite > section[aria-labelledby='business-pitch-title']": { borderRadius: "20px !important", pt: "0 !important", mt: { xs: 1, md: 2 } },
+  // The first block under the hero: less space.
+  "& #synthese > *:first-of-type": { pt: { xs: "24px !important", md: "40px !important" } },
 } as const;
 
 const sectionSx = {

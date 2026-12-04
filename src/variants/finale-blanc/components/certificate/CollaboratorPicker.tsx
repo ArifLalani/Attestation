@@ -1,37 +1,44 @@
 "use client";
 
 import Box from "@mui/material/Box";
-import ButtonBase from "@mui/material/ButtonBase";
+import ButtonBase, { type ButtonBaseProps } from "@mui/material/ButtonBase";
 import Typography from "@mui/material/Typography";
 import { useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
-import { RatingChip } from "@/variants/finale-blanc/components/ui/RatingChip";
 import { ResponsiveSheet } from "@/variants/finale-blanc/components/ui/ResponsiveSheet";
 import { StaffAvatar, TeamAvatar, CheckAvatar } from "@/variants/finale-blanc/components/ui/StaffAvatar";
-import { formatCount } from "@/lib/format";
 import { isPublic, reviewsForScore, summarize, type ScoreView } from "@/lib/scoring";
 import { tokens } from "@/theme/theme";
 import { ListSearchBar, type ListSort } from "@/variants/finale-blanc/components/ui/ListToolbar";
 import { useCertificate } from "@/components/certificate/CertificateContext";
+import { CompactRow, compactRowSx } from "@/variants/finale-blanc/components/ui/ListRow";
+import type { Collaborator } from "@/data/types";
 
 type StaffSort = ListSort;
 
 const normalize = (text: string) =>
   text.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 
-const rowSx = (selected: boolean) => ({
-  width: "100%",
-  justifyContent: "flex-start",
-  gap: 1.5,
-  px: 2,
-  py: 1.25,
-  minHeight: 60,
-  textAlign: "left" as const,
-  bgcolor: selected ? tokens.bleu10 : "transparent",
-  "&:hover": { bgcolor: selected ? tokens.bleu10 : tokens.bleu5 },
-  "&.Mui-focusVisible": { outline: `2px solid ${tokens.bleuFonce}`, outlineOffset: -2 },
-});
+const rowSx = compactRowSx;
 
+
+/**
+ * One person in a team list (2026-12-04): the same row in Réputation's picker and in the L'équipe sheet. The 40 px portrait
+ * (a check when chosen), the name, « job · N avis », the score chip; `trailing` adds the chevron where a tap opens the profile.
+ */
+export function CollaboratorRow({ person, count, average, selected = false, trailing, ...button }: {
+  person: Collaborator;
+  count: number;
+  average: number | null;
+  selected?: boolean;
+  trailing?: React.ReactNode;
+} & Omit<ButtonBaseProps, "children">) {
+  const { agency } = useCertificate();
+  return (
+    <CompactRow {...button} picture={<StaffAvatar person={person} size={40} />} name={person.name} detail={person.role} count={count}
+      average={average !== null && isPublic(count, agency.publicThreshold) ? average : null} selected={selected} trailing={trailing} />
+  );
+}
 
 /** The reviews of the chosen activités professionnelles (2026-12-02: Réputation picks the activity first), all of them without one. */
 function useActivityReviews(activities?: string[]) {
@@ -63,7 +70,6 @@ export function useTeamCount(view: ScoreView, activities?: string[]) {
  */
 export function useCollaboratorChooser({ selectedId, onChoose, view, allowAll = true, activities }: { selectedId?: string; onChoose: (id: string | undefined) => void; view: ScoreView; allowAll?: boolean; /** Only the people who do these activities, with their reviews in them. */ activities?: string[] }) {
   const t = useTranslations("Collaborators");
-  const tp = useTranslations("VarianteFinale.picker");
   const { team, agency } = useCertificate();
   const reviews = useActivityReviews(activities);
   const [query, setQuery] = useState("");
@@ -78,8 +84,8 @@ export function useCollaboratorChooser({ selectedId, onChoose, view, allowAll = 
     if (sort === "az") scored.sort(byName);
     else if (sort === "za") scored.sort((a, b) => byName(b, a));
     else scored.sort((a, b) => (sort === "best" ? 1 : -1) * ((b.summary.average ?? 0) - (a.summary.average ?? 0)) || byName(a, b));
-    const needle = normalize(query.trim());
-    return needle ? scored.filter(({ person }) => normalize(person.name).includes(needle)) : scored;
+    const words = normalize(query).split(" ").filter(Boolean);
+    return words.length ? scored.filter(({ person }) => words.every((word) => normalize(`${person.name} ${person.role}`).includes(word))) : scored;
   }, [team, reviews, view, agency.publicThreshold, sort, query, activities?.length]);
 
   const choose = onChoose;
@@ -105,20 +111,11 @@ export function useCollaboratorChooser({ selectedId, onChoose, view, allowAll = 
         const selected = person.id === selectedId;
         return (
           <li key={person.id}>
-            <ButtonBase role="option" aria-selected={selected} onClick={() => {
+            <CollaboratorRow role="option" aria-selected={selected} person={person} count={summary.count} average={summary.average} selected={selected} onClick={() => {
               // The person already chosen (2026-11-30): their profile opens over the list (the team section listens).
               if (selected && allowAll && window.dispatchEvent(new CustomEvent("open-collaborator", { detail: { id: person.id }, cancelable: true })) === false) return;
               choose(selected && !allowAll ? undefined : person.id);
-            }} sx={rowSx(selected)}>
-              {selected ? <CheckAvatar /> : <StaffAvatar person={person} size={40} />}
-              <Box sx={{ flex: 1, minWidth: 0 }}>
-                <Typography sx={{ fontSize: 16, fontWeight: 600, lineHeight: 1.3, color: tokens.bleuFonce }}>{person.name}</Typography>
-                <Typography sx={{ fontSize: 13, lineHeight: 1.3, color: tokens.gris }}>
-                  {tp("detail", { role: person.role, count: formatCount(summary.count) })}
-                </Typography>
-              </Box>
-              {summary.average !== null && isPublic(summary.count, agency.publicThreshold) && <RatingChip value={summary.average} />}
-            </ButtonBase>
+            }} />
           </li>
         );
       })}
@@ -153,7 +150,7 @@ export function CollaboratorPicker({
   side?: boolean;
   allowAll?: boolean;
   /** Sheet title ("Sélectionner un collaborateur" by default). */
-  title?: string;
+  title?: React.ReactNode;
   /** Only the people who do these activités professionnelles (Réputation, 2026-12-02). */
   activities?: string[];
 }) {

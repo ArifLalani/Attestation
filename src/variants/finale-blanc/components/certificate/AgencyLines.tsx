@@ -12,6 +12,7 @@ import { useTranslations } from "next-intl";
 import { useId, useState } from "react";
 import type { Agency } from "@/data/types";
 import { tokens } from "@/theme/theme";
+import { CtaButton } from "@/variants/finale-blanc/components/ui/CtaButton";
 import { HoursDetails, HoursSheet } from "./HoursSheet";
 import { OpenStatus } from "./OpenStatus";
 
@@ -26,14 +27,13 @@ export const infoLineSx = {
   alignItems: "center",
   justifyContent: "flex-start",
   gap: 1.25,
-  py: 1.5,
+  py: 0.75,
   textAlign: "left",
   fontFamily: "inherit",
   fontSize: 15,
   lineHeight: 1.35,
   color: tokens.gris,
   textDecoration: "none",
-  borderTop: `1px solid ${tokens.grisMoyen1}`,
   "& .line-label": { flex: 1, minWidth: 0, overflowWrap: "anywhere" },
   "& .line-icon": { fontSize: 20, flexShrink: 0, color: tokens.bleuFonce },
   "& .line-chevron": { flexShrink: 0, fontSize: 18, color: "#456379", transition: "transform 150ms ease" },
@@ -91,16 +91,20 @@ export function AgencyInfoLines({ agency, inlineHours = false }: { agency: Agenc
         <Box component="span" className="line-label" sx={{ textDecoration: "none !important" }}>{agency.address.replace(/, France$/, "")}</Box>
       </Box>
       <OpeningHours key={`hours-${agency.id}`} agency={agency} inline={inlineHours} />
-      <ButtonBase component="a" href={`tel:${agency.phone.replace(/\s/g, "")}`} sx={infoLineSx}>
-        <PhoneOutlined aria-hidden className="line-icon" />
-        <Box component="span" className="line-label">Appeler<Box component="span" className="line-detail"> · {agency.phone}</Box></Box>
-        <LineChevron />
-      </ButtonBase>
-      <ButtonBase component="a" href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(agency.address)}`} target="_blank" rel="noopener" sx={infoLineSx}>
-        <DirectionsOutlined aria-hidden className="line-icon" />
-        <Box component="span" className="line-label">Itinéraire<Box component="span" className="line-detail"> · Google Maps</Box></Box>
-        <LineChevron />
-      </ButtonBase>
     </>
+  );
+}
+
+/** Appeler and Itinéraire as two outlined buttons side by side, under the lines (2026-12-03, option E). */
+export function AgencyActionButtons({ agency }: { agency: Agency }) {
+  return (
+    <Box sx={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 1, mt: 1.5 }}>
+      <CtaButton variant="secondary" icon={null} href={`tel:${agency.phone.replace(/\s/g, "")}`} aria-label={`Appeler ${agency.name} au ${agency.phone}`} startIcon={<PhoneOutlined />} sx={{ gap: 0.25 }}>
+        Appeler
+      </CtaButton>
+      <CtaButton variant="secondary" icon={null} href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(agency.address)}`} target="_blank" rel="noopener" aria-label={`Itinéraire vers ${agency.name} (Google Maps)`} startIcon={<DirectionsOutlined />} sx={{ gap: 0.25 }}>
+        Itinéraire
+      </CtaButton>
+    </Box>
   );
 }

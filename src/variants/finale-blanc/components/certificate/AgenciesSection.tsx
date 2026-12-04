@@ -13,7 +13,7 @@ import { formatCount, formatScore } from "@/lib/format";
 import { isPublic, summarize } from "@/lib/scoring";
 import { tokens } from "@/theme/theme";
 import { emptyFilters, useCertificate } from "@/components/certificate/CertificateContext";
-import { AgencyInfoLines, LineChevron, infoLineSx } from "./AgencyLines";
+import { AgencyActionButtons, AgencyInfoLines, LineChevron, infoLineSx } from "./AgencyLines";
 import { CardTitle } from "./ReputationCard";
 import { useCaseData } from "@/variants/finale-blanc/cases";
 import { GroupAgencies } from "./GroupAgencies";
@@ -128,6 +128,9 @@ function LocationAgencies() {
               <LineChevron />
             </ButtonBase>
           )}
+
+          {/* Appeler and Itinéraire as two buttons under the lines (2026-12-03, option E). */}
+          <AgencyActionButtons agency={selected} />
 
           {/* Another pin is chosen (option A, 2026-12-02): the way back closes the list, full width, on every screen size.
               On desktop it sits at the foot of the column, level with the bottom of the map. */}

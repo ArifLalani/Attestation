@@ -20,7 +20,8 @@ import { ActivityPicker } from "./ActivityPicker";
 import { activitiesWithReviews, activityLabel } from "@/data/activities";
 import { withCollaborator } from "@/lib/reviewFilters";
 import { DefinitionsSheet } from "./DefinitionsSheet";
-import { useCaseData } from "@/variants/finale-blanc/cases";
+import { useCaseData, placeLabel } from "@/variants/finale-blanc/cases";
+import { SheetTitle } from "@/variants/finale-blanc/components/ui/ListToolbar";
 
 const cardSx = {
   bgcolor: tokens.blanc,
@@ -265,7 +266,7 @@ export function ReputationCard({ agencyOpen, onOpenAgencies }: { agencyOpen: boo
             opensSide
           />}
           {showPerson && <PickerField
-            label="Collaborateur"
+            label="Données affichées pour"
             person={person}
             avatar={Boolean(person)}
             emptyText={`${t("wholeTeam")} (${teamCount})`}
@@ -319,7 +320,7 @@ export function ReputationCard({ agencyOpen, onOpenAgencies }: { agencyOpen: boo
           <>
             <Box sx={{ display: "flex", flexDirection: "column", gap: 1.5, minWidth: 0 }}>
               {/* No visible title: the star rows speak for themselves; screen readers still hear "Répartition des notes". */}
-              <Box component="ul" aria-label={tf("distribution")} sx={{ listStyle: "none", m: 0, p: 0, flex: { md: 1 }, display: "flex", flexDirection: "column", justifyContent: "space-around", gap: 1 }}>
+              <Box component="ul" aria-label={tf("distribution")} sx={{ listStyle: "none", m: 0, p: 0, flex: { md: 1 }, display: "flex", flexDirection: "column", justifyContent: "center", gap: 0.25 }}>
                 {([5, 4, 3, 2, 1] as StarBucket[]).map((stars) => {
                   const count = summary.buckets[stars];
                   // Each note's share of all the reviews of the view, under its count.
@@ -331,32 +332,34 @@ export function ReputationCard({ agencyOpen, onOpenAgencies }: { agencyOpen: boo
                       <ButtonBase
                         onClick={() => openBucket(stars)}
                         aria-label={t("bucketLabel", { stars, count: formatCount(count) })}
-                        sx={{ width: "100%", minHeight: 44, gap: 1.25, px: 0.5, mx: -0.5, borderRadius: "8px", "&:hover": { bgcolor: tokens.grisClair1 }, "&:hover .bucket-count": { textDecoration: "underline" } }}
+                        sx={{ width: "100%", minHeight: 40, gap: 1.25, px: 0.5, mx: -0.5, borderRadius: "8px", "&:hover": { bgcolor: tokens.grisClair1 }, "&:hover .bucket-count": { textDecoration: "underline" } }}
                       >
                         <Box sx={{ display: "flex", alignItems: "center", fontWeight: 600, lineHeight: "normal", whiteSpace: "nowrap" }}>
                           <Box component="span" sx={{ fontSize: 15, fontWeight: 700, color: tokens.bleuFonce }}>{stars}</Box>
                           <Box component="span" sx={{ fontSize: 17, color: tokens.jaune600 }}>★</Box>
                         </Box>
-                        <Box sx={{ flex: 1, minWidth: 0, height: 14, borderRadius: "7px", bgcolor: tokens.grisMoyen1, overflow: "hidden" }}>
+                        {/* 2026-12-03: the share is written in the bar (white at the end of the fill, or just after a short fill),
+                            so each row is one line: the stars, the bar, the count. */}
+                        <Box sx={{ position: "relative", flex: 1, minWidth: 0, height: 22, borderRadius: "11px", bgcolor: tokens.grisMoyen1, overflow: "hidden", display: "flex", alignItems: "center" }}>
                           <Box
                             sx={{
                               height: "100%",
-                              borderRadius: "7px",
+                              flexShrink: 0,
+                              borderRadius: "11px",
                               bgcolor: accent,
+                              display: "flex", alignItems: "center", justifyContent: "flex-end",
                               // The bar fills to the note's share of all the reviews (74 % = three quarters full).
                               width: `${Math.max(count ? 3 : 0, percent)}%`,
                               transition: "width 500ms cubic-bezier(0.2, 0, 0, 1), background-color 200ms ease",
                             }}
-                          />
+                          >
+                            {percent >= 16 && <Box component="span" sx={{ pr: 1, fontSize: 12, fontWeight: 700, lineHeight: 1, color: tokens.blanc, whiteSpace: "nowrap" }}>{share}&nbsp;%</Box>}
+                          </Box>
+                          {percent < 16 && <Box component="span" sx={{ pl: 0.75, fontSize: 12, fontWeight: 600, lineHeight: 1, color: "#5d7387", whiteSpace: "nowrap" }}>{share}&nbsp;%</Box>}
                         </Box>
-                        <Box component="span" sx={{ width: 56, flexShrink: 0, display: "flex", flexDirection: "column", alignItems: "flex-end", lineHeight: 1.15 }}>
-                          <Typography className="bucket-count" component="span" sx={{ fontSize: 15, fontWeight: 700, lineHeight: "inherit", color: tokens.bleuFonce }}>
-                            {formatCount(count)}
-                          </Typography>
-                          <Typography component="span" sx={{ fontSize: 12, fontWeight: 500, lineHeight: "inherit", color: "#5d7387" }}>
-                            {share}&nbsp;%
-                          </Typography>
-                        </Box>
+                        <Typography className="bucket-count" component="span" sx={{ width: 52, flexShrink: 0, textAlign: "right", fontSize: 15, fontWeight: 700, lineHeight: 1.2, color: tokens.bleuFonce, whiteSpace: "nowrap" }}>
+                          {formatCount(count)}
+                        </Typography>
                         <FigmaIcon name="chevron-right" />
                       </ButtonBase>
                     </li>
@@ -404,6 +407,8 @@ export function ReputationCard({ agencyOpen, onOpenAgencies }: { agencyOpen: boo
         onSelect={(id) => setFilters(withCollaborator(filters, id, agency, reviews))}
         view={scoreView}
         activities={activityIds}
+        // 2026-12-04: the same sheet as « Voir toute l’équipe », with its title; only the tap differs (here it chooses).
+        title={<SheetTitle title="L’équipe" of={placeLabel(agency, Boolean(useCase?.group))} />}
       />
       <ActivityPicker open={activityOpen} onClose={() => setActivityOpen(false)} selectedId={scoreActivityId} onSelect={setScoreActivity} view={scoreView} reviews={reviews} />
       <DefinitionsSheet open={learnMoreOpen} onClose={() => setLearnMoreOpen(false)} initial={scoreView} view={scoreView} />
