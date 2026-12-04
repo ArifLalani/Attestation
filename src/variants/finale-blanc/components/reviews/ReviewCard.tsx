@@ -3,7 +3,6 @@
 import Box from "@mui/material/Box";
 import ButtonBase from "@mui/material/ButtonBase";
 import Rating from "@mui/material/Rating";
-import Snackbar from "@mui/material/Snackbar";
 import Typography from "@mui/material/Typography";
 import Collapse from "@mui/material/Collapse";
 import useMediaQuery from "@mui/material/useMediaQuery";
@@ -411,43 +410,14 @@ const quietActionSx = {
 } as const;
 
 /**
- * Shares one review (2026-12-04) with the device's own share menu (phones, and desktop browsers that have one: Edge, Chrome,
- * Safari): who wrote it, the score, the start of the text and the link to the page's reviews. Elsewhere the same text and
- * link are copied, and a message says so.
- */
-function useShareReview(review: Review) {
-  const { agency } = useCertificate();
-  const [copied, setCopied] = useState(false);
-  const share = async () => {
-    const url = `${window.location.origin}${window.location.pathname}#avis`;
-    const comment = review.comment ? (review.comment.length > 200 ? `${review.comment.slice(0, 197).trimEnd()}…` : review.comment) : "";
-    const title = `Avis de ${review.authorName} sur ${agency.name}`;
-    const text = `${title} : ${formatScore(review.rating)}/5${comment ? ` — « ${comment} »` : ""}`;
-    if (navigator.share) {
-      try {
-        await navigator.share({ title, text, url });
-      } catch {
-        // Cancelled by the visitor.
-      }
-      return;
-    }
-    await navigator.clipboard?.writeText(`${text}
-${url}`);
-    setCopied(true);
-  };
-  const message = <Snackbar open={copied} autoHideDuration={2500} onClose={() => setCopied(false)} message="Lien de l’avis copié" anchorOrigin={{ vertical: "bottom", horizontal: "center" }} />;
-  return { share, message };
-}
-
-/**
- * Utile (n) and Partager, labelled; they never wrap (phones: icons and the number). Signaler only where the review's details
- * are open (2026-12-04): the details sheet's foot, or the card once Détails has opened in it. On very narrow cards the words go.
+ * Utile (n), labelled; it never wraps (phones: the icon and the number). Signaler only where the review's details are open
+ * (2026-12-04): the details sheet's foot, or the card once Détails has opened in it. No Partager: a single review has no
+ * address of its own yet, so it could only share the page. On very narrow cards the words go.
  */
 function ReviewActions({ review, onReport, report = false, children }: { review: Review; onReport: (review: Review) => void; /** Signaler too (the details are open). */ report?: boolean; children?: React.ReactNode }) {
   const t = useTranslations("Reviews");
   const { voted, toggle } = useUsefulVote(review.id);
   const usefulCount = review.usefulCount + (voted ? 1 : 0);
-  const { share, message } = useShareReview(review);
   return (
     <Box sx={{ display: "flex", alignItems: "center", gap: 0.5, mx: -1, minWidth: 0 }}>
       <ButtonBase onClick={toggle} aria-pressed={voted} aria-label={t("usefulAria", { count: formatCount(usefulCount) })} sx={{ ...quietActionSx, color: voted ? tokens.bleu600 : tokens.bleuFonce }}>
@@ -456,10 +426,6 @@ function ReviewActions({ review, onReport, report = false, children }: { review:
         <Box component="span" sx={{ display: { xs: "none", sm: "inline" } }}>{t("useful")}</Box>
         <Box component="span" sx={{ fontVariantNumeric: "tabular-nums" }}>{formatCount(usefulCount)}</Box>
       </ButtonBase>
-      <ButtonBase onClick={share} aria-label={`Partager l’avis de ${review.authorName}`} sx={quietActionSx}>
-        <FigmaIcon name="share" size={18} />
-        <Box component="span" className="report-label" sx={{ display: { xs: "none", sm: "inline" } }}>Partager</Box>
-      </ButtonBase>
       {report && (
         <ButtonBase onClick={() => onReport(review)} aria-label={t("report")} sx={quietActionSx}>
           <FlagOutlined />
@@ -467,7 +433,6 @@ function ReviewActions({ review, onReport, report = false, children }: { review:
         </ButtonBase>
       )}
       {children}
-      {message}
     </Box>
   );
 }
@@ -524,7 +489,7 @@ export function ReviewDetailsContent({ review }: { review: Review }) {
   );
 }
 
-/** Utile, Partager and Signaler pinned at the foot of a review’s details page. */
+/** Utile and Signaler pinned at the foot of a review’s details page. */
 export function ReviewDetailsFooter({ review, onReport }: { review: Review; onReport: (review: Review) => void }) {
   return (
     <Box sx={{ px: 2, py: 1, borderTop: `1px solid ${tokens.grisMoyen1}`, flexShrink: 0, pb: "max(8px, env(safe-area-inset-bottom))" }}>
@@ -535,7 +500,7 @@ export function ReviewDetailsFooter({ review, onReport }: { review: Review; onRe
 
 /**
  * One review: the reviewer (full width), the stars with the Contrôlé chip, where it comes from, the text and #tags;
- * then Utile, Partager and Détails (Signaler in the details). Détails opens the review’s details in a bottom sheet (phones) or a side sheet (desktop);
+ * then Utile and Détails (Signaler in the details). Détails opens the review’s details in a bottom sheet (phones) or a side sheet (desktop);
  * inside another panel (a team profile), `onOpenDetails` lets that panel show them as its second page, with a back arrow.
  */
 export function ReviewCard({ review, onReport, framed = true, outlined = false, onOpenDetails, detailsBackLabel, inlineDetails = false }: { review: Review; onReport: (review: Review) => void; framed?: boolean; outlined?: boolean; onOpenDetails?: (review: Review) => void; /** Opened from another panel: a back arrow instead of the close button. */ detailsBackLabel?: string; /** Desktop: Détails opens under the review, in the card (Tous les avis, 2026-12-02). */ inlineDetails?: boolean }) {
@@ -648,7 +613,7 @@ export function ReviewCard({ review, onReport, framed = true, outlined = false, 
         </Collapse>
       )}
 
-      {/* Actions under a thin rule: Utile and Partager on the left (Signaler too once the details are open in the card), Détails on the right. */}
+      {/* Actions under a thin rule: Utile on the left (Signaler too once the details are open in the card), Détails on the right. */}
       <Box sx={{ borderTop: `1px solid ${tokens.grisMoyen1}`, pt: 0.75, mt: 0.25 }}>
         <ReviewActions review={review} onReport={onReport} report={inline && expanded}>
           <ButtonBase
