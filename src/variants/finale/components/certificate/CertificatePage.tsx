@@ -39,6 +39,12 @@ function OpenFromLink() {
   const { setFilters, setScoreView } = useCertificate();
   useEffect(() => {
     const hash = window.location.hash;
+    // 2026-12-04: #collaborateur-<id> (a person in an agency's sheet on the group page) opens that person's profile here.
+    if (hash.startsWith("#collaborateur-")) {
+      const id = decodeURIComponent(hash.slice("#collaborateur-".length));
+      const timer = window.setTimeout(() => window.dispatchEvent(new CustomEvent("open-collaborator", { detail: { id }, cancelable: true })), 300);
+      return () => window.clearTimeout(timer);
+    }
     if (hash !== "#avis" && hash !== "#avis-controles") return;
     if (hash === "#avis-controles") {
       setFilters({ ...emptyFilters, type: "controle" });

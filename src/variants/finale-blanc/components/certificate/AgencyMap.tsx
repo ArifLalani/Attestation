@@ -34,7 +34,7 @@ const gestureHelp = {
   "CooperativeGesturesHandler.MobileHelpText": "Utilisez deux doigts pour déplacer la carte",
 };
 
-export default function AgencyMap({ agencies, selectedId, onSelect, scores, letters = true, cluster = false, focusFirst = false }: {
+export default function AgencyMap({ agencies, selectedId, onSelect, scores, letters = true, cluster = false, focusFirst = false, focusZoom = FOCUS_ZOOM, controls = true }: {
   agencies: Agency[];
   selectedId: string;
   onSelect: (id: string) => void;
@@ -45,6 +45,10 @@ export default function AgencyMap({ agencies, selectedId, onSelect, scores, lett
   cluster?: boolean;
   /** An agency's page (2026-12-02): opens zoomed in on the first agency (this page's); the others are found by zooming out. */
   focusFirst?: boolean;
+  /** How close `focusFirst` opens (2026-12-04: an agency's sheet on a group page opens at street level). */
+  focusZoom?: number;
+  /** The + / − buttons (none on the small map of an agency's sheet). */
+  controls?: boolean;
 }) {
   // Bumped when the map loads or zooms, so the groups are measured again.
   const [view, setView] = useState(0);
@@ -100,7 +104,7 @@ export default function AgencyMap({ agencies, selectedId, onSelect, scores, lett
   return (
     <Map
       key={attempt} ref={map}
-      initialViewState={focusFirst ? { longitude: agencies[0].geo.lng, latitude: agencies[0].geo.lat, zoom: FOCUS_ZOOM } : { bounds, fitBoundsOptions: { padding: 48, maxZoom: 12 } }}
+      initialViewState={focusFirst ? { longitude: agencies[0].geo.lng, latitude: agencies[0].geo.lat, zoom: focusZoom } : { bounds, fitBoundsOptions: { padding: 48, maxZoom: 12 } }}
       mapStyle="https://tiles.openfreemap.org/styles/positron"
       attributionControl={{ compact: true }}
       style={{ width: "100%", height: "100%" }}
@@ -122,7 +126,7 @@ export default function AgencyMap({ agencies, selectedId, onSelect, scores, lett
         setView((value) => value + 1);
       }}
     >
-      <NavigationControl showCompass={false} position="top-right" />
+      {controls && <NavigationControl showCompass={false} position="top-right" />}
       {groups.map(({ members }) => {
         // A group sits above every pin, the selected one included, so it can always be tapped (it zooms in until they split).
         if (members.length > 1) {

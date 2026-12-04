@@ -21,6 +21,7 @@ import { CompactRow, compactRowSx } from "@/variants/finale/components/ui/ListRo
 import { CheckAvatar } from "@/variants/finale/components/ui/StaffAvatar";
 import { AgencyAvatar } from "./AgencyChooser";
 import { closeAllSheets } from "@/variants/finale/components/ui/sheetStack";
+import { AgencyWhereWho } from "./AgencyWhereWho";
 import { HoursSheet } from "./HoursSheet";
 import { OpenStatus, StatusClock } from "./OpenStatus";
 import { InfoLine, ProfileCard, ProfileLines, ProfileName, RatingSummary, RoundAction } from "./ProfileCard";
@@ -257,7 +258,8 @@ export function GroupAgencies({ listMode, onListModeChange }: { listMode: Agency
           <InfoLine icon={<StatusClock hours={open.hours} size={18} />}><OpenStatus hours={open.hours} split /></InfoLine>
         </ProfileLines>
       </ProfileCard>
-      {/* 2026-12-04 (JF): no reviews here any more: an agency's sheet says where it is and who works there. */}
+      {/* 2026-12-04 (JF, option A): no reviews here any more: where the agency is, what it does and who works there. */}
+      <AgencyWhereWho key={open.id} agency={open} team={isHeadOffice ? [] : datasetFor(open).team} reviews={openReviews} page={page} />
     </Box>
   );
 
