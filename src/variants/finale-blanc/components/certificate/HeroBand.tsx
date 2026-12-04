@@ -21,7 +21,7 @@ import { displayScore, isPublic, reviewsForScore, summarize } from "@/lib/scorin
 import { tokens } from "@/theme/theme";
 import { useCaseData } from "@/variants/finale-blanc/cases";
 import { appGradientWide } from "@/variants/finale-blanc/appGradient";
-import { contourBesidePhotoSx, contourWallpaperSx } from "@/variants/contourWallpaper";
+import { contourWallpaperSx } from "@/variants/contourWallpaper";
 import { CtaButton } from "@/variants/finale-blanc/components/ui/CtaButton";
 import { FigmaIcon } from "@/variants/finale-blanc/components/ui/FigmaIcon";
 import { LogoInitials } from "@/variants/finale-blanc/components/ui/LogoInitials";
@@ -50,9 +50,8 @@ function scrollToId(id: string) {
   target.scrollIntoView({ behavior: reduced ? "instant" : "smooth" });
 }
 
-/** The photo dissolving into the gradient: at the bottom on phones, from the left on desktop. */
+/** On phones the photo dissolves into the gradient at the bottom. */
 const photoMaskPhone = "linear-gradient(#000 45%, transparent 100%)";
-const photoMaskDesktop = "linear-gradient(to right, transparent 0%, rgba(0,0,0,0.55) 18%, rgba(0,0,0,0.9) 34%, #000 48%)";
 
 /** The company logo: 52 px on phones, 72 px on desktop, rounded, on white. */
 const tileSx = { flexShrink: 0, display: "flex", width: { xs: 52, md: 72 }, borderRadius: { xs: "12px", md: "16px" }, overflow: "hidden" } as const;
@@ -136,20 +135,18 @@ export function HeroBand() {
   return (
     <Box component="section" aria-label={agency.name} sx={{ position: "relative", isolation: "isolate", overflow: "hidden", color: tokens.blanc, background: appGradientWide }}>
       {/* The photo. Phones: the top 300 px, dissolving into the gradient (2026-12-04) so the logo and the name sit where it
-          fades. Desktop (2026-12-04): on the right, at most 900 px wide (64 % of the band), the full height, dissolving into the
-          gradient from the left; it never zooms more than that on a big screen, so it shows about as much as on a phone. */}
+          fades. Desktop: behind the whole band, under a navy fade on the left (for the text) and at the
+          bottom, anchored by the agency's coverPosition (La Boîte Immo: near the top, so the roof stays in). */}
       {/* No photo (2026-12-04, option B « Courbes »): fine contour lines from the top right over the gradient. */}
       {!photo && <Box aria-hidden sx={contourWallpaperSx} />}
-      {/* With a photo (desktop): the same lines in the blue part on the left, the photo dissolving into them. */}
-      {photo && <Box aria-hidden sx={contourBesidePhotoSx} />}
       {photo && (
-        <Box aria-hidden sx={{ position: "absolute", zIndex: -1, inset: { xs: "0 0 auto 0", md: "0 0 0 auto" }, width: { xs: "auto", md: "min(900px, 64%)" }, height: { xs: 300, md: "auto" }, maskImage: { xs: photoMaskPhone, md: photoMaskDesktop }, WebkitMaskImage: { xs: photoMaskPhone, md: photoMaskDesktop } }}>
+        <Box aria-hidden sx={{ position: "absolute", zIndex: -1, inset: { xs: "0 0 auto 0", md: 0 }, height: { xs: 300, md: "auto" }, maskImage: { xs: photoMaskPhone, md: "none" }, WebkitMaskImage: { xs: photoMaskPhone, md: "none" } }}>
           <Image src={photo} alt="" fill priority sizes="100vw" style={{ objectFit: "cover", objectPosition: agency.coverPosition ?? "60% center" }} />
           <Box sx={{
             position: "absolute", inset: 0,
             background: {
               xs: "linear-gradient(rgba(4,27,68,0) 35%, rgba(4,27,68,0.5) 100%)",
-              md: "linear-gradient(rgba(4,27,68,0) 40%, rgba(4,27,68,0.7) 100%)",
+              md: "linear-gradient(90deg, rgba(4,27,68,0.92) 0%, rgba(4,27,68,0.78) 32%, rgba(4,27,68,0.35) 62%, rgba(4,27,68,0.15) 100%), linear-gradient(rgba(4,27,68,0) 45%, rgba(4,27,68,0.75) 100%)",
             },
           }} />
         </Box>

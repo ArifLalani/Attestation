@@ -40,9 +40,9 @@ const base = {
     instagram: "https://www.instagram.com",
     x: "https://x.com",
   },
-  // 2026-12-04: the head office, the whole team on the balconies; anchored near the top so the roof stays in the band.
-  coverPhoto: "/images/la-boite-immo-siege.jpg",
-  coverPosition: "center 12%",
+  // 2026-12-04: the head office, the whole team on the balconies; anchored a quarter down: the roof and both balconies in the band.
+  coverPhoto: "/images/la-boite-immo-siege-hd.jpg",
+  coverPosition: "center 25%",
   logo: "/images/logo-lbi.png",
   memberSince: "mars 2022",
   publicThreshold: 5,
