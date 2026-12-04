@@ -103,7 +103,7 @@ export function StarLabel({ prefix }: { prefix: string }) {
   return (
     <>
       {prefix}
-      <Box component="span" sx={{ color: tokens.jaune600 }}>
+      <Box component="span" sx={{ color: tokens.rating }}>
         ★
       </Box>
     </>

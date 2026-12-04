@@ -343,7 +343,7 @@ export function ReputationCard({ agencyOpen, onOpenAgencies }: { agencyOpen: boo
                       >
                         <Box sx={{ display: "flex", alignItems: "center", fontWeight: 600, lineHeight: "normal", whiteSpace: "nowrap" }}>
                           <Box component="span" sx={{ fontSize: 15, fontWeight: 700, color: tokens.bleuFonce }}>{stars}</Box>
-                          <Box component="span" sx={{ fontSize: 17, color: tokens.jaune600 }}>★</Box>
+                          <Box component="span" sx={{ fontSize: 17, color: tokens.rating }}>★</Box>
                         </Box>
                         {/* 2026-12-03: the share is written in the bar (white at the end of the fill, or just after a short fill),
                             so each row is one line: the stars, the bar, the count. */}
@@ -353,14 +353,15 @@ export function ReputationCard({ agencyOpen, onOpenAgencies }: { agencyOpen: boo
                               height: "100%",
                               flexShrink: 0,
                               borderRadius: "11px",
-                              bgcolor: accent,
+                              // 2026-12-04: Tous les avis in the stars' yellow (Avis Contrôlés keeps its green).
+                              bgcolor: controle ? accent : tokens.rating,
                               display: "flex", alignItems: "center", justifyContent: "flex-end",
                               // The bar fills to the note's share of all the reviews (74 % = three quarters full).
                               width: `${Math.max(count ? 3 : 0, percent)}%`,
                               transition: "width 500ms cubic-bezier(0.2, 0, 0, 1), background-color 200ms ease",
                             }}
                           >
-                            {percent >= 16 && <Box component="span" sx={{ pr: 1, fontSize: 12, fontWeight: 700, lineHeight: 1, color: tokens.blanc, whiteSpace: "nowrap" }}>{share}&nbsp;%</Box>}
+                            {percent >= 16 && <Box component="span" sx={{ pr: 1, fontSize: 12, fontWeight: 700, lineHeight: 1, color: controle ? tokens.blanc : tokens.bleuFonce, whiteSpace: "nowrap" }}>{share}&nbsp;%</Box>}
                           </Box>
                           {percent < 16 && <Box component="span" sx={{ pl: 0.75, fontSize: 12, fontWeight: 600, lineHeight: 1, color: "#5d7387", whiteSpace: "nowrap" }}>{share}&nbsp;%</Box>}
                         </Box>
