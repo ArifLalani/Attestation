@@ -148,7 +148,7 @@ export function HeroBand() {
       <Box sx={{ ...contentColumnSx, position: "relative", px: { xs: 2, md: 3 }, pt: { xs: "230px", md: 7 }, pb: { xs: 3, md: 4.5 }, minHeight: { md: 460 }, display: "flex", flexDirection: "column", justifyContent: "flex-end", gap: { xs: 2.5, md: 3.5 } }}>
         {/* The company: the logo, the name and the sector; the two buttons on the right (under it on phones). */}
         <Box sx={{ display: "flex", flexDirection: { xs: "column", md: "row" }, alignItems: { xs: "stretch", md: "flex-end" }, justifyContent: "space-between", gap: { xs: 2, md: 4 } }}>
-          <Box sx={{ display: "flex", alignItems: "center", gap: { xs: 1.75, md: 2.5 }, minWidth: 0 }}>
+          <Box sx={{ display: "flex", alignItems: "flex-start", gap: { xs: 1.75, md: 2.5 }, minWidth: 0 }}>{/* The logo level with the top of the name, also when a long name wraps (2026-12-04). */}
             <Box sx={{ ...tileSx, height: { xs: 52, md: 72 }, bgcolor: tokens.blanc, display: "grid", placeItems: "center", boxShadow: "0 8px 24px rgba(0,0,0,0.25)" }}>{logo}</Box>
             <Box sx={{ minWidth: 0 }}>
               <Box sx={{ display: "flex", alignItems: "center", gap: 0.5 }}>
