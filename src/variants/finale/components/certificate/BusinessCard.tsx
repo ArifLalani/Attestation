@@ -26,23 +26,13 @@ import { appGradientTall, appGradientWide } from "@/variants/finale/appGradient"
 import { OpenStatus } from "./OpenStatus";
 import { useRelativeDate } from "@/variants/finale/components/reviews/ReviewCard";
 import { useNoPhotoPreview } from "@/variants/presentation";
+import { contourWallpaperSx } from "@/variants/contourWallpaper";
 import { AgencySheet } from "./ActionWidget";
 import { LogoInitials } from "@/variants/finale/components/ui/LogoInitials";
-import { useCaseData, type SectorId } from "@/variants/finale/cases";
-import DirectionsCarOutlined from "@mui/icons-material/DirectionsCarOutlined";
+import { useCaseData } from "@/variants/finale/cases";
 import { categoryLabel } from "@/data/activities";
-import HandshakeOutlined from "@mui/icons-material/HandshakeOutlined";
-import HomeWorkOutlined from "@mui/icons-material/HomeWorkOutlined";
-import ShieldOutlined from "@mui/icons-material/ShieldOutlined";
 
 /** Case 4: without a photo, a neutral sign of the trade over the « Aurore » background (never a real-estate image for another sector). */
-const sectorGlyph: Record<SectorId, typeof HomeWorkOutlined | null> = {
-  immobilier: null,
-  assurance: ShieldOutlined,
-  "auto-ecole": DirectionsCarOutlined,
-  services: HandshakeOutlined,
-};
-
 export const cardSx = {
   bgcolor: tokens.blanc,
   borderRadius: "20px",
@@ -52,11 +42,7 @@ export const cardSx = {
 /** Secondary text on the frosted sign: full navy, as in the Figma (1742:88885), so it reads over the blurred photo. */
 const glassMuted = tokens.bleuFonce;
 
-/** The hero without a photo (option C2, « Aurore »): the blue → green gradient with a light sweep and a glow at the top. */
-const auroraBackground =
-  "linear-gradient(112deg, transparent 28%, rgba(255,255,255,0.13) 42%, rgba(255,255,255,0.04) 50%, transparent 62%), radial-gradient(60% 55% at 72% 0%, rgba(255,255,255,0.22), transparent 70%), linear-gradient(125deg, #041b44 0%, #08306b 34%, #0b5a86 62%, #1a8f8c 84%, #3fb59f 100%)";
-/** A fine sparkle grain over the lights. */
-const sparkles = `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120">${Array.from({ length: 60 }, (_, i) => `<circle cx="${(i * 37) % 120}" cy="${(i * 53) % 120}" r=".7" fill="rgba(255,255,255,.25)"/>`).join("")}</svg>`)}")`;
+
 
 /** www.la-boite-immo.com → la-boite-immo.com, for the website line on desktop. */
 const websiteHost = (url: string) => {
@@ -124,7 +110,6 @@ export function BusinessCard() {
   const { sector, useCase } = useCaseData();
   // No reviews yet (Case 7): « Nouvel adhérent » instead of the score.
   const noReviews = reviews.length === 0;
-  const Glyph = sectorGlyph[sector.id];
   const [copied, setCopied] = useState(false);
   const [nameOpen, setNameOpen] = useState(false);
   const nameRef = useRef<HTMLHeadingElement>(null);
@@ -257,17 +242,11 @@ export function BusinessCard() {
         p: { xs: 1.5, sm: 2, md: 3 },
         columnGap: 4,
         // Desktop (2026-11-30, option 4): the card sits on the app’s navy gradient, the photo starts at its right edge.
-        background: noPhoto ? auroraBackground : { xs: appGradientTall, md: appGradientWide },
+        background: { xs: appGradientTall, md: appGradientWide },
       }}
     >
-      {/* No photo (option C2, « Aurore », 2026-11-25): soft teal, blue and mint lights over the blue → green gradient, with a fine sparkle grain. */}
-      {noPhoto && (
-        <Box aria-hidden sx={{ position: "absolute", zIndex: -1, inset: 0, overflow: "hidden", pointerEvents: "none" }}>
-          <Box sx={{ position: "absolute", inset: "-20%", filter: "blur(30px)", background: "radial-gradient(40% 30% at 30% 20%, rgba(63,181,159,0.55), transparent 70%), radial-gradient(35% 40% at 75% 35%, rgba(44,149,255,0.5), transparent 70%), radial-gradient(45% 30% at 60% 85%, rgba(126,224,201,0.35), transparent 70%)" }} />
-          <Box sx={{ position: "absolute", inset: 0, background: `${sparkles} 0 0/120px 120px` }} />
-          {Glyph && <Glyph sx={{ position: "absolute", right: { xs: -24, md: 40 }, top: { xs: 24, md: "50%" }, transform: { md: "translateY(-50%) rotate(-8deg)" }, fontSize: { xs: 180, md: 340 }, color: "rgba(255,255,255,0.13)" }} />}
-        </Box>
-      )}
+      {/* No photo (2026-12-04, option B « Courbes »): fine contour lines from the top right over the usual gradient. */}
+      {noPhoto && <Box aria-hidden sx={contourWallpaperSx} />}
       {/* The team photo runs behind the whole hero on desktop; on phones and tablets it fills the top and fades into navy under the sign. */}
       {/* Desktop (2026-11-30, option 4): the photo starts at the card’s right edge (24 px padding + 440 px card), so the card never hides it. */}
       {/* The photo (2026-11-30): at most the area right of the card, pinned right, and dissolving into the gradient
