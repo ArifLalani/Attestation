@@ -188,13 +188,13 @@ export function HeroBand() {
             position: "absolute", inset: 0,
             background: {
               xs: "linear-gradient(rgba(4,27,68,0) 35%, rgba(4,27,68,0.5) 100%)",
-              md: "linear-gradient(90deg, rgba(4,27,68,0.92) 0%, rgba(4,27,68,0.78) 32%, rgba(4,27,68,0.35) 62%, rgba(4,27,68,0.15) 100%), linear-gradient(rgba(4,27,68,0) 45%, rgba(4,27,68,0.75) 100%)",
+              md: "linear-gradient(90deg, rgba(4,27,68,0.6) 0%, rgba(4,27,68,0.35) 30%, rgba(4,27,68,0) 55%), linear-gradient(rgba(4,27,68,0) 60%, rgba(4,27,68,0.5) 100%)",
             },
           }} />
         </Box>
       )}
 
-      <Box sx={{ ...contentColumnSx, position: "relative", px: { xs: 2, md: 3 }, pt: { xs: "230px", md: 7 }, pb: { xs: 3, md: 4.5 }, minHeight: { md: 460 }, "@media (max-width: 599.95px)": { minHeight: "var(--hero-fold-min, 0px)" }, display: "flex", flexDirection: "column", justifyContent: "flex-end", gap: { xs: 2.5, md: 3.5 } }}>
+      <Box sx={{ ...contentColumnSx, position: "relative", px: { xs: 2, md: 3 }, pt: { xs: "230px", md: 7 }, pb: { xs: 3, md: 4.5 }, minHeight: { md: 460 }, "@media (max-width: 599.95px)": { minHeight: "var(--hero-fold-min, 0px)" }, textShadow: { md: photo ? "0 1px 2px rgba(4,27,68,0.55), 0 0 16px rgba(4,27,68,0.5)" : "none" }, "& .MuiButton-root": { textShadow: "none" }, display: "flex", flexDirection: "column", justifyContent: "flex-end", gap: { xs: 2.5, md: 3.5 } }}>
         {/* The company: the logo, the name and the sector; the two buttons on the right (under it on phones). */}
         <Box ref={rowRef} sx={{ display: "flex", flexDirection: { xs: "column", md: "row" }, alignItems: { xs: "stretch", md: "flex-end" }, justifyContent: "space-between", gap: { xs: 2, md: 4 } }}>
           <Box sx={{ display: "flex", alignItems: "flex-start", gap: { xs: 1.75, md: 2.5 }, minWidth: 0 }}>{/* The logo level with the top of the name, also when a long name wraps (2026-12-04). */}
