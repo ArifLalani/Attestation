@@ -18,7 +18,7 @@ import { QualitySection } from "./QualitySection";
 import { BusinessPitch } from "./BusinessPitch";
 import { AskYourAi } from "./AskYourAi";
 import { NoReviewsCard } from "./NoReviewsCard";
-import { CaseShortcuts } from "./CaseShortcuts";
+import { DemoShortcuts } from "@/variants/DemoShortcuts";
 import { CertificateFooter } from "./CertificateFooter";
 import { CertificateActions } from "./CertificateActions";
 import { buildCase, CaseProvider } from "@/variants/finale-blanc/cases";
@@ -120,7 +120,7 @@ export function CertificatePage({ agencyId, caseSlug }: { agencyId: string; case
   return (
     <CaseProvider value={useCase}>
     <CertificateProvider agency={agency} goToSection={goToSection} dataset={useCase?.dataset} initialSort="recent">
-      <CaseShortcuts />
+      <DemoShortcuts />
       <OpenFromLink />
       <GlobalStyles styles={{ body: { backgroundColor: tokens.blanc } }} />
       <AppHeader active={active as SectionId} onSelect={goToSection} />

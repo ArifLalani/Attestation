@@ -17,7 +17,7 @@ import { QualitySection } from "./QualitySection";
 import { BusinessPitch } from "./BusinessPitch";
 import { AskYourAi } from "./AskYourAi";
 import { NoReviewsCard } from "./NoReviewsCard";
-import { CaseShortcuts } from "./CaseShortcuts";
+import { DemoShortcuts } from "@/variants/DemoShortcuts";
 import { CertificateFooter } from "./CertificateFooter";
 import { CertificateActions } from "./CertificateActions";
 import { buildCase, CaseProvider } from "@/variants/finale/cases";
@@ -103,7 +103,7 @@ export function CertificatePage({ agencyId, caseSlug }: { agencyId: string; case
   return (
     <CaseProvider value={useCase}>
     <CertificateProvider agency={agency} goToSection={goToSection} dataset={useCase?.dataset} initialSort="recent">
-      <CaseShortcuts />
+      <DemoShortcuts />
       <OpenFromLink />
       <AppHeader active={active as SectionId} onSelect={goToSection} />
       <Box component="main" sx={{ ...contentColumnSx, px: 1.5, pt: { xs: 2, md: 3 }, pb: 2 }}>

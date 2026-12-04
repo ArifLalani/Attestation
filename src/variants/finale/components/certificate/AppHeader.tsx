@@ -49,7 +49,7 @@ function OsLogo({ label, small = false, tabIndex }: { label: string; small?: boo
       rel="noopener noreferrer"
       aria-label={label}
       tabIndex={tabIndex}
-      // Demo (2026-11-30): holding the logo opens the « Démo » switcher on phones (CaseShortcuts).
+      // Demo (2026-11-30): holding the logo opens the « Démo » switcher on phones (DemoShortcuts).
       data-demo-hold=""
       sx={{ position: "relative", flex: "none", display: "block", WebkitTouchCallout: "none", userSelect: "none", "& img": { pointerEvents: "none" }, width: small ? 62 : { xs: 76, md: 86 }, height: small ? 26 : { xs: 32, md: 36 } }}
     >
