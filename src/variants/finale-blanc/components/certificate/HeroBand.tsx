@@ -5,6 +5,7 @@ import ButtonBase from "@mui/material/ButtonBase";
 import Link from "@mui/material/Link";
 import Rating from "@mui/material/Rating";
 import Snackbar from "@mui/material/Snackbar";
+import Tooltip from "@mui/material/Tooltip";
 import Typography from "@mui/material/Typography";
 import ChevronRight from "@mui/icons-material/ChevronRight";
 import DirectionsOutlined from "@mui/icons-material/DirectionsOutlined";
@@ -102,6 +103,12 @@ export function HeroBand() {
           {th("read")}
         </CtaButton>
       )}
+      {/* 2026-12-04 (option B): Partager as a square outlined button after Lire les avis, a white icon; its name on hover. */}
+      <Tooltip title={t("share")}>
+        <ButtonBase onClick={share} aria-label={t("share")} sx={{ flex: "0 0 auto", width: 45, height: 45, borderRadius: "8px", border: "1px solid rgba(255,255,255,0.6)", color: tokens.blanc, "& img": { filter: "brightness(0) invert(1)" }, "&:hover": { bgcolor: "rgba(255,255,255,0.1)" }, "&.Mui-focusVisible": { outline: "2px solid #fff", outlineOffset: 2 } }}>
+          <FigmaIcon name="share" size={20} />
+        </ButtonBase>
+      </Tooltip>
     </Box>
   );
 
@@ -202,11 +209,6 @@ export function HeroBand() {
             <Link href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(agency.address)}`} target="_blank" rel="noopener noreferrer" onClick={(event) => event.currentTarget.setAttribute("href", directionsUrl(agency.address))} sx={lineSx}>
               <DirectionsOutlined />
               <span>{t("directions")}<span className="detail"> · Google Maps</span></span>
-            </Link>
-            {/* 2026-12-03: Partager is a quick link like the others (under Site web), not an icon beside the name. */}
-            <Link component="button" type="button" onClick={share} sx={{ ...lineSx, p: 0, border: 0, bgcolor: "transparent", fontFamily: "inherit", fontSize: "14px !important", lineHeight: 1.35, fontWeight: 400, verticalAlign: "baseline", cursor: "pointer", textAlign: "left", "& .share": { display: "inline-flex", width: 19, justifyContent: "center", "& img, & svg": { filter: "brightness(0) invert(1)", opacity: 0.9 } } }}>
-              <Box component="span" className="share"><FigmaIcon name="share" size={18} /></Box>
-              <span>{t("share")}</span>
             </Link>
           </Box>
           {/* Desktop (2026-12-03): Contacter and Lire les avis on the right of the quick links, under the line. */}
