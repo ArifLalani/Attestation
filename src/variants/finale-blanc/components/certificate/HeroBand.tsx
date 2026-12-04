@@ -226,7 +226,7 @@ export function HeroBand() {
             <Box component="span" sx={{ display: "flex", flexDirection: "column", gap: 0.25 }}>
               <Rating value={displayScore(average)} precision={0.1} readOnly aria-hidden icon={<StarRounded fontSize="inherit" />} emptyIcon={<StarRounded fontSize="inherit" />} sx={{ fontSize: 22, "& .MuiRating-iconFilled": { color: tokens.rating }, "& .MuiRating-iconEmpty": { color: "rgba(255,255,255,0.35)" } }} />
               <Box component="span" sx={{ display: "inline-flex", alignItems: "center", gap: 0.5, fontSize: 13.5, whiteSpace: "nowrap" }}>
-                <Box component="span" sx={{ display: "inline-flex", "& img, & svg": { filter: controlled ? "none" : "brightness(0) invert(1)" } }}><FigmaIcon name={controlled ? "rv-controle" : "rv-all"} size={16} /></Box>
+                {/* The switch's icons: Tous les avis white with its yellow star, Avis Contrôlés green. */}<Box component="span" sx={{ display: "inline-flex" }}><FigmaIcon name={controlled ? "rv-controle" : "rv-all-white"} size={16} /></Box>
                 <b>{tr(scoreView)}</b> – {formatCount(summary.count)}
               </Box>
             </Box>
