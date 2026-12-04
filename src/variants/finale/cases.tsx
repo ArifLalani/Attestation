@@ -357,6 +357,8 @@ const nestennPage = (agency: Agency) => (agency.id.startsWith("nestenn-") ? `/fr
 
 function nestenn(): { agency: Agency; agencies: Agency[]; demo: Agency[] } {
   const common = {
+    // Not La Boîte Immo's cover settings (its desktop banner crop and anchor): Nestenn's own photos, as they are.
+    coverPhotoWide: undefined, coverPosition: undefined,
     sector: "Agence immobilière", website: "https://nestenn.com/", logo: "/images/nestenn/logo-blanc.png", hours: nestennHours, publicThreshold: 5,
     socials: { linkedin: "https://fr.linkedin.com/company/nestennimmobilier", facebook: "https://www.facebook.com/137899622911242", instagram: "https://www.instagram.com/nestenn_france/" },
   };
@@ -418,7 +420,7 @@ export function buildCase(slug: string): UseCase | null {
         slug, title: "Groupe La Boîte Immo", sector: "immobilier", group: true, showHeadOffice: false,
         agency: {
           ...lbi, id: lbiGroupSlug, sector: "Groupe d’agences immobilières",
-          coverPhoto: "/images/la-boite-immo-la-pinede-interior.webp",
+          coverPhoto: "/images/la-boite-immo-la-pinede-interior.webp", coverPhotoWide: undefined, coverPosition: undefined,
           sisterAgencyIds: branches.map((branch) => branch.id),
         },
         extraAgencies: branches, dataset: { team: [], reviews }, datasetOf: getAgencyDataset,
