@@ -107,6 +107,8 @@ export interface Agency {
   coverPhoto: string;
   /** A taller crop for phones (Case 10), when the cover cut to the phone’s shape loses what matters (a sign’s words). */
   coverPhotoMobile?: string;
+  /** Where the cover is anchored when a wide band crops it (CSS object-position), e.g. "center 12%" to keep a roof in view. */
+  coverPosition?: string;
   /** The agency's office or team (free Pexels image): the thumbnail in the list of agencies. */
   officePhoto: string;
   /** Demo stand-ins for the agency’s Google Maps photos (free Pexels images). */

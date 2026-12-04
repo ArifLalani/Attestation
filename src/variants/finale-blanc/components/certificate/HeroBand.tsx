@@ -137,7 +137,7 @@ export function HeroBand() {
       {!photo && <Box aria-hidden sx={contourWallpaperSx} />}
       {photo && (
         <Box aria-hidden sx={{ position: "absolute", zIndex: -1, inset: { xs: "0 0 auto 0", md: 0 }, height: { xs: 300, md: "auto" }, maskImage: { xs: "linear-gradient(#000 45%, transparent 100%)", md: "none" }, WebkitMaskImage: { xs: "linear-gradient(#000 45%, transparent 100%)", md: "none" } }}>
-          <Image src={photo} alt="" fill priority sizes="100vw" style={{ objectFit: "cover", objectPosition: "60% center" }} />
+          <Image src={photo} alt="" fill priority sizes="100vw" style={{ objectFit: "cover", objectPosition: agency.coverPosition ?? "60% center" }} />
           <Box sx={{
             position: "absolute", inset: 0,
             background: {
