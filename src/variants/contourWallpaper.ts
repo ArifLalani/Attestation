@@ -21,6 +21,8 @@ function contours(width: number, height: number, cx: number, cy: number, step: n
 
 const desktop = contours(1180, 460, 960, 90, 34, 16);
 const phone = contours(375, 640, 300, 60, 26, 14);
+/** Beside a photo (desktop): the rings spread from above the name, on the left, where the band stays blue. */
+const besidePhoto = contours(1180, 460, 420, 40, 34, 16);
 
 /** The wallpaper layer: put it first inside a positioned hero (with `isolation: isolate`), it sits behind the content. */
 export const contourWallpaperSx = {
@@ -29,4 +31,14 @@ export const contourWallpaperSx = {
   zIndex: -1,
   pointerEvents: "none",
   background: { xs: `${phone} no-repeat right top`, md: `${desktop} no-repeat right top` },
+} as const;
+
+/**
+ * 2026-12-04: the same lines in the blue part of Version Hero’s banner when it has a photo (desktop only: the photo takes the
+ * right side and dissolves into them; on phones the photo fills the top).
+ */
+export const contourBesidePhotoSx = {
+  ...contourWallpaperSx,
+  display: { xs: "none", md: "block" },
+  background: `${besidePhoto} no-repeat left top`,
 } as const;

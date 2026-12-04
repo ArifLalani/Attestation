@@ -21,7 +21,7 @@ import { displayScore, isPublic, reviewsForScore, summarize } from "@/lib/scorin
 import { tokens } from "@/theme/theme";
 import { useCaseData } from "@/variants/finale-blanc/cases";
 import { appGradientWide } from "@/variants/finale-blanc/appGradient";
-import { contourWallpaperSx } from "@/variants/contourWallpaper";
+import { contourBesidePhotoSx, contourWallpaperSx } from "@/variants/contourWallpaper";
 import { CtaButton } from "@/variants/finale-blanc/components/ui/CtaButton";
 import { FigmaIcon } from "@/variants/finale-blanc/components/ui/FigmaIcon";
 import { LogoInitials } from "@/variants/finale-blanc/components/ui/LogoInitials";
@@ -140,6 +140,8 @@ export function HeroBand() {
           gradient from the left; it never zooms more than that on a big screen, so it shows about as much as on a phone. */}
       {/* No photo (2026-12-04, option B « Courbes »): fine contour lines from the top right over the gradient. */}
       {!photo && <Box aria-hidden sx={contourWallpaperSx} />}
+      {/* With a photo (desktop): the same lines in the blue part on the left, the photo dissolving into them. */}
+      {photo && <Box aria-hidden sx={contourBesidePhotoSx} />}
       {photo && (
         <Box aria-hidden sx={{ position: "absolute", zIndex: -1, inset: { xs: "0 0 auto 0", md: "0 0 0 auto" }, width: { xs: "auto", md: "min(900px, 64%)" }, height: { xs: 300, md: "auto" }, maskImage: { xs: photoMaskPhone, md: photoMaskDesktop }, WebkitMaskImage: { xs: photoMaskPhone, md: photoMaskDesktop } }}>
           <Image src={photo} alt="" fill priority sizes="100vw" style={{ objectFit: "cover", objectPosition: agency.coverPosition ?? "60% center" }} />
