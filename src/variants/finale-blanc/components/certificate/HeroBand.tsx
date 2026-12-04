@@ -52,6 +52,8 @@ function scrollToId(id: string) {
 
 /** On phones the photo dissolves into the gradient at the bottom. */
 const photoMaskPhone = "linear-gradient(#000 45%, transparent 100%)";
+/** Desktop (2026-12-04): the photo is no wider than the cards (1100 px) and dissolves into the band's navy on both sides. */
+const photoMaskDesktop = "linear-gradient(90deg, transparent 0%, #000 18%, #000 72%, transparent 100%)";
 
 /** The company logo: 52 px on phones, 72 px on desktop, rounded, on white. */
 const tileSx = { flexShrink: 0, display: "flex", width: { xs: 52, md: 72 }, borderRadius: { xs: "12px", md: "16px" }, overflow: "hidden" } as const;
@@ -175,13 +177,13 @@ export function HeroBand() {
   return (
     <Box component="section" ref={heroRef} aria-label={agency.name} sx={{ position: "relative", isolation: "isolate", overflow: "hidden", color: tokens.blanc, background: appGradientWide }}>
       {/* The photo. Phones: the top 300 px, dissolving into the gradient (2026-12-04) so the logo and the name sit where it
-          fades. Desktop: behind the whole band, under a navy fade on the left (for the text) and at the
+          fades. Desktop: behind the band, no wider than the cards (1100 px, fading out on both sides), under a navy fade on the left (for the text) and at the
           bottom, anchored by the agency's coverPosition (La Boîte Immo: near the top, so the roof stays in). */}
       {/* No photo (2026-12-04, option B « Courbes »): fine contour lines from the top right over the gradient. */}
       {!photo && <Box aria-hidden sx={contourWallpaperSx} />}
       {photo && (
-        <Box aria-hidden sx={{ position: "absolute", zIndex: -1, inset: { xs: "0 0 auto 0", md: 0 }, height: { xs: "var(--hero-photo-height, 300px)", md: "auto" }, maskImage: { xs: photoMaskPhone, md: "none" }, WebkitMaskImage: { xs: photoMaskPhone, md: "none" } }}>
-          <Image src={photo} alt="" fill priority sizes="100vw" style={{ objectFit: "cover", objectPosition: agency.coverPosition ?? "60% center" }} />
+        <Box aria-hidden sx={{ position: "absolute", zIndex: -1, inset: { xs: "0 0 auto 0", md: "0 auto 0 50%" }, width: { md: "min(100%, 1100px)" }, transform: { md: "translateX(-50%)" }, height: { xs: "var(--hero-photo-height, 300px)", md: "auto" }, maskImage: { xs: photoMaskPhone, md: photoMaskDesktop }, WebkitMaskImage: { xs: photoMaskPhone, md: photoMaskDesktop } }}>
+          <Image src={photo} alt="" fill priority sizes="(min-width: 900px) 1100px, 100vw" style={{ objectFit: "cover", objectPosition: agency.coverPosition ?? "60% center" }} />
           <Box sx={{
             position: "absolute", inset: 0,
             background: {
