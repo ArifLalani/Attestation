@@ -84,12 +84,14 @@ export function ListSearchBar({ value, onChange, placeholder, label, controls, s
       </Box>
       {/* 2026-12-04: the sorts as chips under the search again (no Trier par sheet): one tap sorts. They slide sideways on phones. */}
       {sort && onSort && (
-        <Box role="radiogroup" aria-label="Trier" sx={{ display: "flex", gap: 0.75, "& > .MuiButtonBase-root": { px: 1 }, overflowX: "auto", overscrollBehaviorX: "contain", scrollbarWidth: "none", "&::-webkit-scrollbar": { display: "none" }, mx: -2, px: 2, py: "3px", my: "-3px", "& > *": { flexShrink: 0 } }}>
-          {(["az", "za", "best", "worst"] as const).map((key) => (
-            <ChoiceChip key={key} radio selected={sort === key} onClick={() => onSort(key)}>
-              {listSortLabels[key]}
-            </ChoiceChip>
-          ))}
+        // 2026-12-04: two chips, the name and the note; tapping the chosen one again turns its direction (A → Z ⇄ Z → A, 5 → 1 ⇄ 1 → 5).
+        <Box role="radiogroup" aria-label="Trier" sx={{ display: "flex", gap: 1, mx: -2, px: 2, py: "3px", my: "-3px", "& > *": { flexShrink: 0 } }}>
+          <ChoiceChip radio selected={sort === "az" || sort === "za"} onClick={() => onSort(sort === "az" ? "za" : "az")}>
+            {sort === "za" ? "Z → A" : "A → Z"}
+          </ChoiceChip>
+          <ChoiceChip radio selected={sort === "best" || sort === "worst"} onClick={() => onSort(sort === "best" ? "worst" : "best")}>
+            {sort === "best" ? "Note 5 → 1" : sort === "worst" ? "Note 1 → 5" : "Note"}
+          </ChoiceChip>
         </Box>
       )}
     </>
