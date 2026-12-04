@@ -140,7 +140,7 @@
   },
   "Collaborators": {
     "title": "Sélectionner un collaborateur",
-    "searchPlaceholder": "Entrez le nom d'un collaborateur",
+    "searchPlaceholder": "Un nom, un métier…",
     "searchLabel": "Rechercher un collaborateur",
     "all": "Tous les collaborateurs",
     "sort": "Trier",

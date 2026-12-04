@@ -41,7 +41,7 @@
     "team": {
       "agency": "Agence",
       "search": "Rechercher dans l’équipe",
-      "searchPlaceholder": "Rechercher un nom, un métier…",
+      "searchPlaceholder": "Un nom, un métier…",
       "searchClear": "Effacer la recherche",
       "noMatch": "Personne dans l’équipe ne correspond à « {query} ».",
       "backToProfile": "Retour au profil"
@@ -76,7 +76,8 @@
         "best": "Meilleures notes",
         "worst": "Notes les plus basses"
       },
-      "detail": "{role} · {count} avis"
+      "detail": "{role} · {count} avis",
+      "count": " · {count} avis"
     },
     "widget": {
       "contact": "Contacter l’entreprise",

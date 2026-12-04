@@ -20,7 +20,8 @@ import { ActivityPicker } from "./ActivityPicker";
 import { activitiesWithReviews, activityLabel } from "@/data/activities";
 import { withCollaborator } from "@/lib/reviewFilters";
 import { DefinitionsSheet } from "./DefinitionsSheet";
-import { useCaseData } from "@/variants/finale/cases";
+import { useCaseData, placeLabel } from "@/variants/finale/cases";
+import { SheetTitle } from "@/variants/finale/components/ui/ListToolbar";
 
 const cardSx = {
   bgcolor: tokens.blanc,
@@ -412,6 +413,8 @@ export function ReputationCard({ agencyOpen, onOpenAgencies }: { agencyOpen: boo
         onSelect={(id) => setFilters(withCollaborator(filters, id, agency, reviews))}
         view={scoreView}
         activities={activityIds}
+        // 2026-12-04: the same sheet as « Voir toute l’équipe », with its title; only the tap differs (here it chooses).
+        title={<SheetTitle title="L’équipe" of={placeLabel(agency, Boolean(useCase?.group))} />}
       />
       <ActivityPicker open={activityOpen} onClose={() => setActivityOpen(false)} selectedId={scoreActivityId} onSelect={setScoreActivity} view={scoreView} reviews={reviews} />
       <DefinitionsSheet open={learnMoreOpen} onClose={() => setLearnMoreOpen(false)} initial={scoreView} view={scoreView} />

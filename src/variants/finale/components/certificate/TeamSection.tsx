@@ -14,14 +14,14 @@ import LinkedIn from "@mui/icons-material/LinkedIn";
 import { useTranslations } from "next-intl";
 import { useEffect, useMemo, useState } from "react";
 import { closeAllSheets } from "@/variants/finale/components/ui/sheetStack";
-import { ChipRow, CountChip, ListSearchBar, LoadMore, SheetTitle, sortList, useContinuousCount, type ListSort } from "@/variants/finale/components/ui/ListToolbar";
+import { ListSearchBar, LoadMore, SheetTitle, sortList, useContinuousCount, type ListSort } from "@/variants/finale/components/ui/ListToolbar";
 import { ReportSheet } from "@/variants/finale/components/reviews/ReportSheet";
 import { ReviewCard } from "@/variants/finale/components/reviews/ReviewCard";
 import { CtaButton } from "@/variants/finale/components/ui/CtaButton";
 import { FigmaIcon } from "@/variants/finale/components/ui/FigmaIcon";
 import { ResponsiveSheet } from "@/variants/finale/components/ui/ResponsiveSheet";
 import { StaffAvatar } from "@/variants/finale/components/ui/StaffAvatar";
-import { ListRow } from "@/variants/finale/components/ui/ListRow";
+import { CollaboratorRow } from "./CollaboratorPicker";
 import type { Collaborator, Review } from "@/data/types";
 import { formatCount, formatScore } from "@/lib/format";
 import { normalize } from "@/lib/assistant";
@@ -236,27 +236,23 @@ export function TeamSection() {
       {/* Toute l'équipe (2026-11-30): the section keeps 4 cards; the button opens everyone in a sheet (search, sort, a continuous list). */}
       {people.length > 4 && <CtaButton variant="secondary" onClick={() => setAllOpen(true)} aria-haspopup="dialog" sx={teamButtonSx}>Voir toute l’équipe ({formatCount(people.length)})</CtaButton>}
 
-      <ResponsiveSheet side open={allOpen} onClose={() => setAllOpen(false)} title={<SheetTitle title="L’équipe" of={placeLabel(agency, Boolean(useCase?.group))} />} closeLabel={t("close")} fullHeight under dialogWidth={960} header={
-        <Box sx={{ px: 2, pt: 1.5, pb: 1, display: "flex", flexDirection: "column", gap: 1, borderBottom: `1px solid ${tokens.grisMoyen1}`, flexShrink: 0 }}>
+      <ResponsiveSheet side open={allOpen} onClose={() => setAllOpen(false)} title={<SheetTitle title="L’équipe" of={placeLabel(agency, Boolean(useCase?.group))} />} closeLabel={t("close")} fullHeight under header={
+        // 2026-12-04: the same sheet as Réputation's picker (narrow, no count chip); only the tap differs (here it opens the profile).
+        <Box sx={{ px: 2, py: 1.5, display: "flex", flexDirection: "column", gap: 1, borderBottom: `1px solid ${tokens.grisMoyen1}`, flexShrink: 0 }}>
           <ListSearchBar value={query} onChange={setQuery} placeholder={tv("searchPlaceholder")} label={tv("search")} controls="all-team" sort={sort} onSort={setSort} compact />
-          <ChipRow>
-            <CountChip>{matches.length} {matches.length > 1 ? "collaborateurs" : "collaborateur"}</CountChip>
-          </ChipRow>
         </Box>
       }>
-        <Box id="all-team" component="ul" sx={{ listStyle: "none", m: 0, p: 0 }}>
+        <Box id="all-team" component="ul" sx={{ listStyle: "none", m: 0, py: 1, px: 0 }}>
           {matches.slice(0, listCount).map(({ person, summary }) => (
             <li key={person.id}>
-              {/* 2026-12-03 (option A): the same row as Les agences. */}
-              <ListRow
+              {/* 2026-12-04: the row of Réputation's picker, with a chevron (a tap opens the profile). */}
+              <CollaboratorRow
                 onClick={() => setSelectedId(person.id)}
-                haspopup
-                ariaLabel={t("openProfile", { name: person.name })}
-                picture={<StaffAvatar person={person} size={56} />}
-                name={person.name}
-                detail={person.role}
-                average={summary.average}
+                aria-haspopup="dialog"
+                aria-label={t("openProfile", { name: person.name })}
+                person={person}
                 count={summary.count}
+                average={summary.average}
                 trailing={<Chevron />}
               />
             </li>
