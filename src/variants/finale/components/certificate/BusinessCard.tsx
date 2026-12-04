@@ -373,13 +373,15 @@ export function BusinessCard() {
               display: "grid", gridTemplateColumns: { xs: "max-content minmax(0, 1fr) auto", md: "minmax(0, 1fr)" }, gridTemplateAreas: { xs: '"score stars chevron" "score caption caption"', md: '"score" "stars" "caption"' },
               columnGap: "clamp(10px, 4%, 16px)", rowGap: 0.5, alignItems: "center",
               px: { xs: 2, sm: 2.25 }, py: { xs: 1.75, sm: 2, md: 2.5 }, borderRadius: "8px",
-              border: `1px solid ${controlled ? "#b8dacf" : "#ceddeb"}`,
+              // 2026-12-04 (option 2, « Nuit étoilée »): the brand navy with a glow in the top right corner (blue; the Avis
+              // Contrôlés green in that mode), a white score and bright gold stars, so the box stands out on the light card.
+              border: `1px solid ${controlled ? "#1f5f6a" : "#23498a"}`,
               background: controlled
-                ? "linear-gradient(117deg, #fff 6%, #f5fcfa 48%, #ddefe9)"
-                : "linear-gradient(117deg, #fff 6%, #f7fbff 48%, #e2ecf8)",
-              color: tokens.bleuFonce, textAlign: "left", fontFamily: "inherit",
-              boxShadow: "0 4px 10px rgba(21,44,80,0.09)", transition: "box-shadow 180ms ease",
-              "&:hover": { boxShadow: "0 7px 16px rgba(21,44,80,0.18)" },
+                ? "radial-gradient(120% 140% at 100% 0%, #1f8f7f 0%, rgba(31,143,127,0) 55%), linear-gradient(135deg, #0a2a63 0%, #041b44 100%)"
+                : "radial-gradient(120% 140% at 100% 0%, #1d5bb8 0%, rgba(29,91,184,0) 55%), linear-gradient(135deg, #0a2a63 0%, #041b44 100%)",
+              color: tokens.blanc, textAlign: "left", fontFamily: "inherit",
+              boxShadow: "0 8px 22px rgba(4,27,68,0.35)", transition: "box-shadow 180ms ease",
+              "&:hover": { boxShadow: "0 10px 26px rgba(4,27,68,0.5)" },
               "&:hover .score-chevron": { transform: "translateX(2px)" },
               "&.Mui-focusVisible": { outline: `2px solid ${tokens.bleu600}`, outlineOffset: 2 },
               "@media (prefers-reduced-motion: reduce)": { "& .score-reflection": { display: "none" }, "&:hover .score-chevron": { transform: "none" } },
@@ -387,20 +389,21 @@ export function BusinessCard() {
           >
             <Box ref={reflectionRef} component="span" className="score-reflection" aria-hidden sx={{
               position: "absolute", inset: "-55%", zIndex: -1, pointerEvents: "none", opacity: 0,
-              background: "linear-gradient(108deg, transparent 22%, #b4e6f449 38%, #fffc 47%, #b3bdf744 54%, #d9ffff55 62%, transparent 78%)",
+              // A white light on the navy (blue-tinted at its edges).
+              background: "linear-gradient(108deg, transparent 25%, rgba(140,190,255,0.25) 40%, rgba(255,255,255,0.55) 48%, rgba(140,190,255,0.2) 56%, transparent 72%)",
             }} />
             <Box component="span" sx={{ gridArea: "score", alignSelf: "center", display: "inline-flex", alignItems: "baseline", whiteSpace: "nowrap", lineHeight: 0.9, fontVariantNumeric: "tabular-nums" }}>
               <Box component="span" sx={{ fontSize: { xs: "clamp(40px, 20cqi, 66px)", md: 80 }, fontWeight: 700, letterSpacing: "-0.07em" }}>{formatScore(average)}</Box>
-              <Box component="span" sx={{ fontSize: { xs: "clamp(12px, 4.6cqi, 16px)", md: 18 }, color: "#456379", ml: "4px" }}>/5</Box>
+              <Box component="span" sx={{ fontSize: { xs: "clamp(12px, 4.6cqi, 16px)", md: 18 }, color: "#a9bdd8", ml: "4px" }}>/5</Box>
             </Box>
             <Rating value={displayScore(average)} precision={0.1} readOnly aria-hidden
               icon={<StarRounded fontSize="inherit" />} emptyIcon={<StarRounded fontSize="inherit" />}
-              sx={{ gridArea: "stars", alignSelf: "end", ml: { xs: "-2px", md: 0 }, mt: { md: 1 }, fontSize: { xs: "clamp(22px, 10cqi, 34px)", md: 34 }, "& .MuiRating-iconFilled": { color: tokens.rating }, "& .MuiRating-iconEmpty": { color: "#8ea6ba", opacity: 0.48 } }}
+              sx={{ gridArea: "stars", alignSelf: "end", ml: { xs: "-2px", md: 0 }, mt: { md: 1 }, fontSize: { xs: "clamp(22px, 10cqi, 34px)", md: 34 }, "& .MuiRating-iconFilled": { color: "#ffc21a" }, "& .MuiRating-iconEmpty": { color: "rgba(255,255,255,0.22)" } }}
             />
             <ChevronRight aria-hidden className="score-chevron" sx={{ gridArea: { xs: "chevron", md: "auto" }, position: { md: "absolute" }, top: { md: "calc(50% - 10.5px)" }, right: { md: 12 }, fontSize: 21, transition: "transform 150ms ease" }} />
-            <Box component="span" sx={{ gridArea: "caption", alignSelf: "start", display: "flex", alignItems: "center", flexWrap: "nowrap", columnGap: 0.5, minWidth: 0, fontSize: { xs: "clamp(12px, 4cqi, 14px)", md: 14.5 }, lineHeight: 1.3, color: "#456379" }}>
-              <Box component="span" sx={{ display: "inline-flex", alignItems: "center", gap: 0.5, fontWeight: 600, color: tokens.bleuFonce, whiteSpace: "nowrap" }}>
-                <FigmaIcon name={controlled ? "rv-controle" : "rv-all"} size={18} />
+            <Box component="span" sx={{ gridArea: "caption", alignSelf: "start", display: "flex", alignItems: "center", flexWrap: "nowrap", columnGap: 0.5, minWidth: 0, fontSize: { xs: "clamp(12px, 4cqi, 14px)", md: 14.5 }, lineHeight: 1.3, color: "#b9cae2" }}>
+              <Box component="span" sx={{ display: "inline-flex", alignItems: "center", gap: 0.5, fontWeight: 600, color: tokens.blanc, whiteSpace: "nowrap" }}>
+                <FigmaIcon name={controlled ? "rv-controle" : "rv-all-white"} size={18} />
                 {modeLabel}
               </Box>
               {/* "Tous les avis – 2 500" on one line; the full "2 500 avis" is in the button's label for screen readers. */}
