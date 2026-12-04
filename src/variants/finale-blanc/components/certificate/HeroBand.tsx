@@ -55,6 +55,8 @@ const photoMaskPhone = "linear-gradient(#000 45%, transparent 100%)";
 
 /** The company logo: 52 px on phones, 72 px on desktop, rounded, on white. */
 const tileSx = { flexShrink: 0, display: "flex", width: { xs: 52, md: 72 }, borderRadius: { xs: "12px", md: "16px" }, overflow: "hidden" } as const;
+/** 2026-12-04: Lire les avis and Partager frosted like the score card (the same veil, border and blur). */
+const frostSx = { bgcolor: "rgba(255,255,255,0.12)", borderColor: "rgba(255,255,255,0.25)", backdropFilter: "blur(10px)", WebkitBackdropFilter: "blur(10px)" } as const;
 
 /** The score card: glass on the photo, the full width on phones, as wide as its content on desktop. */
 const scoreCardSx = {
@@ -159,13 +161,13 @@ export function HeroBand() {
     <Box sx={{ display: "flex", gap: { xs: 1, md: 1.5 }, flexShrink: 0, "& > .MuiButton-root": { width: { xs: "auto", md: "auto" }, flex: { xs: "1 1 0", md: "0 0 auto" }, px: { xs: 1.5, md: 3 }, whiteSpace: "nowrap" } }}>
       <CtaButton onClick={() => setPanel("contact")}>{th("talkShort")}</CtaButton>
       {!noReviews && (
-        <CtaButton variant="secondary" onClick={() => goToSection("avis")} sx={{ bgcolor: "transparent !important", color: `${tokens.blanc} !important`, borderColor: "rgba(255,255,255,0.6) !important", "& .chevron": { color: `${tokens.blanc} !important` }, "&:hover": { bgcolor: "rgba(255,255,255,0.1) !important" } }}>
+        <CtaButton variant="secondary" onClick={() => goToSection("avis")} sx={{ bgcolor: `${frostSx.bgcolor} !important`, backdropFilter: frostSx.backdropFilter, WebkitBackdropFilter: frostSx.WebkitBackdropFilter, color: `${tokens.blanc} !important`, borderColor: `${frostSx.borderColor} !important`, "& .chevron": { color: `${tokens.blanc} !important` }, "&:hover": { bgcolor: "rgba(255,255,255,0.18) !important" } }}>
           {th("read")}
         </CtaButton>
       )}
       {/* 2026-12-04 (option B): Partager as a square outlined button after Lire les avis, a white icon; its name on hover. */}
       <Tooltip title={t("share")}>
-        <ButtonBase onClick={share} aria-label={t("share")} sx={{ flex: "0 0 auto", width: 45, height: 45, borderRadius: "8px", border: "1px solid rgba(255,255,255,0.6)", color: tokens.blanc, "& img": { filter: "brightness(0) invert(1)" }, "&:hover": { bgcolor: "rgba(255,255,255,0.1)" }, "&.Mui-focusVisible": { outline: "2px solid #fff", outlineOffset: 2 } }}>
+        <ButtonBase onClick={share} aria-label={t("share")} sx={{ flex: "0 0 auto", width: 45, height: 45, borderRadius: "8px", ...frostSx, border: `1px solid ${frostSx.borderColor}`, color: tokens.blanc, "& img": { filter: "brightness(0) invert(1)" }, "&:hover": { bgcolor: "rgba(255,255,255,0.18)" }, "&.Mui-focusVisible": { outline: "2px solid #fff", outlineOffset: 2 } }}>
           <FigmaIcon name="share" size={20} />
         </ButtonBase>
       </Tooltip>
