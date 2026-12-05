@@ -12,7 +12,7 @@ import Facebook from "@mui/icons-material/Facebook";
 import Instagram from "@mui/icons-material/Instagram";
 import LinkedIn from "@mui/icons-material/LinkedIn";
 import { useTranslations } from "next-intl";
-import { useEffect, useMemo, useState } from "react";
+import { Fragment, useEffect, useMemo, useState } from "react";
 import { closeAllSheets } from "@/variants/finale/components/ui/sheetStack";
 import { ListSearchBar, LoadMore, SheetTitle, sortList, useContinuousCount, type ListSort } from "@/variants/finale/components/ui/ListToolbar";
 import { ReportSheet } from "@/variants/finale/components/reviews/ReportSheet";
@@ -162,7 +162,11 @@ export function TeamSection() {
   // While searching, every match shows (no "Voir toute l'équipe"); each word must be in the name or the job, accents ignored.
   const words = normalize(query).split(" ").filter(Boolean);
   // A → Z by default (2026-11-30), or by score, from the sort in the search bar.
-  const sorted = sortList(people, sort, ({ person }) => person.name, ({ summary }) => summary.average);
+  // 2026-12-04: whatever the order, the people without a score yet come last, under « Pas encore de note (N) ».
+  const sorted = (() => {
+    const all = sortList(people, sort, ({ person }) => person.name, ({ summary }) => summary.average);
+    return [...all.filter(({ summary }) => summary.average !== null), ...all.filter(({ summary }) => summary.average === null)];
+  })();
   const matches = words.length ? sorted.filter(({ person }) => words.every((word) => normalize(`${person.name} ${person.role}`).includes(word))) : sorted;
   // 4 cards in the section; the sheet shows everyone, 20 at a time (a new search or sort starts again at 20).
   // The section: Meilleures notes first (2026-11-30), no sort to choose; the sheet: A → Z by default, with the sort.
@@ -260,8 +264,17 @@ export function TeamSection() {
         </Box>
       }>
         <Box id="all-team" component="ul" sx={{ listStyle: "none", m: 0, py: 1, px: 0 }}>
-          {matches.slice(0, listCount).map(({ person, summary }) => (
-            <li key={person.id}>
+          {matches.slice(0, listCount).map(({ person, summary }, index, list) => (
+            <Fragment key={person.id}>
+            {summary.average === null && (index === 0 || list[index - 1].summary.average !== null) && (
+              <Box component="li" sx={{ px: 2, pt: index ? 2.5 : 1, pb: 1, mt: index ? 1 : 0, borderTop: index ? `1px solid ${tokens.grisMoyen1}` : "none" }}>
+                <Typography component="h3" sx={{ fontSize: 15, fontWeight: 600, color: tokens.bleuFonce }}>
+                  {NO_SCORE} <Box component="span" sx={{ fontWeight: 500, color: tokens.gris }}>({matches.filter((item) => item.summary.average === null).length})</Box>
+                </Typography>
+                <Typography sx={{ fontSize: 13, lineHeight: 1.4, color: tokens.gris }}>Moins de {agency.publicThreshold} avis pour l’instant : {matches.filter((item) => item.summary.average === null).length > 1 ? "leur note s’affichera" : "sa note s’affichera"} ensuite.</Typography>
+              </Box>
+            )}
+            <li>
               {/* 2026-12-04: the row of Réputation's picker, with a chevron (a tap opens the profile). */}
               <CollaboratorRow
                 onClick={() => setSelectedId(person.id)}
@@ -270,12 +283,10 @@ export function TeamSection() {
                 person={person}
                 count={summary.count}
                 average={summary.average}
-                trailing={<>
-                  {summary.average === null && <Box component="span" sx={{ flexShrink: 0, fontSize: 12, fontWeight: 600, color: tokens.gris, whiteSpace: "nowrap" }}>{NO_SCORE}</Box>}
-                  <Chevron />
-                </>}
+                trailing={<Chevron />}
               />
             </li>
+            </Fragment>
           ))}
         </Box>
         {words.length > 0 && !matches.length && (
