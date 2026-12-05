@@ -71,6 +71,14 @@ function PersonScore({ average, count, controlled }: { average: number | null; c
   const t = useTranslations("Team");
   const tr = useTranslations("Reputation.views");
   const color = controlled ? tokens.vertOs : tokens.bleuFonce;
+  // 2026-12-04: below the publication threshold, no score and no count: « Pas encore de note ».
+  if (average === null) {
+    return (
+      <Box sx={{ mt: 0.75, alignSelf: "center", display: "inline-flex", alignItems: "center", height: 30, px: 1.25, borderRadius: "8px", border: `1px dashed ${tokens.grisMoyen1}`, whiteSpace: "nowrap", fontSize: 12, fontWeight: 600, color: tokens.gris }}>
+        {NO_SCORE}
+      </Box>
+    );
+  }
   return (
     <Box
       sx={{
@@ -100,6 +108,8 @@ function PersonScore({ average, count, controlled }: { average: number | null; c
     </Box>
   );
 }
+
+const NO_SCORE = "Pas encore de note";
 
 /** A person: a white card with a thin border that lifts on hover, like the reviews in the Avis card. */
 const personCardSx = {
@@ -142,11 +152,12 @@ export function TeamSection() {
   const [sort, setSort] = useState<ListSort>("az");
   const [selectedId, setSelectedId] = useState<string>();
   const [reporting, setReporting] = useState<Review | null>(null);
-  const people = useMemo(() => team.map((person) => ({
-    person, summary: summarize(reviewsForScore(reviews, scoreView, person.id)),
-  })).filter(({ summary }) => isPublic(summary.count, agency.publicThreshold))
-,
-  [team, reviews, scoreView, agency.publicThreshold]);
+  // 2026-12-04: everyone in the team is listed (the group page's agency sheet says « 147 collaborateurs »); a score shows only
+  // from the publication threshold on, else « Pas encore de note ».
+  const people = useMemo(() => team.map((person) => {
+    const summary = summarize(reviewsForScore(reviews, scoreView, person.id));
+    return { person, summary: { ...summary, average: isPublic(summary.count, agency.publicThreshold) ? summary.average : null } };
+  }), [team, reviews, scoreView, agency.publicThreshold]);
   const selected = people.find(({ person }) => person.id === selectedId);
   // While searching, every match shows (no "Voir toute l'équipe"); each word must be in the name or the job, accents ignored.
   const words = normalize(query).split(" ").filter(Boolean);
@@ -259,7 +270,10 @@ export function TeamSection() {
                 person={person}
                 count={summary.count}
                 average={summary.average}
-                trailing={<Chevron />}
+                trailing={<>
+                  {summary.average === null && <Box component="span" sx={{ flexShrink: 0, fontSize: 12, fontWeight: 600, color: tokens.gris, whiteSpace: "nowrap" }}>{NO_SCORE}</Box>}
+                  <Chevron />
+                </>}
               />
             </li>
           ))}
@@ -313,7 +327,13 @@ export function TeamSection() {
               <ProfileName>{selected.person.name}</ProfileName>
               <ProfileLines centered>
                 <InfoLine icon={<WorkOutlineOutlined />}>{selected.person.role} · {tv("agency")} {agency.city}</InfoLine>
-                <RatingSummary global={scores[0]} controle={scores[1]} />
+                {isPublic(scores[0].count, agency.publicThreshold) ? (
+                  <RatingSummary global={scores[0]} controle={scores[1]} />
+                ) : (
+                  <InfoLine icon={<FigmaIcon name="rv-all" size={18} />}>
+                    {scores[0].count ? `${NO_SCORE} · ${t("reviewCount", { count: formatCount(scores[0].count) })}` : "Pas encore d’avis"}
+                  </InfoLine>
+                )}
               </ProfileLines>
             </ProfileCard>
             <ReviewsHead title={t("recentReviews")} count={reviewsForScore(reviews, "global", selected.person.id).length} onClick={() => seeReviews("global")} />
