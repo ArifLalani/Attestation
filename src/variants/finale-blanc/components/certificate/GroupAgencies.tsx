@@ -21,9 +21,8 @@ import { CompactRow, compactRowSx } from "@/variants/finale-blanc/components/ui/
 import { CheckAvatar } from "@/variants/finale-blanc/components/ui/StaffAvatar";
 import { AgencyAvatar } from "./AgencyChooser";
 import { closeAllSheets } from "@/variants/finale-blanc/components/ui/sheetStack";
-import { AgencyWhereWho } from "./AgencyWhereWho";
+import { ActivityChips, AgencyWhereWho } from "./AgencyWhereWho";
 import { HoursSheet } from "./HoursSheet";
-import { OpenStatus, StatusClock } from "./OpenStatus";
 import { InfoLine, ProfileCard, ProfileLines, ProfileName, RatingSummary, RoundAction } from "./ProfileCard";
 import OpenInNewRounded from "@mui/icons-material/OpenInNewRounded";
 import ScheduleOutlined from "@mui/icons-material/ScheduleOutlined";
@@ -252,14 +251,15 @@ export function GroupAgencies({ listMode, onListModeChange }: { listMode: Agency
         }
       >
         <ProfileName>{open.name}</ProfileName>
+        {/* 2026-12-04: what it does under its name; whether it is open moved to the hours beside the map. */}
+        <ActivityChips agency={open} />
         <ProfileLines>
           <InfoLine icon={<PlaceOutlined />}>{open.sector} · {open.address.replace(/, France$/, "")}</InfoLine>
           <RatingSummary global={openScores[0]} controle={openScores[1]} />
-          <InfoLine icon={<StatusClock hours={open.hours} size={18} />}><OpenStatus hours={open.hours} split /></InfoLine>
         </ProfileLines>
       </ProfileCard>
       {/* 2026-12-04 (JF, option A): no reviews here any more: where the agency is, what it does and who works there. */}
-      <AgencyWhereWho key={open.id} agency={open} team={isHeadOffice ? [] : datasetFor(open).team} reviews={openReviews} page={page} />
+      <AgencyWhereWho key={open.id} agency={open} team={isHeadOffice ? [] : datasetFor(open).team} reviews={openReviews} page={page} onHours={() => setHoursOpen(true)} />
     </Box>
   );
 

@@ -96,6 +96,35 @@ export function HoursSheet({ agency, open, onClose }: { agency: Agency; open: bo
 }
 
 /**
+ * The usual week alone (2026-12-04, the group page's agency sheet, beside the map): a day and its hours on one line,
+ * today highlighted.
+ */
+export function UsualWeek({ agency }: { agency: Agency }) {
+  const t = useTranslations("Hours");
+  const now = useNow();
+  const todayWeekday = now ? weekdayOf(localDay(now)) : -1;
+  return (
+    <Box component="dl" aria-label={t("usual")} sx={{ m: 0 }}>
+      {agency.hours.map((ranges, day) => {
+        const isToday = day === todayWeekday;
+        return (
+          <Box key={day} sx={{
+            display: "flex", justifyContent: "space-between", gap: 2, py: 0.75, fontSize: 14, lineHeight: 1.4, color: tokens.bleuFonce,
+            borderTop: day ? `1px solid ${tokens.grisClair2}` : "none",
+            ...(isToday && { bgcolor: tokens.grisClair2, borderRadius: "6px", fontWeight: 700, mx: -1, px: 1 }),
+          }}>
+            <Box component="dt" aria-current={isToday ? "date" : undefined}>{t(`daysTitle.${day}`)}</Box>
+            <Box component="dd" sx={{ m: 0, textAlign: "right", color: ranges.length ? undefined : tokens.gris }}>
+              {ranges.length ? ranges.map(([start, end]) => `${start} – ${end}`).join(" · ") : t("closed")}
+            </Box>
+          </Box>
+        );
+      })}
+    </Box>
+  );
+}
+
+/**
  * The usual week (today highlighted), the coming exceptions and the note. In the Horaires sheet, and open under the
  * Horaires line of an agency (2026-12-03, `bare`: no boxes of its own, the line's grey panel holds it).
  */

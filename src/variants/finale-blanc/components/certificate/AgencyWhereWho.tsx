@@ -4,7 +4,6 @@ import Box from "@mui/material/Box";
 import ButtonBase from "@mui/material/ButtonBase";
 import Link from "@mui/material/Link";
 import Typography from "@mui/material/Typography";
-import ContentCopyRounded from "@mui/icons-material/ContentCopyRounded";
 import GroupsOutlined from "@mui/icons-material/GroupsOutlined";
 import OpenInNewRounded from "@mui/icons-material/OpenInNewRounded";
 import PlaceOutlined from "@mui/icons-material/PlaceOutlined";
@@ -19,6 +18,8 @@ import { Chevron } from "@/variants/finale-blanc/components/ui/Chevron";
 import { CtaButton } from "@/variants/finale-blanc/components/ui/CtaButton";
 import { RatingChip } from "@/variants/finale-blanc/components/ui/RatingChip";
 import { StaffAvatar } from "@/variants/finale-blanc/components/ui/StaffAvatar";
+import { UsualWeek } from "./HoursSheet";
+import { OpenStatus, StatusClock } from "./OpenStatus";
 
 const AgencyMap = dynamic(() => import("./AgencyMap"), { ssr: false });
 
@@ -31,18 +32,34 @@ const FEW = 3;
 const headSx = { fontSize: 18, fontWeight: 600, lineHeight: 1.3, color: tokens.bleuFonce } as const;
 
 /**
+ * What the agency does (2026-12-04): its activités professionnelles as small chips, under its name in the sheet's card.
+ */
+export function ActivityChips({ agency }: { agency: Agency }) {
+  const activities = companyActivities(agency);
+  if (!activities.length) return null;
+  return (
+    <Box component="ul" aria-label="Ce que fait l'agence" sx={{ listStyle: "none", m: 0, mt: 0.75, p: 0, display: "flex", flexWrap: "wrap", gap: 0.75 }}>
+      {activities.map((activity) => (
+        <Box component="li" key={activity.id} sx={{ px: 1.25, py: 0.5, borderRadius: "8px", bgcolor: tokens.grisClair1, border: `1px solid ${tokens.grisMoyen1}`, fontSize: 13, lineHeight: 1.3, color: tokens.bleuFonce }}>
+          {activity.label}
+        </Box>
+      ))}
+    </Box>
+  );
+}
+
+/**
  * 2026-12-04 (JF, option A): an agency's sheet on a group page says where it is and who works there, instead of its reviews.
- * « Où nous trouver »: a street map with its pin (« Ouvrir le plan » opens Google Maps) and the address; « Ce que fait
- * l'agence »: its activités professionnelles; « L'équipe de l'agence »: how many work there and a few of them (3), then
+ * « Où nous trouver »: a street map with its pin (« Ouvrir le plan » opens Google Maps) and the address; « Horaires »: whether
+ * it is open now and its usual week (« Horaires exceptionnels » opens the Horaires sheet); « L'équipe de l'agence »: how many work there and a few of them (3), then
  * « Voir toute l'équipe » (the agency's page, its team sheet open) and « Site de l'agence ». A person opens their profile on
  * the agency's own page, when it has one.
- * Desktop: the map on the left, the activities and the address on the right, the team under them.
+ * Desktop: the map on the left, the hours on the right, the team under them. Phones: where, when, who.
+ * Its activités are chips under the agency's name in the card above (ActivityChips).
  */
-export function AgencyWhereWho({ agency, team, reviews, page }: { agency: Agency; team: Collaborator[]; reviews: Review[]; page?: string }) {
+export function AgencyWhereWho({ agency, team, reviews, page, onHours }: { agency: Agency; team: Collaborator[]; reviews: Review[]; page?: string; onHours?: () => void }) {
   const [allTeam, setAllTeam] = useState(false);
-  const [copied, setCopied] = useState(false);
   const address = agency.address.replace(/, France$/, "");
-  const activities = companyActivities(agency);
   const scores = useMemo(() => {
     const stats = summarize(reviews);
     return { [agency.id]: isPublic(stats.count, agency.publicThreshold) ? stats.average : null };
@@ -51,12 +68,6 @@ export function AgencyWhereWho({ agency, team, reviews, page }: { agency: Agency
     const stats = summarize(reviewsForScore(reviews, "global", person.id));
     return { person, count: stats.count, average: isPublic(stats.count, agency.publicThreshold) ? stats.average : null };
   }), [team, reviews, agency.publicThreshold]);
-
-  const copy = async () => {
-    await navigator.clipboard?.writeText(address);
-    setCopied(true);
-    window.setTimeout(() => setCopied(false), 2000);
-  };
 
   const addressLine = (
     <Box sx={{ display: "flex", alignItems: "flex-start", gap: 1.25, fontSize: 15, lineHeight: 1.4, color: tokens.bleuFonce }}>
@@ -76,16 +87,6 @@ export function AgencyWhereWho({ agency, team, reviews, page }: { agency: Agency
       >
         Ouvrir le plan <OpenInNewRounded aria-hidden sx={{ fontSize: 15 }} />
       </Link>
-    </Box>
-  );
-
-  const activityChips = activities.length > 0 && (
-    <Box component="ul" aria-label="Ce que fait l'agence" sx={{ listStyle: "none", m: 0, p: 0, display: "flex", flexWrap: "wrap", gap: 1 }}>
-      {activities.map((activity) => (
-        <Box component="li" key={activity.id} sx={{ px: 1.5, py: 0.75, borderRadius: "8px", bgcolor: tokens.grisClair1, border: `1px solid ${tokens.grisMoyen1}`, fontSize: 14, lineHeight: 1.3, color: tokens.bleuFonce }}>
-          {activity.label}
-        </Box>
-      ))}
     </Box>
   );
 
@@ -111,27 +112,28 @@ export function AgencyWhereWho({ agency, team, reviews, page }: { agency: Agency
   const others = people.length - FEW;
 
   return (
-    // Phones: where, who, what (the mockup's order); desktop: the map beside the activities and the address, the team under them.
-    <Box sx={{ display: "grid", gridTemplateColumns: { xs: "minmax(0, 1fr)", md: "minmax(0, 1.15fr) minmax(0, 1fr)" }, gridTemplateAreas: { xs: '"where" "team" "side"', md: '"where side" "team team"' }, columnGap: 3, rowGap: { xs: 3, md: 3.5 }, alignItems: "start", pt: 1 }}>
+    // Phones: where, when, who; desktop: the map beside the hours, the team under them.
+    <Box sx={{ display: "grid", gridTemplateColumns: { xs: "minmax(0, 1fr)", md: "minmax(0, 1.15fr) minmax(0, 1fr)" }, gridTemplateAreas: { xs: '"where" "side" "team"', md: '"where side" "team team"' }, columnGap: 3, rowGap: { xs: 3, md: 3.5 }, alignItems: "start", pt: 1 }}>
         <Box component="section" aria-labelledby="where-title" sx={{ gridArea: "where", display: "flex", flexDirection: "column", gap: 1.25 }}>
           <Typography id="where-title" component="h3" sx={headSx}>Où nous trouver</Typography>
           {map}
-          <Box sx={{ display: { md: "none" } }}>{addressLine}</Box>
+          {addressLine}
         </Box>
-        <Box sx={{ gridArea: "side", display: "flex", flexDirection: "column", gap: 3 }}>
-          {activityChips && (
-            <Box component="section" aria-labelledby="does-title" sx={{ display: "flex", flexDirection: "column", gap: 1.25 }}>
-              <Typography id="does-title" component="h3" sx={headSx}>Ce que fait l&apos;agence</Typography>
-              {activityChips}
+        {/* 2026-12-04: the hours beside the map (no « Copier l'adresse »): open now or not, then the usual week. */}
+        <Box component="section" aria-labelledby="hours-title" sx={{ gridArea: "side", display: "flex", flexDirection: "column", gap: 1.25 }}>
+          <Box>
+            <Typography id="hours-title" component="h3" sx={headSx}>Horaires</Typography>
+            <Box sx={{ mt: 0.5, display: "flex", alignItems: "center", gap: 1, fontSize: 14 }}>
+              <StatusClock hours={agency.hours} size={18} />
+              <OpenStatus hours={agency.hours} split />
             </Box>
-          )}
-          {/* Desktop: the address and its copy button beside the map. */}
-          <Box sx={{ display: { xs: "none", md: "flex" }, flexDirection: "column", gap: 1.5 }}>
-            {addressLine}
-            <CtaButton variant="secondary" icon={null} onClick={copy} startIcon={<ContentCopyRounded />} sx={{ gap: 0.25 }} aria-live="polite">
-              {copied ? "Adresse copiée" : "Copier l’adresse"}
-            </CtaButton>
           </Box>
+          <UsualWeek agency={agency} />
+          {onHours && (
+            <Link component="button" type="button" onClick={onHours} aria-haspopup="dialog" sx={{ alignSelf: "flex-start", fontSize: 14, fontWeight: 600, color: tokens.bleuFonce, textUnderlineOffset: "3px" }}>
+              Horaires exceptionnels
+            </Link>
+          )}
         </Box>
 
       {people.length > 0 && (
