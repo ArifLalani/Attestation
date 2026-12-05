@@ -327,8 +327,40 @@ const demoRole = (index: number, gender: "f" | "m") => {
   if (index % 17 === 9) return f ? "Conseillère en financement" : "Conseiller en financement";
   return f ? "Négociatrice immobilière" : "Négociateur immobilier";
 };
-/** How many people work at each agency (2026-12-04): between about 40 and 260, so a sheet can say « 214 collaborateurs ». */
-const nestennTeamSize = (index: number) => 40 + ((index * 61 + 170) % 225);
+/**
+ * How many people work at an agency (2026-12-04): as many as its reviews can give a score to. Only Opinion System's reviews
+ * name a person; about 12 of them each on average, so most people have a score and a few newcomers don't yet (5 to 30 people).
+ */
+const nestennTeamSize = (linked: number) => Math.min(30, Math.max(5, Math.round(linked / 12)));
+
+/**
+ * Who handled each review that names someone (2026-12-04), spread the way it is in an agency: the last ~10 % are newcomers
+ * with 0 to 4 reviews (« Pas encore de note »); everyone else has at least 5, a couple of top sellers far more, the rest between.
+ * The order is shuffled so a person's reviews are spread over the years.
+ */
+function nestennOwners(team: Collaborator[], linked: number, seed: number): string[] {
+  const newcomers = Math.max(1, Math.round(team.length * 0.1));
+  const settled = team.length - newcomers;
+  const counts = team.map((_, i) => (i >= settled ? (i * 3 + seed) % 5 : 0));
+  let left = linked - counts.reduce((a, b) => a + b, 0);
+  const floor = Math.min(5, Math.floor(left / Math.max(1, settled)));
+  for (let i = 0; i < settled; i++) counts[i] = floor;
+  left -= floor * settled;
+  const weights = team.slice(0, settled).map((_, i) => ((i * 7 + seed) % team.length < 2 ? 4 : 0.6 + (((i * 37 + seed * 11) % 100) / 100) * 1.4));
+  const total = weights.reduce((a, b) => a + b, 0);
+  const shares = weights.map((w) => (left * w) / total);
+  shares.forEach((share, i) => { counts[i] += Math.floor(share); });
+  let rest = linked - counts.reduce((a, b) => a + b, 0);
+  const order = shares.map((share, i) => [share - Math.floor(share), i]).sort((a, b) => b[0] - a[0]);
+  for (let k = 0; rest > 0 && order.length; k = (k + 1) % order.length, rest--) counts[order[k][1]]++;
+  const owners = counts.flatMap((count, i) => Array.from({ length: count }, () => team[i].id));
+  // A fixed shuffle (the same on every load).
+  for (let i = owners.length - 1; i > 0; i--) {
+    const j = (i * 2654435761 + seed * 40503) % (i + 1);
+    [owners[i], owners[j]] = [owners[j], owners[i]];
+  }
+  return owners.slice(0, linked);
+}
 
 /**
  * Fictional staff for each agency certificate, with IDs scoped to the agency (2026-12-04: the whole team, not 3 people, so the
@@ -363,7 +395,15 @@ function nestennDataset(agency: Agency): AgencyDataset | undefined {
   if (real < 0 && demo < 0) return undefined;
   const index = real >= 0 ? real : nestennPlaces.length + demo;
   if (!nestennData.has(agency.id)) {
-    const { team, reviews } = derive(nestennCounts[index], 4.25 + ((index * 3) % 8) / 10, nestennDemoTeam(agency.id, nestennTeamSize(index), index), 10 + index, agency.activities);
+    // 2026-12-04: first with its manager alone (every review that names someone goes to her, so do the replies), to count the
+    // reviews that name someone; then the team those reviews can carry, and each of those reviews to one of them.
+    const manager = nestennDemoTeam(agency.id, 1, index).slice(0, 1);
+    const first = derive(nestennCounts[index], 4.25 + ((index * 3) % 8) / 10, manager, 10 + index, agency.activities);
+    const linked = first.reviews.filter((review) => review.collaboratorId).length;
+    const team = nestennDemoTeam(agency.id, nestennTeamSize(linked), index);
+    const owners = nestennOwners(team, linked, index);
+    let next = 0;
+    const reviews = first.reviews.map((review) => (review.collaboratorId ? { ...review, collaboratorId: owners[next++] } : review));
     // Each review knows its agency (2026-11-30): the group's agency filter and « Agence » in the review details.
     // Each agency picks the same demo reviews: another author, date and comment (of the same mood) for each copy (2026-11-30),
     // so the 252 agencies don't show the same « Damien Martin » one after the other.
