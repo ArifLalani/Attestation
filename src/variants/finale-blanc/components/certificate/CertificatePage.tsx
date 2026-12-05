@@ -45,6 +45,11 @@ function OpenFromLink() {
       const timer = window.setTimeout(() => window.dispatchEvent(new CustomEvent("open-collaborator", { detail: { id }, cancelable: true })), 300);
       return () => window.clearTimeout(timer);
     }
+    // 2026-12-04: #equipe (« Voir toute l'équipe » in an agency's sheet on the group page) opens the whole team here.
+    if (hash === "#equipe") {
+      const timer = window.setTimeout(() => window.dispatchEvent(new CustomEvent("open-all-team")), 300);
+      return () => window.clearTimeout(timer);
+    }
     if (hash !== "#avis" && hash !== "#avis-controles") return;
     if (hash === "#avis-controles") {
       setFilters({ ...emptyFilters, type: "controle" });

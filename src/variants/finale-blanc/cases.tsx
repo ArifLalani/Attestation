@@ -310,13 +310,46 @@ const nestennCounts = (() => {
 /** Each Nestenn agency's reviews, the same on the group's page and on the agency's own page (computed once). */
 const nestennData = new Map<string, AgencyDataset>();
 
-/** Fictional staff for each agency certificate, with IDs scoped to the agency. */
-function nestennDemoTeam(agencyId: string): Collaborator[] {
-  return [
-    { name: "Camille Renaud", role: "Responsable d’agence" },
-    { name: "Nicolas Besson", role: "Négociateur immobilier" },
-    { name: "Sarah Perrin", role: "Négociatrice immobilière" },
-  ].map((member, index) => ({
+const demoFirstNames: [string, "f" | "m"][] = [
+  ["Julie", "f"], ["Thomas", "m"], ["Léa", "f"], ["Maxime", "m"], ["Manon", "f"], ["Antoine", "m"], ["Pauline", "f"], ["Julien", "m"],
+  ["Laura", "f"], ["Romain", "m"], ["Marion", "f"], ["Kevin", "m"], ["Céline", "f"], ["Quentin", "m"], ["Anaïs", "f"], ["Florian", "m"],
+  ["Elodie", "f"], ["Guillaume", "m"], ["Mathilde", "f"], ["Alexandre", "m"], ["Audrey", "f"], ["Benjamin", "m"], ["Charlotte", "f"],
+  ["Damien", "m"], ["Émilie", "f"], ["François", "m"], ["Hélène", "f"], ["Jérôme", "m"], ["Lucie", "f"], ["Olivier", "m"], ["Sophie", "f"],
+];
+const demoLastNames = ["Martin", "Bernard", "Dubois", "Moreau", "Lefebvre", "Garnier", "Faure", "Rousseau", "Blanc", "Guerin", "Muller",
+  "Henry", "Roussel", "Nicolas", "Perrot", "Morin", "Mathieu", "Clement", "Gauthier", "Dumont", "Lopez", "Fontaine", "Chevalier",
+  "Robin", "Masson", "Sanchez", "Boyer", "Denis", "Lemaire", "Duval", "Joly", "Gautier", "Roger", "Roche", "Roy", "Noel", "Meyer"];
+/** Roles past the first three people: mostly négociateurs, some gestion locative, assistants and financing advisers. */
+const demoRole = (index: number, gender: "f" | "m") => {
+  const f = gender === "f";
+  if (index % 11 === 4) return f ? "Assistante commerciale" : "Assistant commercial";
+  if (index % 7 === 2) return f ? "Gestionnaire locative" : "Gestionnaire locatif";
+  if (index % 17 === 9) return f ? "Conseillère en financement" : "Conseiller en financement";
+  return f ? "Négociatrice immobilière" : "Négociateur immobilier";
+};
+/** How many people work at each agency (2026-12-04): between about 40 and 260, so a sheet can say « 214 collaborateurs ». */
+const nestennTeamSize = (index: number) => 40 + ((index * 61 + 170) % 225);
+
+/**
+ * Fictional staff for each agency certificate, with IDs scoped to the agency (2026-12-04: the whole team, not 3 people, so the
+ * group's agency sheet can say how many work there and « Voir toute l'équipe » lands on all of them). The first three keep their IDs.
+ */
+function nestennDemoTeam(agencyId: string, size: number, seed: number): Collaborator[] {
+  const first: Omit<Collaborator, "id" | "email" | "socials">[] = [
+    { name: "Camille Renaud", role: "Responsable d’agence", gender: "f" },
+    { name: "Nicolas Besson", role: "Négociateur immobilier", gender: "m" },
+    { name: "Sarah Perrin", role: "Négociatrice immobilière", gender: "f" },
+  ];
+  const names = new Set(first.map((member) => member.name));
+  const rest: typeof first = [];
+  for (let i = 0; rest.length < size - first.length && i < size * 4; i++) {
+    const [firstName, gender] = demoFirstNames[(i * 7 + seed) % demoFirstNames.length];
+    const name = `${firstName} ${demoLastNames[(i * 11 + seed * 3 + Math.floor(i / demoFirstNames.length)) % demoLastNames.length]}`;
+    if (names.has(name)) continue;
+    names.add(name);
+    rest.push({ name, role: demoRole(rest.length + 3, gender), gender });
+  }
+  return [...first, ...rest].map((member, index) => ({
     ...member,
     id: `${agencyId}-demo-${index + 1}`,
     email: `collaborateur-${index + 1}@example.invalid`,
@@ -330,7 +363,7 @@ function nestennDataset(agency: Agency): AgencyDataset | undefined {
   if (real < 0 && demo < 0) return undefined;
   const index = real >= 0 ? real : nestennPlaces.length + demo;
   if (!nestennData.has(agency.id)) {
-    const { team, reviews } = derive(nestennCounts[index], 4.25 + ((index * 3) % 8) / 10, nestennDemoTeam(agency.id), 10 + index, agency.activities);
+    const { team, reviews } = derive(nestennCounts[index], 4.25 + ((index * 3) % 8) / 10, nestennDemoTeam(agency.id, nestennTeamSize(index), index), 10 + index, agency.activities);
     // Each review knows its agency (2026-11-30): the group's agency filter and « Agence » in the review details.
     // Each agency picks the same demo reviews: another author, date and comment (of the same mood) for each copy (2026-11-30),
     // so the 252 agencies don't show the same « Damien Martin » one after the other.

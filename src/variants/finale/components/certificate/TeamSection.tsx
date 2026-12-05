@@ -165,6 +165,12 @@ export function TeamSection() {
       ? `Nos ${people.length} ${plural} et leurs avis clients.`
       : people.length === 1 ? `Notre ${singular} et ses avis clients.` : null;
   const [listCount, moreList] = useContinuousCount(`${allOpen}|${query}|${sort}`);
+  // 2026-12-04: opened from a link (#equipe, « Voir toute l'équipe » in the group page's agency sheet).
+  useEffect(() => {
+    const open = () => setAllOpen(true);
+    window.addEventListener("open-all-team", open);
+    return () => window.removeEventListener("open-all-team", open);
+  }, []);
   // The profile shows both scores with their number of reviews, whichever view the page is on.
   const scores = selected
     ? (["global", "controle"] as const).map((view) => ({ view, ...summarize(reviewsForScore(reviews, view, selected.person.id)) }))
