@@ -42,7 +42,8 @@ export function AgencyFiche({ agency, name, reviews, team = [], page, contact = 
       <ProfileCard
         cover={
           <>
-            <Image src={agency.officePhoto} alt={`Devanture de ${agency.name}`} fill sizes="(min-width: 900px) 930px, 100vw" style={{ objectFit: "cover" }} />
+            {/* 2026-12-07: the storefront, as at the top of the agency's page (its cover photo); the office photo only without one. */}
+            <Image src={agency.coverPhoto || agency.officePhoto} alt={`Devanture de ${agency.name}`} fill sizes="(min-width: 900px) 930px, 100vw" style={{ objectFit: "cover", objectPosition: agency.coverPhoto ? agency.coverPosition ?? "center" : "center" }} />
             {badge && <Box sx={{ position: "absolute", left: 12, top: 12 }}>{badge}</Box>}
           </>
         }
