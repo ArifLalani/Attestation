@@ -4,17 +4,14 @@ import Box from "@mui/material/Box";
 import ButtonBase from "@mui/material/ButtonBase";
 import Link from "@mui/material/Link";
 import Typography from "@mui/material/Typography";
-import GroupsOutlined from "@mui/icons-material/GroupsOutlined";
 import OpenInNewRounded from "@mui/icons-material/OpenInNewRounded";
 import PlaceOutlined from "@mui/icons-material/PlaceOutlined";
 import dynamic from "next/dynamic";
 import { useMemo, useState } from "react";
 import type { Agency, Collaborator, Review } from "@/data/types";
-import { formatCount } from "@/lib/format";
+import { formatCount, formatScore } from "@/lib/format";
 import { isPublic, reviewsForScore, summarize } from "@/lib/scoring";
 import { tokens } from "@/theme/theme";
-import { Chevron } from "@/variants/finale/components/ui/Chevron";
-import { CtaButton } from "@/variants/finale/components/ui/CtaButton";
 import { RatingChip } from "@/variants/finale/components/ui/RatingChip";
 import { StaffAvatar } from "@/variants/finale/components/ui/StaffAvatar";
 import { UsualWeek } from "./HoursSheet";
@@ -25,17 +22,18 @@ const AgencyMap = dynamic(() => import("./AgencyMap"), { ssr: false });
 /** Street level: the agency's street and the ones around it. */
 const STREET_ZOOM = 16;
 
-/** How many people the sheet shows before « Voir toute l'équipe ». */
-const FEW = 3;
+/** How many faces the sheet shows before « +N Voir tout »: phones 4, desktop 6. */
+const FEW = { xs: 4, md: 6 } as const;
 
 const headSx = { fontSize: 18, fontWeight: 600, lineHeight: 1.3, color: tokens.bleuFonce } as const;
 
 /**
  * 2026-12-04 (JF, option A): an agency's sheet on a group page says where it is and who works there, instead of its reviews.
  * « Où nous trouver »: a street map with its pin (« Ouvrir le plan » opens Google Maps) and the address; « Horaires »: whether
- * it is open now and its usual week (« Horaires exceptionnels » opens the Horaires sheet); « L'équipe de l'agence »: how many work there and a few of them (3), then
- * « Voir toute l'équipe » (the agency's page, its team sheet open) and « Site de l'agence ». A person opens their profile on
- * the agency's own page, when it has one.
+ * it is open now and its usual week (« Horaires exceptionnels » opens the Horaires sheet); « L'équipe de l'agence »: how many work there,
+ * then a row of faces (2026-12-07, option 2: first name and score, 4 on phones, 6 on desktop) ending in « +N Voir tout »;
+ * « Voir toute l'équipe » and « +N » open the agency's page with its team sheet open. A face opens that profile there.
+ * « Site de l'agence » is a round button in the card above.
  * Desktop: the map on the left, the hours on the right, the team under them. Phones: where, when, who.
  */
 export function AgencyWhereWho({ agency, team, reviews, page, onHours }: { agency: Agency; team: Collaborator[]; reviews: Review[]; page?: string; onHours?: () => void }) {
@@ -71,26 +69,34 @@ export function AgencyWhereWho({ agency, team, reviews, page, onHours }: { agenc
     </Box>
   );
 
-  // Phones show 3 people, desktop 6, before « Voir toute l'équipe ». Each: the photo, the name, the whole role, the score.
-  const row = ({ person, average }: (typeof people)[number], index: number) => (
-    <Box component="li" key={person.id} sx={{ display: allTeam || index < FEW ? "block" : "none", minWidth: 0, borderTop: { xs: index ? `1px solid ${tokens.grisMoyen1}` : "none", md: "none" } }}>
+  // Option 2 (2026-12-07): a row of faces, each with its first name and score (WhatsApp, Instagram). The people with a
+  // score come first; the rest keep the team's order. The last circle, « +N Voir tout », opens the whole team.
+  const faces = [...people.filter(({ average }) => average !== null), ...people.filter(({ average }) => average === null)];
+  const seeAll = page ? { component: "a", href: `${page}#equipe` } : { onClick: () => setAllTeam(true) };
+  const cellSx = { width: "100%", flexDirection: "column", justifyContent: "flex-start", gap: 0.5, py: 0.75, borderRadius: "12px", fontFamily: "inherit", color: tokens.bleuFonce, "&:hover": { bgcolor: tokens.bleu5 }, "&.Mui-focusVisible": { outline: `2px solid ${tokens.bleuFonce}`, outlineOffset: 2 } } as const;
+  const shown = (index: number) => (allTeam ? "block" : { xs: index < FEW.xs ? "block" : "none", md: index < FEW.md ? "block" : "none" });
+  const face = ({ person, average }: (typeof faces)[number], index: number) => (
+    <Box component="li" key={person.id} sx={{ display: shown(index), minWidth: 0 }}>
       <ButtonBase
         {...(page ? { component: "a", href: `${page}#collaborateur-${person.id}` } : { disabled: true })}
-        aria-label={page ? `Voir le profil de ${person.name}` : undefined}
-        sx={{ width: "100%", height: "100%", justifyContent: "flex-start", gap: 1.5, px: { xs: 0, md: 1.5 }, py: 1.25, textAlign: "left", fontFamily: "inherit", borderRadius: { md: "12px" }, border: { md: `1px solid ${tokens.grisMoyen1}` }, "&:hover": { bgcolor: tokens.bleu5 }, "&.Mui-focusVisible": { outline: `2px solid ${tokens.bleuFonce}`, outlineOffset: 2 } }}
+        aria-label={`${person.name}, ${person.role}${average !== null ? `, ${formatScore(average)} sur 5` : ", pas encore de note"}${page ? " : voir son profil" : ""}`}
+        title={person.name}
+        sx={cellSx}
       >
-        <StaffAvatar person={person} size={44} />
-        <Box sx={{ flex: 1, minWidth: 0 }}>
-          <Typography sx={{ fontSize: 15, fontWeight: 600, lineHeight: 1.3, color: tokens.bleuFonce }}>{person.name}</Typography>
-          <Typography sx={{ fontSize: 13, lineHeight: 1.3, color: tokens.gris }}>{person.role}</Typography>
-        </Box>
-        {average !== null && <RatingChip value={average} />}
-        {page && <Chevron />}
+        <StaffAvatar person={person} size={52} />
+        <Typography component="span" sx={{ maxWidth: "100%", fontSize: 13, fontWeight: 500, lineHeight: 1.25, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{person.name.split(" ")[0]}</Typography>
+        {average !== null ? <RatingChip value={average} /> : <Box component="span" sx={{ height: 24 }} />}
       </ButtonBase>
     </Box>
   );
-  // Not on the agency's page here: the others open in place.
-  const others = people.length - FEW;
+  const more = (count: number, sx: object) => (
+    <Box component="li" sx={sx}>
+      <ButtonBase {...seeAll} aria-label={`Voir toute l’équipe (${formatCount(people.length)})`} sx={cellSx}>
+        <Box aria-hidden sx={{ width: 52, height: 52, borderRadius: "50%", display: "grid", placeItems: "center", border: `1.5px dashed ${tokens.gris}`, fontSize: 16, fontWeight: 600 }}>+{formatCount(count)}</Box>
+        <Typography component="span" sx={{ fontSize: 13, fontWeight: 500, lineHeight: 1.25, whiteSpace: "nowrap" }}>Voir tout</Typography>
+      </ButtonBase>
+    </Box>
+  );
 
   return (
     // Phones: where, when, who; desktop: the map beside the hours, the team under them.
@@ -118,52 +124,26 @@ export function AgencyWhereWho({ agency, team, reviews, page, onHours }: { agenc
         </Box>
 
       {people.length > 0 && (
-        <Box component="section" aria-labelledby="agency-team-title" sx={{ gridArea: "team", display: "flex", flexDirection: "column", gap: 1.25 }}>
-          {/* 2026-12-04: the size of the team first (« 214 collaborateurs »), then a few of them, then where to see everyone. */}
-          <Box>
-            <Typography id="agency-team-title" component="h3" sx={headSx}>L&apos;équipe de l&apos;agence</Typography>
-            <Typography sx={{ mt: 0.25, fontSize: 14, lineHeight: 1.4, color: tokens.gris }}>
-              <Box component="span" sx={{ fontWeight: 600, color: tokens.bleuFonce }}>{formatCount(people.length)} {people.length > 1 ? "collaborateurs" : "collaborateur"}</Box>
-              {others > 0 && !allTeam && " · en voici quelques-uns"}
-            </Typography>
-          </Box>
-          <Box component="ul" sx={{ listStyle: "none", m: 0, p: 0, display: "grid", gridTemplateColumns: { xs: "minmax(0, 1fr)", md: "repeat(3, minmax(0, 1fr))" }, gap: { xs: 0, md: 1.5 } }}>
-            {people.map(row)}
-          </Box>
-          {others > 0 && !allTeam && (
-            <Box sx={{ display: "flex", flexDirection: { xs: "column", md: "row" }, alignItems: { md: "center" }, gap: { xs: 1.5, md: 2 }, p: { xs: 1.5, md: 2 }, borderRadius: "12px", bgcolor: tokens.grisClair1, border: `1px solid ${tokens.grisMoyen1}` }}>
-              <Box sx={{ display: "flex", alignItems: "center", gap: 1.5, flex: 1, minWidth: 0 }}>
-                <Box aria-hidden sx={{ width: 44, height: 44, flexShrink: 0, borderRadius: "50%", display: "grid", placeItems: "center", bgcolor: tokens.blanc, border: `1px solid ${tokens.grisMoyen1}`, color: tokens.bleuFonce }}>
-                  <GroupsOutlined sx={{ fontSize: 24 }} />
-                </Box>
-                <Box sx={{ minWidth: 0 }}>
-                  <Typography sx={{ fontSize: 15, fontWeight: 600, lineHeight: 1.3, color: tokens.bleuFonce }}>
-                    Et {formatCount(others)} {others > 1 ? "autres collaborateurs" : "autre collaborateur"}
-                  </Typography>
-                  <Typography sx={{ fontSize: 13, lineHeight: 1.35, color: tokens.gris }}>
-                    {page ? "Toute l’équipe et ses avis sont sur la page de l’agence." : "Toute l’équipe de l’agence, avec ses avis."}
-                  </Typography>
-                </Box>
-              </Box>
-              <Box sx={{ display: "flex", flexDirection: { xs: "column", sm: "row" }, gap: 1, flexShrink: 0 }}>
-                <CtaButton
-                  variant="secondary"
-                  {...(page ? { href: `${page}#equipe` } : { onClick: () => setAllTeam(true) })}
-                  sx={{ width: { xs: "100%", md: "auto" }, whiteSpace: "nowrap" }}
-                >
-                  Voir toute l’équipe
-                </CtaButton>
-                <CtaButton
-                  variant="secondary" icon={null} href={agency.website} target="_blank" rel="noopener noreferrer"
-                  endIcon={<OpenInNewRounded aria-hidden sx={{ fontSize: "16px !important" }} />}
-                  aria-label={`Site de l’agence ${agency.name} (nouvel onglet)`}
-                  sx={{ width: { xs: "100%", md: "auto" }, whiteSpace: "nowrap", gap: 0.25 }}
-                >
-                  Site de l’agence
-                </CtaButton>
-              </Box>
+        <Box component="section" aria-labelledby="agency-team-title" sx={{ gridArea: "team", display: "flex", flexDirection: "column", gap: 1.5 }}>
+          <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 2 }}>
+            <Box sx={{ minWidth: 0 }}>
+              <Typography id="agency-team-title" component="h3" sx={headSx}>L&apos;équipe de l&apos;agence</Typography>
+              <Typography sx={{ mt: 0.25, fontSize: 14, fontWeight: 600, lineHeight: 1.4, color: tokens.bleuFonce }}>
+                {formatCount(people.length)} {people.length > 1 ? "collaborateurs" : "collaborateur"}
+              </Typography>
             </Box>
-          )}
+            {(page || people.length > FEW.xs) && !allTeam && (
+              <Link {...(page ? { href: `${page}#equipe` } : { component: "button", type: "button", onClick: () => setAllTeam(true) })} sx={{ flexShrink: 0, fontSize: 14, fontWeight: 600, color: tokens.bleuFonce, textUnderlineOffset: "3px", whiteSpace: "nowrap" }}>
+                <Box component="span" sx={{ display: { xs: "none", md: "inline" } }}>Voir toute l’équipe ›</Box>
+                <Box component="span" sx={{ display: { md: "none" } }}>Tout voir ›</Box>
+              </Link>
+            )}
+          </Box>
+          <Box component="ul" sx={{ listStyle: "none", m: 0, p: 0, display: "grid", gridTemplateColumns: { xs: "repeat(5, minmax(0, 1fr))", md: "repeat(7, 84px)" }, columnGap: { xs: 0.5, md: 1.5 }, rowGap: 1.5 }}>
+            {faces.map(face)}
+            {!allTeam && people.length > FEW.xs && more(people.length - FEW.xs, { display: { xs: "block", md: "none" }, minWidth: 0 })}
+            {!allTeam && people.length > FEW.md && more(people.length - FEW.md, { display: { xs: "none", md: "block" }, minWidth: 0 })}
+          </Box>
         </Box>
       )}
     </Box>

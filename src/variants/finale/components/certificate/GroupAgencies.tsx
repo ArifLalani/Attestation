@@ -25,7 +25,7 @@ import { AgencyWhereWho } from "./AgencyWhereWho";
 import { HoursSheet } from "./HoursSheet";
 import { InfoLine, ProfileCard, ProfileLines, ProfileName, RatingSummary, RoundAction } from "./ProfileCard";
 import OpenInNewRounded from "@mui/icons-material/OpenInNewRounded";
-import ScheduleOutlined from "@mui/icons-material/ScheduleOutlined";
+import LanguageOutlined from "@mui/icons-material/LanguageOutlined";
 import DirectionsOutlined from "@mui/icons-material/DirectionsOutlined";
 import PhoneOutlined from "@mui/icons-material/PhoneOutlined";
 import PlaceOutlined from "@mui/icons-material/PlaceOutlined";
@@ -246,7 +246,8 @@ export function GroupAgencies({ listMode, onListModeChange }: { listMode: Agency
             {page && <RoundAction primary href={page} icon={<OpenInNewRounded />} label="Sa page" ariaLabel={`Voir la page de ${open.name}`} />}
             <RoundAction href={`tel:${open.phone.replace(/\s/g, "")}`} icon={<PhoneOutlined />} label="Appeler" ariaLabel={`Appeler ${open.name} au ${open.phone}`} />
             <RoundAction href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(open.address)}`} external icon={<DirectionsOutlined />} label="Itinéraire" ariaLabel={`Itinéraire vers ${open.name} (Google Maps)`} />
-            <RoundAction onClick={() => setHoursOpen(true)} haspopup icon={<ScheduleOutlined />} label="Horaires" ariaLabel={`Horaires de ${open.name}`} />
+            {/* 2026-12-07: « Site web » instead of « Horaires » (the hours are beside the map below, « Horaires exceptionnels » opens that sheet). */}
+            {open.website && <RoundAction href={open.website} external icon={<LanguageOutlined />} label="Site web" ariaLabel={`Site de l’agence ${open.name} (nouvel onglet)`} />}
           </>
         }
       >
