@@ -10,6 +10,7 @@ import { createContext, useContext, useMemo } from "react";
 import { agencies as lbiAgencies, getAgency, mainAgencyId } from "@/data/agencies";
 import { getAgencyDataset, type AgencyDataset } from "@/data/reviews";
 import { assignActivity, companyActivities } from "@/data/activities";
+import { isPublic, summarize } from "@/lib/scoring";
 import type { Agency, Collaborator, Criterion, Review, WeekHours } from "@/data/types";
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -163,6 +164,33 @@ export function parentGroupFor(agency: Agency, useCase: UseCase | null) {
   if (lbiAgencies.some(({ id }) => id === agency.id) || (useCase && lbiScenarios.includes(useCase.slug))) {
     return lbiGroupLink;
   }
+}
+
+/** A group an agency belongs to, for « Nos groupes » in its sheet: its page, logo, number of agencies and score. */
+export interface GroupSummary { name: string; href: string; logo?: string; agencies: number; average: number | null; count: number }
+
+const groupSummaries = new Map<string, GroupSummary>();
+
+/**
+ * The groups an agency belongs to (2026-12-07). The demo has one each: La Boîte Immo's agencies its group, Nestenn's
+ * agencies Nestenn. Built from the group's own page (same agencies, reviews and score), once, when a sheet asks for it.
+ */
+export function groupsFor(agency: Agency, useCase: UseCase | null): GroupSummary[] {
+  const link = parentGroupFor(agency, useCase);
+  if (!link) return [];
+  const slug = link.href.split("/").pop()!;
+  let summary = groupSummaries.get(slug);
+  if (!summary) {
+    const group = buildCase(slug);
+    if (!group) return [];
+    const stats = summarize(group.dataset.reviews);
+    summary = {
+      name: group.agency.name, href: link.href, logo: group.agency.logo || undefined, agencies: group.extraAgencies?.length ?? 0,
+      average: isPublic(stats.count, group.agency.publicThreshold) ? stats.average : null, count: stats.count,
+    };
+    groupSummaries.set(slug, summary);
+  }
+  return [summary];
 }
 
 /** Six to fourteen more La Boîte Immo agencies around Toulon and Marseille, for Case 9 (more than 5 agencies). */

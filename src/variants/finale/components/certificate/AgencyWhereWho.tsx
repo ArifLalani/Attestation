@@ -7,11 +7,14 @@ import Typography from "@mui/material/Typography";
 import OpenInNewRounded from "@mui/icons-material/OpenInNewRounded";
 import PlaceOutlined from "@mui/icons-material/PlaceOutlined";
 import dynamic from "next/dynamic";
+import Image from "next/image";
 import { useMemo, useState } from "react";
 import type { Agency, Collaborator, Review } from "@/data/types";
 import { formatCount, formatScore } from "@/lib/format";
 import { isPublic, reviewsForScore, summarize } from "@/lib/scoring";
 import { tokens } from "@/theme/theme";
+import type { GroupSummary } from "@/variants/finale/cases";
+import { Chevron } from "@/variants/finale/components/ui/Chevron";
 import { RatingChip } from "@/variants/finale/components/ui/RatingChip";
 import { StaffAvatar } from "@/variants/finale/components/ui/StaffAvatar";
 import { UsualWeek } from "./HoursSheet";
@@ -34,9 +37,10 @@ const headSx = { fontSize: 18, fontWeight: 600, lineHeight: 1.3, color: tokens.b
  * then a row of faces (2026-12-07, option 2: first name and score, 4 on phones, 6 on desktop) ending in « +N Voir tout »;
  * « Voir toute l'équipe » and « +N » open the agency's page with its team sheet open. A face opens that profile there.
  * « Site de l'agence » is a round button in the card above.
+ * On the agency's own page (2026-12-07) no team (it is on the page): « Nos groupes », the groups it belongs to, each opening its page.
  * Desktop: the map on the left, the hours on the right, the team under them. Phones: where, when, who.
  */
-export function AgencyWhereWho({ agency, team, reviews, page, onHours }: { agency: Agency; team: Collaborator[]; reviews: Review[]; page?: string; onHours?: () => void }) {
+export function AgencyWhereWho({ agency, team, reviews, page, groups = [], onHours }: { agency: Agency; team: Collaborator[]; reviews: Review[]; page?: string; groups?: GroupSummary[]; onHours?: () => void }) {
   const [allTeam, setAllTeam] = useState(false);
   const address = agency.address.replace(/, France$/, "");
   const scores = useMemo(() => {
@@ -123,8 +127,10 @@ export function AgencyWhereWho({ agency, team, reviews, page, onHours }: { agenc
           )}
         </Box>
 
+      {(people.length > 0 || groups.length > 0) && (
+      <Box sx={{ gridArea: "team", display: "flex", flexDirection: "column", gap: 3.5 }}>
       {people.length > 0 && (
-        <Box component="section" aria-labelledby="agency-team-title" sx={{ gridArea: "team", display: "flex", flexDirection: "column", gap: 1.5 }}>
+        <Box component="section" aria-labelledby="agency-team-title" sx={{ display: "flex", flexDirection: "column", gap: 1.5 }}>
           <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 2 }}>
             <Box sx={{ minWidth: 0 }}>
               <Typography id="agency-team-title" component="h3" sx={headSx}>L&apos;équipe de l&apos;agence</Typography>
@@ -145,6 +151,41 @@ export function AgencyWhereWho({ agency, team, reviews, page, onHours }: { agenc
             {!allTeam && people.length > FEW.md && more(people.length - FEW.md, { display: { xs: "none", md: "block" }, minWidth: 0 })}
           </Box>
         </Box>
+      )}
+      {groups.length > 0 && (
+        <Box component="section" aria-labelledby="agency-groups-title" sx={{ display: "flex", flexDirection: "column", gap: 1.5 }}>
+          <Box>
+            <Typography id="agency-groups-title" component="h3" sx={headSx}>Nos groupes</Typography>
+            <Typography sx={{ mt: 0.25, fontSize: 14, lineHeight: 1.4, color: tokens.gris }}>
+              {groups.length > 1 ? `L’agence fait partie de ${groups.length} groupes` : "L’agence fait partie de ce groupe"}
+            </Typography>
+          </Box>
+          <Box component="ul" sx={{ listStyle: "none", m: 0, p: 0, display: "grid", gridTemplateColumns: { xs: "minmax(0, 1fr)", md: "repeat(2, minmax(0, 1fr))" }, gap: 1.25 }}>
+            {groups.map((group) => (
+              <li key={group.href}>
+                <ButtonBase
+                  component="a" href={group.href}
+                  aria-label={`${group.name}, ${formatCount(group.agencies)} agences${group.average !== null ? `, ${formatScore(group.average)} sur 5` : ""} : voir la page du groupe`}
+                  sx={{ width: "100%", justifyContent: "flex-start", gap: 1.5, p: 1.5, textAlign: "left", fontFamily: "inherit", color: tokens.bleuFonce, borderRadius: "12px", border: `1px solid ${tokens.grisMoyen1}`, "&:hover": { bgcolor: tokens.bleu5 }, "&.Mui-focusVisible": { outline: `2px solid ${tokens.bleuFonce}`, outlineOffset: 2 } }}
+                >
+                  <Box aria-hidden sx={{ position: "relative", width: 48, height: 48, flexShrink: 0, borderRadius: "10px", overflow: "hidden", border: `1px solid ${tokens.grisMoyen1}`, bgcolor: tokens.blanc, display: "grid", placeItems: "center", fontSize: 15, fontWeight: 600 }}>
+                    {group.logo ? <Image src={group.logo} alt="" fill sizes="48px" style={{ objectFit: "contain", padding: 4 }} /> : group.name.split(/\s+/).slice(0, 2).map((word) => word[0]).join("").toUpperCase()}
+                  </Box>
+                  <Box sx={{ flex: 1, minWidth: 0 }}>
+                    <Typography sx={{ fontSize: 15, fontWeight: 600, lineHeight: 1.3 }}>{group.name}</Typography>
+                    <Typography sx={{ fontSize: 13, lineHeight: 1.3, color: tokens.gris }}>
+                      {formatCount(group.agencies)} {group.agencies > 1 ? "agences" : "agence"}{group.count > 0 && ` · ${formatCount(group.count)} avis`}
+                    </Typography>
+                  </Box>
+                  {group.average !== null && <RatingChip value={group.average} />}
+                  <Chevron />
+                </ButtonBase>
+              </li>
+            ))}
+          </Box>
+        </Box>
+      )}
+      </Box>
       )}
     </Box>
   );

@@ -15,7 +15,12 @@ import { tokens } from "@/theme/theme";
 import { emptyFilters, useCertificate } from "@/components/certificate/CertificateContext";
 import { AgencyActionButtons, AgencyInfoLines, LineChevron, infoLineSx } from "./AgencyLines";
 import { CardTitle } from "./ReputationCard";
-import { useCaseData } from "@/variants/finale/cases";
+import { groupsFor, parentGroupFor, useCaseData } from "@/variants/finale/cases";
+import { ResponsiveSheet } from "@/variants/finale/components/ui/ResponsiveSheet";
+import { OneLineTitle } from "@/variants/finale/components/ui/ListToolbar";
+import { Chevron } from "@/variants/finale/components/ui/Chevron";
+import { AgencyFiche } from "./AgencyFiche";
+import { HoursSheet } from "./HoursSheet";
 import { GroupAgencies } from "./GroupAgencies";
 
 /** Pins carry a letter for the first five agencies only (A to E). */
@@ -46,6 +51,9 @@ function LocationAgencies() {
   const { sector, agencyById, datasetFor, useCase } = useCaseData();
   const [selectedId, setSelectedId] = useState(agency.id);
   const [mapVisible, setMapVisible] = useState(false);
+  // 2026-12-07: the agency's sheet, from its name or its pin tapped again.
+  const [ficheOpen, setFicheOpen] = useState(false);
+  const [hoursOpen, setHoursOpen] = useState(false);
   const mapContainer = useRef<HTMLDivElement>(null);
   const locations = useMemo(() => [agency, ...agency.sisterAgencyIds.map(agencyById).filter((item): item is Agency => Boolean(item))], [agency, agencyById]);
   const summaries = useMemo(() => new Map(locations.map((location) => [location.id, summarize(datasetFor(location).reviews)])), [locations, datasetFor]);
@@ -62,6 +70,9 @@ function LocationAgencies() {
   const selectedIndex = locations.indexOf(selected);
   const globalSummary = summaries.get(selected.id)!;
   const isCurrent = selected.id === agency.id;
+  const title = `${selected.name} · ${selected.city}`;
+  const parent = parentGroupFor(selected, useCase);
+  const groups = useMemo(() => (ficheOpen ? groupsFor(selected, useCase) : []), [ficheOpen, selected, useCase]);
   const reviewLink = isCurrent ? undefined : {
     // A Nestenn agency (Case 10) has its own page; the demo agencies use the normal one.
     // « Voir sa page » (2026-12-02): the top of its page, no jump to Les avis.
@@ -86,14 +97,25 @@ function LocationAgencies() {
           From 1200 px the two columns match Démarche Qualité below (two equal halves, 32 px apart), so their edges line up. */}
       <Box sx={{ display: "grid", gridTemplateColumns: { xs: "minmax(0, 1fr)", md: "minmax(0, 1.35fr) minmax(0, 1fr)", lg: "minmax(0, 1fr) minmax(0, 1fr)" }, columnGap: { xs: 2, lg: 4 }, rowGap: 2, alignItems: "stretch" }}>
         <Box ref={mapContainer} role="region" aria-label={t("mapLabel")} sx={{ height: { xs: 240, sm: 360, md: "auto" }, position: { md: "relative" }, "& > *": { position: { md: "absolute !important" }, inset: { md: 0 } }, borderRadius: { xs: "12px", sm: "16px" }, overflow: "hidden", bgcolor: tokens.grisClair2, border: `1px solid ${tokens.grisMoyen1}` }}>
-          {mapVisible ? <AgencyMap agencies={locations} selectedId={selected.id} onSelect={setSelectedId} scores={scores} letters={!single} cluster={!single} focusFirst /> : <Box sx={{ height: "100%", display: "grid", placeItems: "center", fontSize: 14, color: tokens.gris }}>{t("mapLoading")}</Box>}
+          {mapVisible ? <AgencyMap agencies={locations} selectedId={selected.id} onSelect={(id) => (id === selected.id ? setFicheOpen(true) : setSelectedId(id))} scores={scores} letters={!single} cluster={!single} focusFirst /> : <Box sx={{ height: "100%", display: "grid", placeItems: "center", fontSize: 14, color: tokens.gris }}>{t("mapLoading")}</Box>}
         </Box>
 
         <Box sx={{ display: "flex", flexDirection: "column", minWidth: 0, px: { xs: 0.5, md: 0 } }}>
-          <Box sx={{ display: "flex", alignItems: "center", gap: 1.5, pb: 1.25 }}>
-            {!single && <AgencyLetter index={selectedIndex} active size={32} />}
-            <Typography component="h3" aria-live="polite" sx={{ flex: 1, minWidth: 0, fontSize: 17, fontWeight: 600, lineHeight: 1.25, color: tokens.bleuFonce }}>{selected.name} · {selected.city}</Typography>
-          </Box>
+          {/* 2026-12-07: the name opens the agency's sheet, as on a group's page, with « Nos groupes ». */}
+          <Typography component="h3" aria-live="polite" sx={{ m: 0, mb: 0.5 }}>
+            <ButtonBase
+              onClick={() => setFicheOpen(true)}
+              aria-haspopup="dialog"
+              sx={{ width: "calc(100% + 16px)", mx: -1, px: 1, py: 0.75, justifyContent: "flex-start", gap: 1.5, borderRadius: "10px", textAlign: "left", fontFamily: "inherit", color: tokens.bleuFonce, "&:hover": { bgcolor: tokens.bleu5 }, "&.Mui-focusVisible": { outline: `2px solid ${tokens.bleuFonce}`, outlineOffset: 2 } }}
+            >
+              {!single && <AgencyLetter index={selectedIndex} active size={32} />}
+              <Box component="span" sx={{ flex: 1, minWidth: 0, fontSize: 17, fontWeight: 600, lineHeight: 1.25 }}>{title}</Box>
+              <Box component="span" sx={{ display: "inline-flex", alignItems: "center", gap: 0.25, flexShrink: 0, fontSize: 14, fontWeight: 600, whiteSpace: "nowrap" }}>
+                <Box component="span" sx={{ display: { xs: "none", sm: "inline" } }}>Voir la fiche</Box>
+                <Chevron />
+              </Box>
+            </ButtonBase>
+          </Typography>
 
           <AgencyInfoLines agency={selected} />
           {/* No reviews yet (Case 3): no « Tous les avis (0) » line. */}
@@ -134,6 +156,10 @@ function LocationAgencies() {
           )}
         </Box>
       </Box>
+      <ResponsiveSheet side open={ficheOpen} onClose={() => setFicheOpen(false)} title={parent ? <OneLineTitle title={sector.tab} of={parent.name} /> : sector.tab} closeLabel="Fermer" dialogWidth={960}>
+        <AgencyFiche agency={selected} name={title} reviews={datasetFor(selected).reviews} page={reviewLink?.href} contact={isCurrent} groups={groups} onHours={() => setHoursOpen(true)} />
+      </ResponsiveSheet>
+      <HoursSheet agency={selected} open={hoursOpen} onClose={() => setHoursOpen(false)} />
     </Box>
   );
 }

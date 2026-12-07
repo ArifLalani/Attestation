@@ -11,7 +11,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import type { Agency } from "@/data/types";
 import { normalize } from "@/lib/assistant";
 import { formatCount, formatScore } from "@/lib/format";
-import { isPublic, reviewsForScore, summarize } from "@/lib/scoring";
+import { isPublic, summarize } from "@/lib/scoring";
 import { tokens } from "@/theme/theme";
 import { useCertificate } from "@/components/certificate/CertificateContext";
 import { useCaseData } from "@/variants/finale-blanc/cases";
@@ -21,14 +21,8 @@ import { CompactRow, compactRowSx } from "@/variants/finale-blanc/components/ui/
 import { CheckAvatar } from "@/variants/finale-blanc/components/ui/StaffAvatar";
 import { AgencyAvatar } from "./AgencyChooser";
 import { closeAllSheets } from "@/variants/finale-blanc/components/ui/sheetStack";
-import { AgencyWhereWho } from "./AgencyWhereWho";
+import { AgencyFiche } from "./AgencyFiche";
 import { HoursSheet } from "./HoursSheet";
-import { InfoLine, ProfileCard, ProfileLines, ProfileName, RatingSummary, RoundAction } from "./ProfileCard";
-import OpenInNewRounded from "@mui/icons-material/OpenInNewRounded";
-import LanguageOutlined from "@mui/icons-material/LanguageOutlined";
-import DirectionsOutlined from "@mui/icons-material/DirectionsOutlined";
-import PhoneOutlined from "@mui/icons-material/PhoneOutlined";
-import PlaceOutlined from "@mui/icons-material/PlaceOutlined";
 import { ChipRow, CountChip, ListSearchBar, LoadMore, OneLineTitle, SheetTitle, sortList, useContinuousCount, type ListSort } from "@/variants/finale-blanc/components/ui/ListToolbar";
 import { CardTitle } from "./ReputationCard";
 import { Chevron } from "@/variants/finale-blanc/components/ui/Chevron";
@@ -141,7 +135,6 @@ export function GroupAgencies({ listMode, onListModeChange }: { listMode: Agency
   const open = locations.find((location) => location.id === openId);
   const isHeadOffice = open?.id === agency.id;
   const openReviews = open ? datasetFor(open).reviews : [];
-  const openScores = open ? (["global", "controle"] as const).map((view) => ({ view, ...summarize(reviewsForScore(openReviews, view)) })) : [];
   // An agency's own page (2026-11-30): « Voir la page » opens it at the top, the scores open it on its reviews.
   const page = open && !isHeadOffice ? useCase?.pageOf?.(open) : undefined;
 
@@ -229,38 +222,9 @@ export function GroupAgencies({ listMode, onListModeChange }: { listMode: Agency
         <LoadMore onMore={moreList} shown={Math.min(listCount, matches.length)} total={matches.length} noun="agences" allLabel="Toutes les agences sont affichées" />
     </>
   );
+  // 2026-12-07: the same sheet as on an agency's own page (AgencyFiche), here with its team and « Sa page ».
   const details = open && (
-    <Box sx={{ p: 2, display: "flex", flexDirection: "column", gap: 2 }}>
-      {/* 2026-12-03 (option A): the profile card. The storefront across the top; the name, the sector and address, the
-          rating line (text) and the status; the round actions (Sa page, Appeler, Itinéraire, Horaires) under it on phones,
-          on its right on desktop. « Sa page » is the only way to the agency's page from the card. */}
-      <ProfileCard
-        cover={
-          <>
-            <Image src={open.officePhoto} alt={`Devanture de ${open.name}`} fill sizes="(min-width: 900px) 930px, 100vw" style={{ objectFit: "cover" }} />
-            {isHeadOffice && <Box sx={{ position: "absolute", left: 12, top: 12 }}><HeadOfficeTag /></Box>}
-          </>
-        }
-        actions={
-          <>
-            {page && <RoundAction primary href={page} icon={<OpenInNewRounded />} label="Sa page" ariaLabel={`Voir la page de ${open.name}`} />}
-            <RoundAction href={`tel:${open.phone.replace(/\s/g, "")}`} icon={<PhoneOutlined />} label="Appeler" ariaLabel={`Appeler ${open.name} au ${open.phone}`} />
-            <RoundAction href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(open.address)}`} external icon={<DirectionsOutlined />} label="Itinéraire" ariaLabel={`Itinéraire vers ${open.name} (Google Maps)`} />
-            {/* 2026-12-07: « Site web » instead of « Horaires » (the hours are beside the map below, « Horaires exceptionnels » opens that sheet). */}
-            {open.website && <RoundAction href={open.website} external icon={<LanguageOutlined />} label="Site web" ariaLabel={`Site de l’agence ${open.name} (nouvel onglet)`} />}
-          </>
-        }
-      >
-        <ProfileName>{open.name}</ProfileName>
-        {/* 2026-12-07: no activité chips under its name; whether it is open is in the hours beside the map. */}
-        <ProfileLines>
-          <InfoLine icon={<PlaceOutlined />}>{open.sector} · {open.address.replace(/, France$/, "")}</InfoLine>
-          <RatingSummary global={openScores[0]} controle={openScores[1]} />
-        </ProfileLines>
-      </ProfileCard>
-      {/* 2026-12-04 (JF, option A): no reviews here any more: where the agency is, what it does and who works there. */}
-      <AgencyWhereWho key={open.id} agency={open} team={isHeadOffice ? [] : datasetFor(open).team} reviews={openReviews} page={page} onHours={() => setHoursOpen(true)} />
-    </Box>
+    <AgencyFiche agency={open} reviews={openReviews} team={isHeadOffice ? [] : datasetFor(open).team} page={page} badge={isHeadOffice ? <HeadOfficeTag /> : undefined} onHours={() => setHoursOpen(true)} />
   );
 
   return (

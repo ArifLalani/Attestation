@@ -105,8 +105,9 @@ export function AgencyActionButtons({ agency }: { agency: Agency }) {
   const [contactOpen, setContactOpen] = useState(false);
   return (
     <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", sm: "1fr 1fr" }, gap: 1, mt: 1.5 }}>
-      <CtaButton variant="secondary" icon={null} onClick={() => setContactOpen(true)} aria-haspopup="dialog" startIcon={<ChatBubbleOutlineRounded />} sx={{ gap: 0.25, whiteSpace: "nowrap" }}>
-        Contacter l’agence
+      {/* 2026-12-07: yellow, « Contacter ». */}
+      <CtaButton variant="primary" icon={null} onClick={() => setContactOpen(true)} aria-haspopup="dialog" startIcon={<ChatBubbleOutlineRounded />} sx={{ gap: 0.25, whiteSpace: "nowrap" }}>
+        Contacter
       </CtaButton>
       <ContactSheet agency={agency} open={contactOpen} onClose={() => setContactOpen(false)} />
       <CtaButton variant="secondary" icon={null} href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(agency.address)}`} target="_blank" rel="noopener" aria-label={`Itinéraire vers ${agency.name} (Google Maps)`} startIcon={<DirectionsOutlined />} sx={{ gap: 0.25 }}>
