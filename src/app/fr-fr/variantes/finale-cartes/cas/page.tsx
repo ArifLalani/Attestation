@@ -21,11 +21,11 @@ export default function Page() {
   return (
     <main style={{ fontFamily: "Poppins, sans-serif", maxWidth: 720, margin: "0 auto", padding: "40px 20px", color: "#041b44" }}>
       <h1 style={{ fontSize: 28 }}>Cas d’usage · version finale</h1>
-      <p style={{ color: "#5b6b85" }}>Le cas 7 (questions de l’encart IA) se voit dans chaque cas. La page normale : <Link href="/fr-fr/variantes/finale/20871">/finale/20871</Link>.</p>
+      <p style={{ color: "#5b6b85" }}>Le cas 7 (questions de l’encart IA) se voit dans chaque cas. La page normale : <Link href="/fr-fr/variantes/finale-cartes/20871">/finale-cartes/20871</Link>.</p>
       <ul style={{ listStyle: "none", padding: 0, display: "grid", gap: 12 }}>
         {cases.map(([slug, title, text]) => (
           <li key={slug} style={{ border: "1px solid #dfe9ef", borderRadius: 12, padding: 16 }}>
-            <Link href={`/fr-fr/variantes/finale/cas/${slug}`} style={{ fontWeight: 600, color: "#041b44" }}>{title}</Link>
+            <Link href={`/fr-fr/variantes/finale-cartes/cas/${slug}`} style={{ fontWeight: 600, color: "#041b44" }}>{title}</Link>
             <div style={{ fontSize: 14, color: "#5b6b85", marginTop: 4 }}>{text}</div>
           </li>
         ))}

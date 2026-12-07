@@ -2,7 +2,7 @@
 
 /**
  * Use cases (2026-11-26): the edge states of the certificate page, each one a demo client built from the La Boîte Immo data.
- * Open them at /fr-fr/variantes/finale-blanc/cas/<slug>. The default page (/finale/20871) is the « normal » case: real estate,
+ * Open them at /fr-fr/variantes/finale/cas/<slug>. The default page (/finale/20871) is the « normal » case: real estate,
  * a logo, a photo, a team of 6, 5 agencies, 2 500 reviews.
  */
 
@@ -156,7 +156,7 @@ const lbi = getAgency(mainAgencyId)!;
 const lbiTeam = () => getAgencyDataset(lbi).team;
 
 const lbiGroupSlug = "groupe-la-boite-immo";
-const lbiGroupLink = { name: lbi.name, href: `/fr-fr/variantes/finale-blanc/cas/${lbiGroupSlug}` };
+const lbiGroupLink = { name: lbi.name, href: `/fr-fr/variantes/finale/cas/${lbiGroupSlug}` };
 
 export function parentGroupFor(agency: Agency, useCase: UseCase | null) {
   if (useCase?.parentGroup) return useCase.parentGroup;
@@ -455,7 +455,7 @@ function nestennDataset(agency: Agency): AgencyDataset | undefined {
 function nestennGroupDataset(agencies: Agency[]): AgencyDataset {
   return { team: [], reviews: agencies.flatMap((item) => nestennDataset(item)?.reviews ?? []) };
 }
-const nestennPage = (agency: Agency) => (agency.id.startsWith("nestenn-") ? `/fr-fr/variantes/finale-blanc/cas/10-${agency.id}` : undefined);
+const nestennPage = (agency: Agency) => (agency.id.startsWith("nestenn-") ? `/fr-fr/variantes/finale/cas/10-${agency.id}` : undefined);
 
 function nestenn(): { agency: Agency; agencies: Agency[]; demo: Agency[] } {
   const common = {
@@ -527,7 +527,7 @@ export function buildCase(slug: string): UseCase | null {
         },
         extraAgencies: branches, dataset: { team: [], reviews }, datasetOf: getAgencyDataset,
         hero: { kicker: "Un réseau d’agences à vos côtés.", tagline: "Des expériences clients qui comptent." },
-        pageOf: (branch) => `/fr-fr/variantes/finale-blanc/${branch.id}`,
+        pageOf: (branch) => `/fr-fr/variantes/finale/${branch.id}`,
       };
     }
     case "1-sans-logo":
@@ -608,7 +608,7 @@ export function buildCase(slug: string): UseCase | null {
       return {
         slug, title: `Cas 10 · ${own.name} (agence du groupe)`, sector: "immobilier",
         agency: { ...own, sisterAgencyIds: others.map((item) => item.id) }, extraAgencies: others,
-        parentGroup: { name: groupAgency.name, href: "/fr-fr/variantes/finale-blanc/cas/10-nestenn" },
+        parentGroup: { name: groupAgency.name, href: "/fr-fr/variantes/finale/cas/10-nestenn" },
         dataset: nestennDataset(own)!,
         hero: { kicker: "Plus de 400 agences. De vraies expériences.", tagline: "Bien estimer pour mieux décider." },
         datasetOf: nestennDataset, pageOf: nestennPage,

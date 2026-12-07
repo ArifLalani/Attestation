@@ -13,8 +13,8 @@ import { ResponsiveSheet } from "@/variants/finale/components/ui/ResponsiveSheet
  * Demo shortcuts (2026-12-04), shared by the two versions of the page.
  *
  * Versions — the number keys:
- *   1 = Version Hero   (/variantes/finale-blanc: the wide photo hero, white page without cards)
- *   2 = Version Cartes (/variantes/finale: the original layout, each section in its card)
+ *   1 = Version Hero   (/variantes/finale since 2026-12-07, the link sent to everyone; old /finale-blanc links redirect there: the wide photo hero, white page without cards)
+ *   2 = Version Cartes (/variantes/finale-cartes: the original layout, each section in its card)
  * Switching version keeps the case and the section being looked at.
  *
  * Use cases — the home row, in the current version:
@@ -26,8 +26,8 @@ import { ResponsiveSheet } from "@/variants/finale/components/ui/ResponsiveSheet
  */
 type Version = { key: string; segment: string; title: string; detail: string };
 const versions: Version[] = [
-  { key: "1", segment: "finale-blanc", title: "Version Hero", detail: "Grande photo en haut, sans cartes" },
-  { key: "2", segment: "finale", title: "Version Cartes", detail: "Chaque section dans sa carte" },
+  { key: "1", segment: "finale", title: "Version Hero", detail: "Grande photo en haut, sans cartes" },
+  { key: "2", segment: "finale-cartes", title: "Version Cartes", detail: "Chaque section dans sa carte" },
 ];
 
 type Case = { key: string; slug: string; title: string; detail: string };
