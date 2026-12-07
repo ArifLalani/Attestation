@@ -10,7 +10,6 @@ import PlaceOutlined from "@mui/icons-material/PlaceOutlined";
 import dynamic from "next/dynamic";
 import { useMemo, useState } from "react";
 import type { Agency, Collaborator, Review } from "@/data/types";
-import { companyActivities } from "@/data/activities";
 import { formatCount } from "@/lib/format";
 import { isPublic, reviewsForScore, summarize } from "@/lib/scoring";
 import { tokens } from "@/theme/theme";
@@ -32,30 +31,12 @@ const FEW = 3;
 const headSx = { fontSize: 18, fontWeight: 600, lineHeight: 1.3, color: tokens.bleuFonce } as const;
 
 /**
- * What the agency does (2026-12-04): its activités professionnelles as small chips, under its name in the sheet's card.
- */
-export function ActivityChips({ agency }: { agency: Agency }) {
-  const activities = companyActivities(agency);
-  if (!activities.length) return null;
-  return (
-    <Box component="ul" aria-label="Ce que fait l'agence" sx={{ listStyle: "none", m: 0, mt: 0.75, p: 0, display: "flex", flexWrap: "wrap", gap: 0.75 }}>
-      {activities.map((activity) => (
-        <Box component="li" key={activity.id} sx={{ px: 1.25, py: 0.5, borderRadius: "8px", bgcolor: tokens.grisClair1, border: `1px solid ${tokens.grisMoyen1}`, fontSize: 13, lineHeight: 1.3, color: tokens.bleuFonce }}>
-          {activity.label}
-        </Box>
-      ))}
-    </Box>
-  );
-}
-
-/**
  * 2026-12-04 (JF, option A): an agency's sheet on a group page says where it is and who works there, instead of its reviews.
  * « Où nous trouver »: a street map with its pin (« Ouvrir le plan » opens Google Maps) and the address; « Horaires »: whether
  * it is open now and its usual week (« Horaires exceptionnels » opens the Horaires sheet); « L'équipe de l'agence »: how many work there and a few of them (3), then
  * « Voir toute l'équipe » (the agency's page, its team sheet open) and « Site de l'agence ». A person opens their profile on
  * the agency's own page, when it has one.
  * Desktop: the map on the left, the hours on the right, the team under them. Phones: where, when, who.
- * Its activités are chips under the agency's name in the card above (ActivityChips).
  */
 export function AgencyWhereWho({ agency, team, reviews, page, onHours }: { agency: Agency; team: Collaborator[]; reviews: Review[]; page?: string; onHours?: () => void }) {
   const [allTeam, setAllTeam] = useState(false);

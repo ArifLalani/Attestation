@@ -21,7 +21,7 @@ import { CompactRow, compactRowSx } from "@/variants/finale-blanc/components/ui/
 import { CheckAvatar } from "@/variants/finale-blanc/components/ui/StaffAvatar";
 import { AgencyAvatar } from "./AgencyChooser";
 import { closeAllSheets } from "@/variants/finale-blanc/components/ui/sheetStack";
-import { ActivityChips, AgencyWhereWho } from "./AgencyWhereWho";
+import { AgencyWhereWho } from "./AgencyWhereWho";
 import { HoursSheet } from "./HoursSheet";
 import { InfoLine, ProfileCard, ProfileLines, ProfileName, RatingSummary, RoundAction } from "./ProfileCard";
 import OpenInNewRounded from "@mui/icons-material/OpenInNewRounded";
@@ -251,8 +251,7 @@ export function GroupAgencies({ listMode, onListModeChange }: { listMode: Agency
         }
       >
         <ProfileName>{open.name}</ProfileName>
-        {/* 2026-12-04: what it does under its name; whether it is open moved to the hours beside the map. */}
-        <ActivityChips agency={open} />
+        {/* 2026-12-07: no activité chips under its name; whether it is open is in the hours beside the map. */}
         <ProfileLines>
           <InfoLine icon={<PlaceOutlined />}>{open.sector} · {open.address.replace(/, France$/, "")}</InfoLine>
           <RatingSummary global={openScores[0]} controle={openScores[1]} />
