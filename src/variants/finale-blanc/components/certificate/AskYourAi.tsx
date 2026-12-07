@@ -2,7 +2,6 @@
 
 import Box from "@mui/material/Box";
 import ButtonBase from "@mui/material/ButtonBase";
-import Radio from "@mui/material/Radio";
 import Snackbar from "@mui/material/Snackbar";
 import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
@@ -77,40 +76,61 @@ function AiChoice({ value, onChange, labelId }: { value: AiModel; onChange: (mod
   );
 }
 
-/** "2. Choisissez votre question": the 3 ready-made questions and "Poser ma propre question" (a field opens under it). */
-function QuestionChoice({ list, value, onChange, custom, onCustomChange, labelId }: { list: AiQuestion[]; value: Question; onChange: (question: Question) => void; custom: string; onCustomChange: (text: string) => void; labelId: string }) {
+/**
+ * "2. Votre question" (2026-12-07, option D): the ready-made questions as pills over one field, as in the AIs' own apps.
+ * A pill fills the field with its question; typing in the field makes the question the visitor's own (« custom »).
+ * No box in a box, no « Poser ma propre question » line.
+ */
+function QuestionField({ list, value, onChange, custom, onCustomChange, labelId }: { list: AiQuestion[]; value: Question; onChange: (question: Question) => void; custom: string; onCustomChange: (text: string) => void; labelId: string }) {
   const t = useTranslations("VarianteFinale.askAi");
-  const name = useId();
+  const hintId = useId();
+  const text = value === "custom" ? custom : list.find((item) => item.key === value)?.label ?? "";
   return (
-    <Box role="radiogroup" aria-labelledby={labelId} sx={{ display: "flex", flexDirection: "column", gap: 1 }}>
-      {[...list.map((item) => item.key), "custom"].map((question) => {
-        const selected = value === question;
-        return (
-          <Box key={question} sx={{ borderRadius: "12px", border: `1px solid ${selected ? tokens.bleuFonce : tokens.grisMoyen1}`, boxShadow: selected ? `inset 0 0 0 1px ${tokens.bleuFonce}` : "none", bgcolor: selected ? tokens.grisClair1 : tokens.blanc, transition: "border-color 150ms ease, background-color 150ms ease" }}>
-            <Box component="label" sx={{ display: "flex", alignItems: "center", gap: 0.5, pl: 0.5, pr: 1.5, minHeight: 52, cursor: "pointer" }}>
-              <Radio name={name} checked={selected} onChange={() => onChange(question)} sx={{ color: tokens.gris, "&.Mui-checked": { color: tokens.bleuFonce } }} />
-              <Typography component="span" sx={{ fontSize: 15, fontWeight: selected ? 600 : 500, color: tokens.bleuFonce }}>{question === "custom" ? t("questions.custom") : list.find((item) => item.key === question)?.label}</Typography>
-            </Box>
-            {question === "custom" && selected && (
-              <Box sx={{ px: 1.5, pb: 1.5 }}>
-                <TextField
-                  autoFocus
-                  fullWidth
-                  multiline
-                  minRows={2}
-                  label={t("customLabel")}
-                  placeholder={t("customPlaceholder")}
-                  value={custom}
-                  onChange={(event) => onCustomChange(event.target.value)}
-                  helperText={`${custom.length}/${CUSTOM_MAX}`}
-                  slotProps={{ htmlInput: { maxLength: CUSTOM_MAX }, formHelperText: { sx: { textAlign: "right" } } }}
-                  sx={{ "& .MuiInputBase-root": { bgcolor: tokens.blanc } }}
-                />
-              </Box>
-            )}
-          </Box>
-        );
-      })}
+    <Box sx={{ display: "flex", flexDirection: "column", gap: 1.25 }}>
+      <Box role="radiogroup" aria-label="Suggestions" sx={{ display: "flex", flexWrap: "wrap", gap: 1 }}>
+        {list.map((item) => {
+          const selected = value === item.key;
+          return (
+            <ButtonBase
+              key={item.key}
+              role="radio"
+              aria-checked={selected}
+              onClick={() => onChange(item.key)}
+              sx={{
+                px: 1.5, py: 0.875, borderRadius: "999px", textAlign: "left", fontFamily: "inherit", fontSize: 14, fontWeight: 500, lineHeight: 1.3,
+                border: `1px solid ${selected ? tokens.bleuFonce : tokens.grisMoyen1}`, bgcolor: selected ? tokens.bleuFonce : tokens.blanc, color: selected ? tokens.blanc : tokens.bleuFonce,
+                transition: "background-color 150ms ease, border-color 150ms ease",
+                "&:hover": { bgcolor: selected ? tokens.bleuFonce : tokens.grisClair1 },
+                ...focusSx,
+              }}
+            >
+              {item.label}
+            </ButtonBase>
+          );
+        })}
+      </Box>
+      <TextField
+        fullWidth
+        multiline
+        minRows={2}
+        placeholder={t("customPlaceholder")}
+        value={text}
+        onChange={(event) => {
+          onChange("custom");
+          onCustomChange(event.target.value);
+        }}
+        slotProps={{ htmlInput: { maxLength: CUSTOM_MAX, "aria-labelledby": labelId, "aria-describedby": hintId } }}
+        sx={{
+          "& .MuiOutlinedInput-root": { borderRadius: "12px", fontSize: 15, lineHeight: 1.45, color: tokens.bleuFonce, bgcolor: tokens.blanc },
+          "& .MuiOutlinedInput-notchedOutline": { borderColor: tokens.grisMoyen1 },
+          "& .MuiOutlinedInput-root:hover .MuiOutlinedInput-notchedOutline": { borderColor: tokens.gris },
+          "& .MuiOutlinedInput-root.Mui-focused .MuiOutlinedInput-notchedOutline": { borderColor: tokens.bleuFonce, borderWidth: "1.5px" },
+        }}
+      />
+      <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 2, mt: -0.5, fontSize: 12.5, lineHeight: 1.4, color: tokens.gris }}>
+        <span id={hintId}>{t("customHint")}</span>
+        <Box component="span" sx={{ flexShrink: 0 }}>{text.length}/{CUSTOM_MAX}</Box>
+      </Box>
     </Box>
   );
 }
@@ -148,10 +168,8 @@ function AskYourAiSheet({ list, reads, question, setQuestion, onCopied }: { list
       footer={
         <Box sx={{ p: 2, pt: 1.5, flexShrink: 0, borderTop: `1px solid ${tokens.grisMoyen1}`, display: "flex", flexDirection: "column", gap: 1.25 }}>
           <Typography sx={{ fontSize: 12.5, lineHeight: 1.45, color: tokens.gris }}>{model === "gemini" ? t("noteCopy") : t("note", { model: tm(model) })}</Typography>
-          <Box sx={{ display: "flex", gap: 1.5, "& > *": { flex: 1 } }}>
-            <CtaButton variant="secondary" icon={null} onClick={close}>
-              {t("close")}
-            </CtaButton>
+          {/* 2026-12-07: no « Fermer » (the × at the top closes it); « Ouvrir … » takes the full width. */}
+          <Box sx={{ display: "flex", "& > *": { flex: 1 } }}>
             {/* A real link, so the phone can hand it to the AI's app. */}
             <CtaButton
               href={build ? "#" : geminiUrl}
@@ -184,8 +202,8 @@ function AskYourAiSheet({ list, reads, question, setQuestion, onCopied }: { list
           <AiChoice value={model} onChange={setAssistantModel} labelId={aiLabelId} />
         </Box>
         <Box sx={{ display: "flex", flexDirection: "column", gap: 1.25 }}>
-          <Typography id={questionLabelId} component="h3" sx={stepTitle}>{t("stepQuestion")}</Typography>
-          <QuestionChoice list={list} value={question} onChange={setQuestion} custom={custom} onCustomChange={setCustom} labelId={questionLabelId} />
+          <Typography id={questionLabelId} component="h3" sx={stepTitle}>{t("stepQuestionField")}</Typography>
+          <QuestionField list={list} value={question} onChange={setQuestion} custom={custom} onCustomChange={setCustom} labelId={questionLabelId} />
         </Box>
       </Box>
     </ResponsiveSheet>

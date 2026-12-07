@@ -14,6 +14,8 @@
       "intro": "Posez vos questions sur <b>{name} · {city}</b> à l’IA que vous utilisez déjà. Elle lit cette page (avis, équipe, horaires) pour vous répondre.",
       "stepAi": "1. Choisissez votre IA",
       "stepQuestion": "2. Choisissez votre question",
+      "stepQuestionField": "2. Votre question",
+      "customHint": "Choisissez une suggestion ou écrivez la vôtre.",
       "questions": {
         "reviews": "Résumer les avis clients",
         "team": "Présenter l’équipe",
