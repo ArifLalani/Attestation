@@ -100,7 +100,7 @@ export function AgencyWhereWho({ agency, team, reviews, page, onHours }: { agenc
 
   return (
     // Phones: where, when, who; desktop: the map beside the hours, the team under them.
-    <Box sx={{ display: "grid", gridTemplateColumns: { xs: "minmax(0, 1fr)", md: "minmax(0, 1.15fr) minmax(0, 1fr)" }, gridTemplateAreas: { xs: '"where" "side" "team"', md: '"where side" "team team"' }, columnGap: 3, rowGap: { xs: 3, md: 3.5 }, alignItems: "start", pt: 1 }}>
+    <Box sx={{ display: "grid", gridTemplateColumns: { xs: "minmax(0, 1fr)", md: "minmax(0, 1.15fr) minmax(0, 1fr)" }, gridTemplateAreas: { xs: '"where" "side" "team"', md: '"where side" "team team"' }, columnGap: { xs: 3, md: 6 }, rowGap: { xs: 3, md: 3.5 }, alignItems: "start", pt: 1 }}>
         <Box component="section" aria-labelledby="where-title" sx={{ gridArea: "where", display: "flex", flexDirection: "column", gap: 1.25 }}>
           <Typography id="where-title" component="h3" sx={headSx}>Où nous trouver</Typography>
           {map}
