@@ -82,13 +82,6 @@ function LocationAgencies() {
     <Box component="section" id="nos-agences" aria-labelledby="agencies-title" sx={{ scrollMarginTop: `calc(var(--certificate-header-height, ${tokens.headerHeight}px) + 16px)`, bgcolor: tokens.blanc, borderRadius: "20px", boxShadow: tokens.shadowCard, px: { xs: 1.5, md: 2 }, py: { xs: 1.5, md: 2 }, display: "flex", flexDirection: "column", gap: 2 }}>
       {/* An agency's page (2026-11-30): « Notre agence » (« Notre établissement »…), even with other agencies in its network. */}
       <CardTitle id="agencies-title" eyebrow={sector.ourPlace} heading={t("heading")} />
-      <Typography sx={{ fontSize: 14, color: tokens.gris }}>
-        {single
-          ? "Retrouvez l’adresse, les horaires et l’itinéraire."
-          : sector.place === "agence"
-            ? `Trouvez l’agence ${agency.name} la plus proche de chez vous.`
-            : `Trouvez l’établissement ${agency.name} le plus proche de chez vous.`}
-      </Typography>
       {/* The map on the left, the agency's lines on the right (under the map on phones).
           From 1200 px the two columns match Démarche Qualité below (two equal halves, 32 px apart), so their edges line up. */}
       <Box sx={{ display: "grid", gridTemplateColumns: { xs: "minmax(0, 1fr)", md: "minmax(0, 1.35fr) minmax(0, 1fr)", lg: "minmax(0, 1fr) minmax(0, 1fr)" }, columnGap: { xs: 2, lg: 4 }, rowGap: 2, alignItems: "stretch" }}>
