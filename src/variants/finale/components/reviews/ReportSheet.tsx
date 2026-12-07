@@ -16,6 +16,8 @@ import { tokens } from "@/theme/theme";
 
 const reasons = ["inappropriate", "fake", "personal", "offTopic", "other"] as const;
 
+const buttonSx = { width: { xs: "100%", md: "auto" }, minWidth: { md: 200 }, px: 3 } as const;
+
 /** "Signaler" (not in the Figma): reason + optional details, then a confirmation. Nothing is sent. */
 export function ReportSheet({ review, onClose }: { review: Review | null; onClose: () => void }) {
   const t = useTranslations("Report");
@@ -37,14 +39,16 @@ export function ReportSheet({ review, onClose }: { review: Review | null; onClos
       onClose={onClose}
       title={sent ? t("doneTitle") : t("title")}
       closeLabel={t("close")}
+      // 2026-12-07 (JF): a pop-up on desktop; one button, on the right (full width on phones); no « Fermer » (the × closes it).
+      centered
       footer={
-        <Box sx={{ p: 2, pt: 1, flexShrink: 0 }}>
+        <Box sx={{ p: 2, pt: 1.5, flexShrink: 0, borderTop: `1px solid ${tokens.grisMoyen1}`, display: "flex", justifyContent: "flex-end" }}>
           {sent ? (
-            <CtaButton variant="secondary" icon={null} onClick={onClose}>
-              {t("doneButton")}
+            <CtaButton icon={null} onClick={onClose} sx={buttonSx}>
+              {t("finish")}
             </CtaButton>
           ) : (
-            <CtaButton disabled={!reason} onClick={() => setSent(true)}>
+            <CtaButton disabled={!reason} onClick={() => setSent(true)} sx={buttonSx}>
               {t("submit")}
             </CtaButton>
           )}

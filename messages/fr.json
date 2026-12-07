@@ -437,7 +437,8 @@
     "close": "Fermer",
     "doneTitle": "Merci pour votre signalement",
     "doneText": "Opinion System va examiner cet avis. Il reste visible pendant l’examen.",
-    "doneButton": "Fermer"
+    "doneButton": "Fermer",
+    "finish": "Terminé"
   },
   "ReviewRequest": {
     "title": "Déposer un avis",
@@ -481,7 +482,8 @@
     "invalidEmail": "Adresse e-mail invalide",
     "doneTitle": "C’est envoyé !",
     "doneText": "{firstName}, vous allez recevoir le questionnaire Opinion System à l’adresse {email}. Merci de prendre quelques minutes pour y répondre.",
-    "doneButton": "Fermer"
+    "doneButton": "Fermer",
+    "finish": "Terminé"
   },
   "Platforms": {
     "google": "Google",

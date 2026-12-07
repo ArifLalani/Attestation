@@ -7,6 +7,7 @@ import FormHelperText from "@mui/material/FormHelperText";
 import IconButton from "@mui/material/IconButton";
 import InputAdornment from "@mui/material/InputAdornment";
 import Link from "@mui/material/Link";
+import MenuItem from "@mui/material/MenuItem";
 import TextField from "@mui/material/TextField";
 import Tooltip from "@mui/material/Tooltip";
 import Typography from "@mui/material/Typography";
@@ -188,14 +189,9 @@ export function ReviewRequestSheet() {
   };
   const activityMissing = touched && !form.product;
 
-  const footerButtons = (primary: React.ReactNode) => (
-    <Box sx={{ display: "flex", gap: 1.5, "& > *": { flex: 1 } }}>
-      <CtaButton variant="secondary" icon={null} onClick={close}>
-        {t("close")}
-      </CtaButton>
-      {primary}
-    </Box>
-  );
+  // 2026-12-07 (JF): one button, on the right on desktop, full width on phones; no « Fermer » (the × closes it).
+  const footerButtons = (primary: React.ReactNode) => <Box sx={{ display: "flex", justifyContent: "flex-end" }}>{primary}</Box>;
+  const buttonSx = { width: { xs: "100%", md: "auto" }, minWidth: { md: 180 }, px: 3 } as const;
 
   const conditions = (
     <Box ref={contentRef} sx={{ p: 2, display: "flex", flexDirection: "column", gap: 2 }}>
@@ -240,6 +236,25 @@ export function ReviewRequestSheet() {
         <TextField label={t("firstName")} autoComplete="given-name" {...field("firstName")} />
         <TextField label={t("lastName")} autoComplete="family-name" {...field("lastName")} />
       </Box>
+      {desktop ? (
+        <TextField
+          select
+          required
+          fullWidth
+          size="small"
+          label={t("country")}
+          value={form.country}
+          onChange={(event) => set({ country: event.target.value as CountryCode })}
+          slotProps={{ select: { renderValue: (code) => countries.find((item) => item.code === code)?.name ?? "" } }}
+        >
+          {countries.map((item) => (
+            <MenuItem key={item.code} value={item.code} sx={{ gap: 2, fontSize: 15 }}>
+              <Box component="span" sx={{ flex: 1 }}>{item.name}</Box>
+              <Box component="span" sx={{ fontSize: 13, color: tokens.gris }}>{item.dial}</Box>
+            </MenuItem>
+          ))}
+        </TextField>
+      ) : (
       <PickerField
         ref={countryRef}
         avatar={false}
@@ -249,8 +264,9 @@ export function ReviewRequestSheet() {
         emptyMuted
         changeLabel={t("countryTitle")}
         onClick={() => openList("country")}
-        expanded={desktop ? undefined : list === "country"}
+        expanded={list === "country"}
       />
+      )}
       <TextField
         label={t("phone")}
         type="tel"
@@ -276,6 +292,23 @@ export function ReviewRequestSheet() {
           },
         }}
       />
+      {desktop ? (
+        <TextField
+          select
+          required
+          fullWidth
+          size="small"
+          label={t("activity")}
+          value={form.product}
+          error={activityMissing}
+          helperText={activityMissing ? t("required") : undefined}
+          onChange={(event) => set({ product: event.target.value })}
+        >
+          {activityOptions.map((option) => (
+            <MenuItem key={option.value} value={option.value} sx={{ fontSize: 15 }}>{option.label}</MenuItem>
+          ))}
+        </TextField>
+      ) : (
       <Box>
         <PickerField
           ref={activityRef}
@@ -287,10 +320,11 @@ export function ReviewRequestSheet() {
           emptyMuted
           changeLabel={t("activityTitle")}
           onClick={() => openList("activity")}
-          expanded={desktop ? undefined : list === "activity"}
+          expanded={list === "activity"}
         />
         {activityMissing && <FormHelperText error sx={{ mx: "14px" }}>{t("required")}</FormHelperText>}
       </Box>
+      )}
       <TextField
         label={t("description")}
         multiline
@@ -341,6 +375,8 @@ export function ReviewRequestSheet() {
       onClose={close}
       title={step === "sent" ? t("doneTitle") : t("title")}
       closeLabel={t("close")}
+      // 2026-12-07 (JF): a pop-up on desktop (Pays and Activité professionnelle are dropdowns there); phones keep the sheet.
+      centered
       subPage={{
         open: list !== null,
         title: lastList === "activity" ? t("activityTitle") : t("countryTitle"),
@@ -351,13 +387,11 @@ export function ReviewRequestSheet() {
       footer={
         <Box sx={{ p: 2, pt: 1.5, flexShrink: 0, borderTop: `1px solid ${tokens.grisMoyen1}` }}>
           {step === "sent" ? (
-            <CtaButton variant="secondary" icon={null} onClick={close}>
-              {t("doneButton")}
-            </CtaButton>
+            footerButtons(<CtaButton icon={null} onClick={close} sx={buttonSx}>{t("finish")}</CtaButton>)
           ) : step === "conditions" ? (
-            footerButtons(<CtaButton onClick={() => setStep("form")}>{t("continue")}</CtaButton>)
+            footerButtons(<CtaButton onClick={() => setStep("form")} sx={buttonSx}>{t("continue")}</CtaButton>)
           ) : (
-            footerButtons(<CtaButton onClick={send}>{t("send")}</CtaButton>)
+            footerButtons(<CtaButton onClick={send} sx={buttonSx}>{t("send")}</CtaButton>)
           )}
         </Box>
       }

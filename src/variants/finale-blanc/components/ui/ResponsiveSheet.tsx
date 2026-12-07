@@ -1,6 +1,7 @@
 "use client";
 
 import Box from "@mui/material/Box";
+import Dialog from "@mui/material/Dialog";
 import Drawer from "@mui/material/Drawer";
 import IconButton from "@mui/material/IconButton";
 import ArrowBackRounded from "@mui/icons-material/ArrowBackRounded";
@@ -35,6 +36,8 @@ interface ResponsiveSheetProps {
   dropdownAlign?: "left" | "right";
   /** Desktop: the side sheet even when `anchorEl` is given (e.g. Trier par). */
   side?: boolean;
+  /** Desktop (2026-12-07, JF): a centred pop-up over the darkened page instead of a side sheet, for a short task (Déposer un avis, Signaler). Width: `dialogWidth` (520 px by default). Phones keep the bottom sheet. */
+  centered?: boolean;
   /**
    * Desktop side sheet only: a second page that slides in from the right with a back arrow, like the team list in Filtres.
    * Échap on it goes back. Phones ignore it (open a second sheet instead).
@@ -64,12 +67,13 @@ interface ResponsiveSheetProps {
  * From 900 px: a full-height side sheet from the right, over the page with a light backdrop, like the filters;
  * a small window under `anchorEl` when one is given (unless `side`).
  */
-export function ResponsiveSheet({ open, onClose, title, closeLabel, actions, header, footer, children, anchorEl, dropdownWidth = 420, dropdownAlign = "right", dialogWidth, side = false, subPage, leading, onBack, backLabel, hideClose = false, keepClose = false, onCloseAll, fullHeight = false, stacked = false, under = false }: ResponsiveSheetProps) {
+export function ResponsiveSheet({ open, onClose, title, closeLabel, actions, header, footer, children, anchorEl, dropdownWidth = 420, dropdownAlign = "right", dialogWidth, side = false, centered = false, subPage, leading, onBack, backLabel, hideClose = false, keepClose = false, onCloseAll, fullHeight = false, stacked = false, under = false }: ResponsiveSheetProps) {
   const desktop = useMediaQuery("(min-width:900px)", { noSsr: true });
   const titleId = useId();
   // Desktop: everything that used to be a centred window opens as a side sheet.
-  const sideSheet = desktop && (side || !anchorEl);
-  const dropdown = desktop && !side && Boolean(anchorEl);
+  const popup = desktop && centered;
+  const sideSheet = desktop && !centered && (side || !anchorEl);
+  const dropdown = desktop && !centered && !side && Boolean(anchorEl);
   // Over another sheet (2026-11-30): only a back arrow, to the sheet under it; the X is on that first sheet.
   const { stacked: onTop, layer } = useSheetStack(open, onClose);
   const back = onBack ?? (onTop && !dropdown ? onClose : undefined);
@@ -86,7 +90,7 @@ export function ResponsiveSheet({ open, onClose, title, closeLabel, actions, hea
   const dropdownMaxHeight = dropdown && open && anchorEl ? `max(440px, calc(100vh - ${Math.round(anchorEl.getBoundingClientRect().bottom) + 24}px))` : undefined;
 
   const body = (
-    <Box sx={{ display: "flex", flexDirection: "column", height: sideSheet ? "100%" : fullHeight && !desktop ? "94dvh" : undefined, maxHeight: sideSheet ? "none" : (dropdownMaxHeight ?? (desktop ? "min(80vh, 760px)" : "92dvh")), bgcolor: tokens.blanc }}>
+    <Box sx={{ display: "flex", flexDirection: "column", height: sideSheet ? "100%" : fullHeight && !desktop ? "94dvh" : undefined, maxHeight: sideSheet ? "none" : (dropdownMaxHeight ?? (popup ? "min(85vh, 760px)" : desktop ? "min(80vh, 760px)" : "92dvh")), bgcolor: tokens.blanc }}>
       {!desktop && (
         <Box sx={{ bgcolor: tokens.grisClair1, py: 1, display: "flex", justifyContent: "center", flexShrink: 0 }}>
           <Box sx={{ width: 60, height: 5, borderRadius: 2.5, bgcolor: tokens.grisMoyen1 }} />
@@ -170,6 +174,22 @@ export function ResponsiveSheet({ open, onClose, title, closeLabel, actions, hea
         )}
           </Box>
       </Drawer>
+    );
+  }
+
+  if (popup) {
+    return (
+      <Dialog
+        open={open}
+        onClose={onClose}
+        sx={{ zIndex: (theme) => theme.zIndex.drawer + layer }}
+        slotProps={{
+          backdrop: { sx: { bgcolor: stacked ? "transparent" : "rgba(4, 27, 68, 0.48)" } },
+          paper: { "aria-labelledby": titleId, sx: { width: dialogWidth ?? 520, maxWidth: "calc(100vw - 32px)", m: 2, borderRadius: "16px", overflow: "hidden", boxShadow: "0 24px 60px rgba(4, 27, 68, 0.35)" } },
+        }}
+      >
+        {body}
+      </Dialog>
     );
   }
 
