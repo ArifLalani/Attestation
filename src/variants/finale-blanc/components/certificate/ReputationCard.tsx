@@ -6,7 +6,7 @@ import Link from "@mui/material/Link";
 import Rating from "@mui/material/Rating";
 import Typography from "@mui/material/Typography";
 import { useTranslations } from "next-intl";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { FigmaIcon } from "@/variants/finale-blanc/components/ui/FigmaIcon";
 import { Laurel } from "@/variants/finale-blanc/components/ui/Laurel";
 import { PickerField } from "@/variants/finale-blanc/components/ui/PickerField";
@@ -212,6 +212,34 @@ export function ReputationCard({ agencyOpen, onOpenAgencies }: { agencyOpen: boo
     // to clear it). Only « Voir tous les avis » opens the sheet.
     goToSection("avis");
   };
+  // 2026-12-08: the shine of the hero's score box (Version Cartes) on this one too, phones included: a light sweeps across
+  // (2.1 s), rests 2.9 s, again and again; only while the box is on screen, never for people who turn animations off.
+  const scoreBoxRef = useRef<HTMLDivElement>(null);
+  const shineRef = useRef<HTMLSpanElement>(null);
+  useEffect(() => {
+    const box = scoreBoxRef.current;
+    const shine = shineRef.current;
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    if (!box || !shine || reducedMotion.matches) return;
+    let animation: Animation | undefined;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry) return;
+      if (entry.intersectionRatio < 0.4) { animation?.pause(); return; }
+      if (animation) { animation.play(); return; }
+      animation = shine.animate([
+        { opacity: 0, transform: "translateX(-78%)", easing: "cubic-bezier(.25,.6,.45,1)" },
+        { opacity: 1, transform: "translateX(-40%)", offset: 0.1 },
+        { opacity: 0.9, transform: "translateX(31%)", offset: 0.29 },
+        { opacity: 0, transform: "translateX(78%)", offset: 0.42 },
+        { opacity: 0, transform: "translateX(78%)" },
+      ], { duration: 5000, iterations: Infinity });
+    }, { threshold: [0, 0.4] });
+    observer.observe(box);
+    return () => {
+      observer.disconnect();
+      animation?.cancel();
+    };
+  }, [visible, scoreView]);
   const scoreBoxBackground = controle
     ? "linear-gradient(120deg, rgba(67, 182, 163, 0.01) 0%, rgba(38, 128, 112, 0.10) 100%)"
     : "linear-gradient(120deg, rgba(44, 149, 255, 0.01) 0%, rgba(26, 89, 153, 0.10) 100%)";
@@ -291,7 +319,11 @@ export function ReputationCard({ agencyOpen, onOpenAgencies }: { agencyOpen: boo
         <Box sx={{ display: "flex", flexDirection: "column", minWidth: 0 }}>
           {visible ? (
             <Box
+              ref={scoreBoxRef}
               sx={{
+                position: "relative",
+                overflow: "hidden",
+                isolation: "isolate",
                 flex: { md: 1 },
                 display: "flex",
                 flexDirection: "column",
@@ -306,6 +338,13 @@ export function ReputationCard({ agencyOpen, onOpenAgencies }: { agencyOpen: boo
                 textAlign: "center",
               }}
             >
+              {/* The shine: a white light with a tint of the view's colour at its edges, under the score and the text. */}
+              <Box ref={shineRef} component="span" aria-hidden sx={{
+                position: "absolute", inset: "-55%", zIndex: -1, pointerEvents: "none", opacity: 0,
+                background: controle
+                  ? "linear-gradient(108deg, transparent 28%, rgba(67,182,163,0.16) 40%, rgba(255,255,255,0.95) 48%, rgba(67,182,163,0.14) 56%, transparent 70%)"
+                  : "linear-gradient(108deg, transparent 28%, rgba(44,149,255,0.16) 40%, rgba(255,255,255,0.95) 48%, rgba(44,149,255,0.14) 56%, transparent 70%)",
+              }} />
               <Box sx={{ display: "flex", alignItems: "center", gap: { xs: 1, sm: 2 } }}>
                 <Laurel side="left" color={ink} height={96} />
                 <Box sx={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 1.5 }}>
