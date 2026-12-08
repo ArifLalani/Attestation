@@ -20,6 +20,7 @@ import { ActivityPicker } from "./ActivityPicker";
 import { activitiesWithReviews, activityLabel } from "@/data/activities";
 import { withCollaborator } from "@/lib/reviewFilters";
 import { DefinitionsSheet } from "./DefinitionsSheet";
+import { AskYourAi } from "./AskYourAi";
 import { useCaseData, placeLabel } from "@/variants/finale-blanc/cases";
 import { SheetTitle } from "@/variants/finale-blanc/components/ui/ListToolbar";
 
@@ -407,6 +408,9 @@ export function ReputationCard({ agencyOpen, onOpenAgencies }: { agencyOpen: boo
           </Link>
         </Typography>
       </Box>
+
+      {/* 2026-12-08 (email): « Demandez à votre IA » moved up here, level with the reviews: summarise them or ask a question in the visitor's own AI. */}
+      <AskYourAi />
 
       {/* Desktop: a side sheet from the right, like the filters and the sort. Phones: a bottom sheet. */}
       <CollaboratorPicker

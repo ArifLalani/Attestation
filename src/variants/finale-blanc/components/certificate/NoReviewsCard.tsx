@@ -10,6 +10,7 @@ import { tokens } from "@/theme/theme";
 import { CtaButton } from "@/variants/finale-blanc/components/ui/CtaButton";
 import { useCaseData } from "@/variants/finale-blanc/cases";
 import { CardTitle } from "./ReputationCard";
+import { AskYourAi } from "./AskYourAi";
 
 /**
  * Case 7 (2026-11-26, restored 2026-11-30): a client with no reviews yet. Instead of the Réputation card and the reviews list, one card says what the
@@ -54,6 +55,10 @@ export function NoReviewsCard() {
           <RateReviewOutlined sx={{ fontSize: 20 }} />
           Déposer un avis
         </CtaButton>
+      </Box>
+      {/* 2026-12-08: no reviews to summarise, the bar only sends a question (« Demander à »). */}
+      <Box sx={{ gridColumn: "1 / -1", minWidth: 0 }}>
+        <AskYourAi />
       </Box>
     </Box>
   );

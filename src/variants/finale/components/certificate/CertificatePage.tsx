@@ -15,7 +15,6 @@ import { AgenciesSection } from "./AgenciesSection";
 import type { AgencyListMode } from "./GroupAgencies";
 import { QualitySection } from "./QualitySection";
 import { BusinessPitch } from "./BusinessPitch";
-import { AskYourAi } from "./AskYourAi";
 import { NoReviewsCard } from "./NoReviewsCard";
 import { DemoShortcuts } from "@/variants/DemoShortcuts";
 import { CertificateFooter } from "./CertificateFooter";
@@ -134,8 +133,7 @@ export function CertificatePage({ agencyId, caseSlug }: { agencyId: string; case
           </Box>
           <Box id="qualite" sx={sectionSx}>
             <QualitySection />
-            {/* 2026-12-02: ask an AI about this agency, after Démarche Qualité and before Vous êtes une entreprise ?. */}
-            <AskYourAi />
+            {/* 2026-12-08: « Demandez à votre IA » moved up into the Réputation card (or the no-reviews card). */}
             <BusinessPitch />
           </Box>
         </Box>

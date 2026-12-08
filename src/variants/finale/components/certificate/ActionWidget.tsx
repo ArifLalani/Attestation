@@ -35,6 +35,7 @@ import { CtaButton } from "@/variants/finale/components/ui/CtaButton";
 import { FigmaIcon } from "@/variants/finale/components/ui/FigmaIcon";
 import { DefinitionsSheet } from "./DefinitionsSheet";
 import { OpenStatus } from "./OpenStatus";
+import { focusAskAi } from "./AskYourAi";
 import { useCaseData } from "@/variants/finale/cases";
 import { Chevron } from "@/variants/finale/components/ui/Chevron";
 
@@ -160,7 +161,7 @@ function CardContent({ onDone, titleId, onLearnMore }: { onDone: () => void; tit
   const tb = useTranslations("Business");
   const { useCase } = useCaseData();
   const ta = useTranslations("Actions");
-  const { agency, reviews, setPanel, openAssistant } = useCertificate();
+  const { agency, reviews, setPanel } = useCertificate();
   const { share, snackbar } = useShare();
 
   const showHours = () => {
@@ -246,8 +247,8 @@ function CardContent({ onDone, titleId, onLearnMore }: { onDone: () => void; tit
             onLinkClick={(event) => event.currentTarget.setAttribute("href", directionsUrl(agency.address))}
           />
           <ActionBox icon={<LanguageOutlined />} label={tb("website")} href={agency.website} />
-          {/* No assistant of our own: the "Demandez à votre IA" sheet (ChatGPT, Claude, Gemini…). */}
-          <ActionBox icon={<AutoAwesome sx={{ color: tokens.vertOs }} />} label={ta("askAi")} onClick={() => { onDone(); openAssistant(); }} />
+          {/* No assistant of our own: scrolls to the « Demandez à votre IA » bar in Réputation and puts the cursor in its field (2026-12-08). */}
+          <ActionBox icon={<AutoAwesome sx={{ color: tokens.vertOs }} />} label={ta("askAi")} onClick={() => { onDone(); focusAskAi(); }} />
           <ActionBox icon={<StorefrontOutlined />} label={ta("signup")} href={opinionSystemLinks.signup} />
         </Box>
       </Box>
@@ -347,7 +348,7 @@ function FabMenu() {
   const t = useTranslations("VarianteFinale.widget");
   const tb = useTranslations("Business");
   const ta = useTranslations("Actions");
-  const { agency, setPanel, openAssistant } = useCertificate();
+  const { agency, setPanel } = useCertificate();
   const { useCase } = useCaseData();
   const { share, snackbar } = useShare();
   const shown = useAfterFirstScroll();
@@ -419,8 +420,8 @@ function FabMenu() {
             />
             <MenuRow icon={<Box component="span" sx={{ width: 22, display: "grid", placeItems: "center", flexShrink: 0 }}><FigmaIcon name="share" size={22} /></Box>} label={t("share")} onClick={() => act(share)} />
             {website && <MenuRow icon={<LanguageOutlined />} label={tb("website")} detail={website} href={agency.website} onLinkClick={() => close(false)} />}
-            {/* No assistant of our own: the « Demandez à votre IA » sheet (ChatGPT, Claude, Gemini…). */}
-            <MenuRow icon={<AutoAwesome sx={{ color: tokens.vertOs }} />} label={ta("askAi")} onClick={() => act(openAssistant)} />
+            {/* No assistant of our own: scrolls to the « Demandez à votre IA » bar in Réputation and puts the cursor in its field (2026-12-08). */}
+            <MenuRow icon={<AutoAwesome sx={{ color: tokens.vertOs }} />} label={ta("askAi")} onClick={() => act(focusAskAi)} />
             <Box sx={{ px: 1.75, pt: 1.5 }}>
               <CtaButton icon={null} startIcon={<ChatBubbleOutlineRounded />} onClick={() => act(() => setPanel("contact"))} aria-haspopup="dialog" sx={{ minHeight: 48, fontSize: 15 }}>
                 {t("contact")}
