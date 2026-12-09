@@ -20,6 +20,7 @@ import { formatScore } from "@/lib/format";
 import { tokens } from "@/theme/theme";
 import { AiLogo, type AiModel } from "@/variants/finale/components/ui/AiLogo";
 import { CtaButton } from "@/variants/finale/components/ui/CtaButton";
+import { Chevron } from "@/variants/finale/components/ui/Chevron";
 import { ResponsiveSheet } from "@/variants/finale/components/ui/ResponsiveSheet";
 import { useAiQuestions, useCaseData } from "@/variants/finale/cases";
 import { useRelativeDate } from "@/variants/finale/components/reviews/ReviewCard";
@@ -60,13 +61,105 @@ function track(ai: AiModel | "ours", kind: "summary" | "suggestion" | "question"
 const sparkle = (size: number) => <AutoAwesome sx={{ fontSize: size, color: tokens.vertOs, flexShrink: 0 }} />;
 
 /** « Demander à l'IA »: the site's outlined button, the green sparkle first. */
+/**
+ * 2026-12-09 (« more eye-catching », mockups 2 + 3): a light green button, the sparkle in a white tile, a line saying what
+ * it gives, and the Réputation score's shine sweeping across it every 5 s while it is on screen (never with reduced motion).
+ */
 export function AskAiButton({ sx }: { sx?: object }) {
-  const { openAssistant } = useCertificate();
+  const { openAssistant, reviews } = useCertificate();
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  const shineRef = useRef<HTMLSpanElement>(null);
+  useEffect(() => {
+    const button = buttonRef.current;
+    const shine = shineRef.current;
+    if (!button || !shine || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let animation: Animation | undefined;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry) return;
+        if (!entry.isIntersecting) return animation?.pause();
+        if (animation) return animation.play();
+        animation = shine.animate(
+          [
+            { opacity: 0, transform: "translateX(-78%)", easing: "cubic-bezier(.25,.6,.45,1)" },
+            { opacity: 1, transform: "translateX(-40%)", offset: 0.1 },
+            { opacity: 0.9, transform: "translateX(31%)", offset: 0.29 },
+            { opacity: 0, transform: "translateX(78%)", offset: 0.42 },
+            { opacity: 0, transform: "translateX(78%)" },
+          ],
+          { duration: 5000, iterations: Infinity },
+        );
+      },
+      { threshold: 0.6 },
+    );
+    observer.observe(button);
+    return () => {
+      observer.disconnect();
+      animation?.cancel();
+    };
+  }, []);
+  const count = reviews.length.toLocaleString("fr-FR");
   return (
-    <CtaButton variant="secondary" onClick={() => openAssistant()} aria-haspopup="dialog" sx={{ gap: 1.25, px: 2.5, ...sx }}>
-      {sparkle(20)}
-      Demander à l’IA
-    </CtaButton>
+    <ButtonBase
+      ref={buttonRef}
+      onClick={() => openAssistant()}
+      aria-haspopup="dialog"
+      sx={{
+        position: "relative",
+        overflow: "hidden",
+        isolation: "isolate",
+        display: "inline-flex",
+        alignItems: "center",
+        justifyContent: "flex-start",
+        gap: 1.25,
+        minHeight: 52,
+        py: "7px",
+        pl: 1,
+        pr: 1.75,
+        borderRadius: "8px",
+        border: "1px solid rgba(67, 182, 163, 0.45)",
+        bgcolor: "rgba(67, 182, 163, 0.08)",
+        color: tokens.bleuFonce,
+        fontFamily: "inherit",
+        textAlign: "left",
+        transition: "background-color 150ms ease",
+        "&:hover": { bgcolor: "rgba(67, 182, 163, 0.14)" },
+        "&.Mui-focusVisible": { outline: `2px solid ${tokens.bleu600}`, outlineOffset: 2 },
+        ...sx,
+      }}
+    >
+      {/* The shine: white with a green tint at its edges, under the content. */}
+      <Box
+        ref={shineRef}
+        component="span"
+        aria-hidden
+        sx={{
+          position: "absolute",
+          inset: "-55%",
+          zIndex: -1,
+          pointerEvents: "none",
+          opacity: 0,
+          background: "linear-gradient(108deg, transparent 28%, rgba(67,182,163,0.16) 40%, rgba(255,255,255,0.95) 48%, rgba(67,182,163,0.14) 56%, transparent 70%)",
+        }}
+      />
+      <Box component="span" sx={{ width: 34, height: 34, borderRadius: "8px", bgcolor: tokens.blanc, boxShadow: "0 1px 4px rgba(67, 182, 163, 0.25)", display: "grid", placeItems: "center", flexShrink: 0 }}>
+        {sparkle(19)}
+      </Box>
+      <Box component="span" sx={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", lineHeight: 1.25 }}>
+        <Box component="span" sx={{ fontSize: 14, fontWeight: 600 }}>Demander à l’IA</Box>
+        <Box component="span" sx={{ fontSize: 12, color: muted, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+          {reviews.length ? (
+            <>
+              <Box component="span" sx={{ display: { md: "none" } }}>{count} avis résumés en un instant</Box>
+              <Box component="span" sx={{ display: { xs: "none", md: "inline" } }}>Résumé des avis en quelques secondes</Box>
+            </>
+          ) : (
+            "Réponses en quelques secondes"
+          )}
+        </Box>
+      </Box>
+      <Chevron sx={{ ml: 0.5 }} />
+    </ButtonBase>
   );
 }
 
