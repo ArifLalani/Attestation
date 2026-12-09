@@ -35,7 +35,6 @@ import { CtaButton } from "@/variants/finale-blanc/components/ui/CtaButton";
 import { FigmaIcon } from "@/variants/finale-blanc/components/ui/FigmaIcon";
 import { DefinitionsSheet } from "./DefinitionsSheet";
 import { OpenStatus } from "./OpenStatus";
-import { focusAskAi } from "./AskYourAi";
 import { useCaseData } from "@/variants/finale-blanc/cases";
 import { Chevron } from "@/variants/finale-blanc/components/ui/Chevron";
 
@@ -247,8 +246,8 @@ function CardContent({ onDone, titleId, onLearnMore }: { onDone: () => void; tit
             onLinkClick={(event) => event.currentTarget.setAttribute("href", directionsUrl(agency.address))}
           />
           <ActionBox icon={<LanguageOutlined />} label={tb("website")} href={agency.website} />
-          {/* No assistant of our own: scrolls to the « Demandez à votre IA » bar in Réputation and puts the cursor in its field (2026-12-08). */}
-          <ActionBox icon={<AutoAwesome sx={{ color: tokens.vertOs }} />} label={ta("askAi")} onClick={() => { onDone(); focusAskAi(); }} />
+          {/* 2026-12-09: opens the Assistant IA sheet (our own AI; the visitor's AI summarises the page from there). */}
+          <ActionBox icon={<AutoAwesome sx={{ color: tokens.vertOs }} />} label={ta("askAi")} onClick={() => { onDone(); setPanel("assistant"); }} />
           <ActionBox icon={<StorefrontOutlined />} label={ta("signup")} href={opinionSystemLinks.signup} />
         </Box>
       </Box>
@@ -420,8 +419,8 @@ function FabMenu() {
             />
             <MenuRow icon={<Box component="span" sx={{ width: 22, display: "grid", placeItems: "center", flexShrink: 0 }}><FigmaIcon name="share" size={22} /></Box>} label={t("share")} onClick={() => act(share)} />
             {website && <MenuRow icon={<LanguageOutlined />} label={tb("website")} detail={website} href={agency.website} onLinkClick={() => close(false)} />}
-            {/* No assistant of our own: scrolls to the « Demandez à votre IA » bar in Réputation and puts the cursor in its field (2026-12-08). */}
-            <MenuRow icon={<AutoAwesome sx={{ color: tokens.vertOs }} />} label={ta("askAi")} onClick={() => act(focusAskAi)} />
+            {/* 2026-12-09: opens the Assistant IA sheet. */}
+            <MenuRow icon={<AutoAwesome sx={{ color: tokens.vertOs }} />} label={ta("askAi")} onClick={() => act(() => setPanel("assistant"))} />
             <Box sx={{ px: 1.75, pt: 1.5 }}>
               <CtaButton icon={null} startIcon={<ChatBubbleOutlineRounded />} onClick={() => act(() => setPanel("contact"))} aria-haspopup="dialog" sx={{ minHeight: 48, fontSize: 15 }}>
                 {t("contact")}

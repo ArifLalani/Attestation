@@ -19,6 +19,7 @@ import { NoReviewsCard } from "./NoReviewsCard";
 import { DemoShortcuts } from "@/variants/DemoShortcuts";
 import { CertificateFooter } from "./CertificateFooter";
 import { CertificateActions } from "./CertificateActions";
+import { AssistantSheet } from "./AssistantSheet";
 import { buildCase, CaseProvider } from "@/variants/finale/cases";
 
 const sectionSx = {
@@ -115,6 +116,8 @@ export function CertificatePage({ agencyId, caseSlug }: { agencyId: string; case
     <CertificateProvider agency={agency} goToSection={goToSection} dataset={useCase?.dataset} initialSort="recent">
       <DemoShortcuts />
       <OpenFromLink />
+      {/* Assistant IA (2026-12-09): opened from « Demander à l’IA » in Les avis, in the no-reviews card and from the floating button. */}
+      <AssistantSheet />
       <AppHeader active={active as SectionId} onSelect={goToSection} />
       <Box component="main" sx={{ ...contentColumnSx, px: 1.5, pt: { xs: 2, md: 3 }, pb: 2 }}>
         <Box sx={{ display: "flex", flexDirection: "column", gap: { xs: 2, md: 3 }, minWidth: 0 }}>

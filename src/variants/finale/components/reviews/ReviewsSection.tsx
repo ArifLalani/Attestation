@@ -19,6 +19,7 @@ import { AllReviewsSheet } from "./AllReviewsSheet";
 import { formatCount } from "@/lib/format";
 import { ReviewFilterSummary, ReviewSearchBar } from "./ReviewToolbar";
 import { ReviewQuickChips } from "./ReviewQuickChips";
+import { AskAiButton } from "@/variants/finale/components/certificate/AssistantSheet";
 
 const endButtonSx = { width: { xs: "100%", sm: "auto" }, minWidth: { sm: 180 }, px: 2.5, bgcolor: tokens.blanc } as const;
 const PAGE_SIZE = 3;
@@ -198,14 +199,12 @@ export function ReviewsSection() {
     <Box component="section" ref={sectionRef} aria-labelledby="reviews-heading" sx={{ ...cardSx, display: "flex", flexDirection: "column" }}>
       {/* One white Avis card: the title; the search line, sticky; the suggested filters; the count with the active filters; the reviews. */}
       <Box sx={{ px: { xs: 1.5, md: 3 }, pt: { xs: 1.5, md: 3 } }}>
-        {/* Title, and on desktop « Demander à déposer un avis » on its right (phones and tablets: at the foot). */}
+        {/* Title, and on desktop « Demander à l’IA » on its right (2026-12-09; phones and tablets: at the foot). */}
         <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 2, minHeight: { md: 45 } }}>
           <Typography id="reviews-heading" component="h2" sx={{ fontSize: 16, fontWeight: 700, color: tokens.vertOs, letterSpacing: "0.8px", textTransform: "uppercase", lineHeight: "normal" }}>
             {t("eyebrow")}
           </Typography>
-          <CtaButton onClick={() => setPanel("reviewRequest")} sx={{ display: { xs: "none", md: "inline-flex" }, width: "auto", flexShrink: 0, px: 2.5 }}>
-            {t("leaveReview")}
-          </CtaButton>
+          <AskAiButton sx={{ display: { xs: "none", md: "inline-flex" }, width: "auto", flexShrink: 0 }} />
         </Box>
       </Box>
 
@@ -269,15 +268,16 @@ export function ReviewsSection() {
           </Box>
         )}
 
-        {/* Every button at the foot (2026-12-02): side by side on the right from tablets, one under the other on phones. */}
+        {/* Every button at the foot (2026-12-02): side by side on the right from tablets, one under the other on phones.
+            2026-12-09: phones and tablets start with « Demander à l’IA »; « Demander à déposer un avis » is here on desktop too. */}
         <Box sx={{ display: "flex", flexDirection: { xs: "column", sm: "row" }, justifyContent: "flex-end", gap: { xs: 1, sm: 1.5 }, mt: 0.5 }}>
+          <AskAiButton sx={{ display: { md: "none" }, width: { xs: "100%", sm: "auto" } }} />
           {list.length > PAGE_SIZE && (
             <CtaButton variant="secondary" onClick={() => setAllOpen(true)} aria-haspopup="dialog" sx={endButtonSx}>
               Voir tous les avis ({total})
             </CtaButton>
           )}
-          {/* Phones and tablets: at the foot, with Voir tous les avis. */}
-          <CtaButton onClick={() => setPanel("reviewRequest")} sx={{ display: { md: "none" }, width: { xs: "100%", sm: "auto" }, px: 2.5 }}>
+          <CtaButton onClick={() => setPanel("reviewRequest")} sx={{ width: { xs: "100%", sm: "auto" }, px: 2.5 }}>
             {t("leaveReview")}
           </CtaButton>
         </Box>

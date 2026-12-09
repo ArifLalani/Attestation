@@ -10,7 +10,7 @@ import { tokens } from "@/theme/theme";
 import { CtaButton } from "@/variants/finale/components/ui/CtaButton";
 import { useCaseData } from "@/variants/finale/cases";
 import { CardTitle } from "./ReputationCard";
-import { AskYourAi } from "./AskYourAi";
+import { AskAiButton } from "./AssistantSheet";
 
 /**
  * Case 7 (2026-11-26, restored 2026-11-30): a client with no reviews yet. Instead of the Réputation card and the reviews list, one card says what the
@@ -39,6 +39,8 @@ export function NoReviewsCard() {
             </Box>
           ))}
         </Box>
+        {/* 2026-12-09: the Assistant IA answers what the page knows (label, hours, team) until the first reviews. */}
+        <AskAiButton sx={{ width: { xs: "100%", sm: "auto" }, alignSelf: { sm: "flex-start" }, mt: 0.5 }} />
       </Box>
       {/* Desktop: as tall as the text on the left, the button at its foot (2026-11-27). */}
       <Box sx={{ display: "flex", flexDirection: "column", justifyContent: "space-between", gap: 1.5, p: { xs: 1.5, sm: 2 }, borderRadius: "16px", border: "1px solid #d6e4f3", background: "linear-gradient(135deg, #ffffff 45%, rgba(67, 182, 163, 0.1) 100%)" }}>
@@ -55,10 +57,6 @@ export function NoReviewsCard() {
           <RateReviewOutlined sx={{ fontSize: 20 }} />
           Déposer un avis
         </CtaButton>
-      </Box>
-      {/* 2026-12-08: no reviews to summarise, the bar only sends a question (« Demander à »). */}
-      <Box sx={{ gridColumn: "1 / -1", minWidth: 0 }}>
-        <AskYourAi />
       </Box>
     </Box>
   );
