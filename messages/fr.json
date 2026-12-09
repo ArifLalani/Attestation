@@ -515,6 +515,8 @@
     "close": "Fermer",
     "required": "Champ obligatoire",
     "invalidEmail": "Adresse e-mail invalide",
+    "phoneInvalid": "Tapez un numéro valide.",
+    "robotRequired": "Vous devez valider le reCAPTCHA.",
     "doneTitle": "C’est envoyé !",
     "doneText": "{firstName}, vous allez recevoir le questionnaire Opinion System à l’adresse {email}. Merci de prendre quelques minutes pour y répondre.",
     "doneButton": "Fermer",

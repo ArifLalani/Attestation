@@ -3,6 +3,7 @@
 import Box from "@mui/material/Box";
 import ButtonBase from "@mui/material/ButtonBase";
 import Checkbox from "@mui/material/Checkbox";
+import FormHelperText from "@mui/material/FormHelperText";
 import IconButton from "@mui/material/IconButton";
 import InputAdornment from "@mui/material/InputAdornment";
 import Link from "@mui/material/Link";
@@ -233,7 +234,8 @@ export function ReviewRequestSheet() {
     email: !emailPattern.test(form.email.trim()),
     firstName: !form.firstName.trim(),
     lastName: !form.lastName.trim(),
-    phone: form.phone.replace(/\D/g, "").length < 6,
+    // 2026-12-09: the phone is optional (the e-mail is required); only a number that was typed is checked.
+    phone: form.phone.trim() !== "" && form.phone.replace(/\D/g, "").length < 6,
     description: !form.description.trim(),
   };
   const valid = !Object.values(errors).some(Boolean) && form.country && form.product && form.robot;
@@ -245,7 +247,7 @@ export function ReviewRequestSheet() {
   const errorText = (key: keyof typeof errors) => {
     if (!touched || !errors[key]) return undefined;
     if (key === "email" && form.email) return t("invalidEmail");
-    if (key === "phone" && form.phone) return t("invalidPhone");
+    if (key === "phone") return t("phoneInvalid");
     return t("required");
   };
   const field = (key: "email" | "firstName" | "lastName" | "phone" | "description") => ({
@@ -376,6 +378,7 @@ export function ReviewRequestSheet() {
         autoComplete="tel-national"
         inputMode="tel"
         {...field("phone")}
+        required={false}
         slotProps={{
           input: {
             startAdornment: (
@@ -421,6 +424,7 @@ export function ReviewRequestSheet() {
       />
 
       {/* Stand-in for the reCAPTCHA box of the current form. */}
+      <Box>
       <Box
         component="label"
         sx={{
@@ -441,6 +445,8 @@ export function ReviewRequestSheet() {
         <Checkbox checked={form.robot} onChange={(event) => set({ robot: event.target.checked })} sx={{ "&.Mui-checked": { color: tokens.vertOs } }} />
         <Typography sx={{ flex: 1, fontSize: 14, color: tokens.bleuFonce }}>{t("robot")}</Typography>
         <Typography component="span" sx={{ fontSize: 10, color: tokens.gris }}>reCAPTCHA</Typography>
+      </Box>
+      {touched && !form.robot && <FormHelperText error sx={{ mx: "14px" }}>{t("robotRequired")}</FormHelperText>}
       </Box>
 
       <Typography sx={{ fontSize: 12, lineHeight: 1.5, color: tokens.gris }}>
