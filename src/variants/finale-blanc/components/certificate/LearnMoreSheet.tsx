@@ -18,7 +18,7 @@ import type { ScoreView } from "@/lib/scoring";
 import { tokens } from "@/theme/theme";
 import { emptyFilters, useCertificate, type ReviewFilters } from "@/components/certificate/CertificateContext";
 import { closeAllSheets } from "@/variants/finale-blanc/components/ui/sheetStack";
-import { SourceIcon } from "@/variants/finale-blanc/components/reviews/ReviewCard";
+import { ImportedSourceIcon, SourceIcon } from "@/variants/finale-blanc/components/reviews/ReviewCard";
 
 const globalSources: ReviewSource[] = ["os_certified", "import_iso", "os_simple", "import_other"];
 const controleSources: ReviewSource[] = ["os_certified", "import_iso"];
@@ -176,7 +176,9 @@ export function LearnMoreContent({ view, inline = false }: { view: ScoreView; in
                     {imported(source) && list.length > 0 && (
                       <Box component="ul" aria-label="Par plateforme" sx={{ listStyle: "none", m: 0, p: 0, display: "flex", flexDirection: "column", gap: 0.75 }}>
                         {list.map(([platform, n]) => (
-                          <Box component="li" key={platform} sx={{ display: "grid", gridTemplateColumns: "minmax(0, 7.5em) minmax(0, 1fr) auto", alignItems: "center", gap: 1, fontSize: 13 }}>
+                          <Box component="li" key={platform} sx={{ display: "grid", gridTemplateColumns: "auto minmax(0, 7.5em) minmax(0, 1fr) auto", alignItems: "center", gap: 1, fontSize: 13 }}>
+                            {/* 2026-12-09: the same pair as on the reviews: the import icon and the platform’s favicon. */}
+                            <ImportedSourceIcon platform={platform} />
                             <Box component="span" sx={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{tp(platform)}</Box>
                             <Box component="span" aria-hidden sx={{ height: 5, borderRadius: "3px", bgcolor: inline ? tokens.grisClair1 : tokens.blanc, overflow: "hidden" }}>
                               <Box component="span" sx={{ display: "block", height: "100%", width: `${(n / top) * 100}%`, bgcolor: verified ? tokens.vertOs : tokens.bleu400, borderRadius: "3px" }} />

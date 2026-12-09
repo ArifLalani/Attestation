@@ -54,7 +54,7 @@ export function ImportedSourceIcon({ platform, alt = "", circle = 20, border = t
     <Box {...(alt ? { role: "img", "aria-label": alt } : { "aria-hidden": true })} sx={{ display: "inline-flex", alignItems: "center", flexShrink: 0 }}>
       <Box sx={pastille}><FigmaIcon name="rv-import" size={inner} /></Box>
       <Box sx={{ ...pastille, ml: `-${Math.round(circle * 0.3)}px`, overflow: "hidden" }}>
-        <Image src={`/images/platforms/${platform}.png`} alt="" width={inner} height={inner} style={{ borderRadius: 3 }} />
+        <Image src={`/images/platforms/${platform}.png`} alt="" width={inner} height={inner} loading="eager" style={{ borderRadius: 3 }} />
       </Box>
     </Box>
   );
