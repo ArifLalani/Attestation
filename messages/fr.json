@@ -168,7 +168,19 @@
     "instagram": "Instagram",
     "x": "X",
     "newTab": "{label} : {name} (nouvel onglet)",
-    "close": "Fermer"
+    "close": "Fermer",
+    "sheetTitle": "Contacter",
+    "emailShort": "E-mail",
+    "directions": "Itinéraire",
+    "detailsLabel": "Coordonnées",
+    "phoneLabel": "Téléphone",
+    "emailLabel": "E-mail",
+    "addressLabel": "Adresse",
+    "websiteLabel": "Site web",
+    "copy": "Copier : {label}",
+    "copied": "Copié : {label}",
+    "copiedStatus": "Copié dans le presse-papiers",
+    "saveContact": "Enregistrer dans mes contacts"
   },
   "Products": {
     "vente": "Vente",
