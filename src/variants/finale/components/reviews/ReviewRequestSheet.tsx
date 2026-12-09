@@ -30,6 +30,7 @@ import { ResponsiveSheet } from "@/variants/finale/components/ui/ResponsiveSheet
 import { opinionSystemLinks } from "@/data/opinionSystem";
 import { activityLabel, companyActivities } from "@/data/activities";
 import { tokens } from "@/theme/theme";
+import { CountryFlag } from "@/variants/finale/components/ui/CountryFlag";
 
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const DESCRIPTION_MAX = 80;
@@ -66,7 +67,7 @@ const emptyForm = {
 };
 
 /** A plain list of choices (Pays, Activité professionnelle): the chosen one tinted with a check, like the team list. */
-function OptionList<T extends string>({ options, value, onChoose, label }: { options: { value: T; label: string; hint?: string }[]; value: string; onChoose: (value: T) => void; label: string }) {
+function OptionList<T extends string>({ options, value, onChoose, label }: { options: { value: T; label: string; hint?: string; leading?: React.ReactNode }[]; value: string; onChoose: (value: T) => void; label: string }) {
   return (
     <Box component="ul" role="listbox" aria-label={label} sx={{ listStyle: "none", m: 0, py: 1, px: 0 }}>
       {options.map((option) => {
@@ -90,8 +91,12 @@ function OptionList<T extends string>({ options, value, onChoose, label }: { opt
                 "&.Mui-focusVisible": { outline: `2px solid ${tokens.bleuFonce}`, outlineOffset: -2 },
               }}
             >
-              <Typography sx={{ flex: 1, fontSize: 16, fontWeight: selected ? 600 : 500, color: tokens.bleuFonce }}>{option.label}</Typography>
-              {option.hint && <Typography sx={{ fontSize: 14, color: tokens.gris }}>{option.hint}</Typography>}
+              {option.leading}
+              {/* 2026-12-09: the dialling code right after the country, not pushed to the far right. */}
+              <Typography sx={{ flex: 1, fontSize: 16, fontWeight: selected ? 600 : 500, color: tokens.bleuFonce }}>
+                {option.label}
+                {option.hint && <Box component="span" sx={{ ml: 1, fontSize: 14, fontWeight: 400, color: tokens.gris }}>{option.hint}</Box>}
+              </Typography>
               {selected && <Check sx={{ color: tokens.bleuFonce }} />}
             </ButtonBase>
           </li>
@@ -255,7 +260,7 @@ export function ReviewRequestSheet() {
     size: "small" as const,
   });
 
-  const countryOptions = countries.map((item) => ({ value: item.code, label: item.name, hint: item.dial }));
+  const countryOptions = countries.map((item) => ({ value: item.code, label: item.name, hint: item.dial, leading: <CountryFlag code={item.code} /> }));
   // The company’s own activités professionnelles (2026-11-27).
   const activityOptions = companyActivities(agency).map((activity) => ({ value: activity.id, label: activity.label }));
   const countryList = (
@@ -347,8 +352,9 @@ export function ReviewRequestSheet() {
           slotProps={{ select: { renderValue: (code) => countries.find((item) => item.code === code)?.name ?? "" } }}
         >
           {countries.map((item) => (
-            <MenuItem key={item.code} value={item.code} sx={{ gap: 2, fontSize: 15 }}>
-              <Box component="span" sx={{ flex: 1 }}>{item.name}</Box>
+            <MenuItem key={item.code} value={item.code} sx={{ gap: 1.25, fontSize: 15 }}>
+              <CountryFlag code={item.code} />
+              <Box component="span">{item.name}</Box>
               <Box component="span" sx={{ fontSize: 13, color: tokens.gris }}>{item.dial}</Box>
             </MenuItem>
           ))}
