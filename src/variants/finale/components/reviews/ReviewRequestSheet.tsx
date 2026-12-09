@@ -7,6 +7,7 @@ import FormHelperText from "@mui/material/FormHelperText";
 import IconButton from "@mui/material/IconButton";
 import InputAdornment from "@mui/material/InputAdornment";
 import Link from "@mui/material/Link";
+import OpenInNewRounded from "@mui/icons-material/OpenInNewRounded";
 import MenuItem from "@mui/material/MenuItem";
 import TextField from "@mui/material/TextField";
 import Tooltip from "@mui/material/Tooltip";
@@ -106,6 +107,8 @@ function OptionList<T extends string>({ options, value, onChoose, label }: { opt
 }
 
 const muted = "#5b6b85";
+/** 2026-12-09: the small « new window » icon after a link to another site. */
+const extSx = { fontSize: "1em", ml: 0.25, verticalAlign: "-0.15em" } as const;
 
 type PathState = "info" | "done" | "now" | "todo";
 type PathStep = { icon: React.ReactNode; title: React.ReactNode; text: React.ReactNode; state?: PathState; badge?: string };
@@ -325,6 +328,7 @@ export function ReviewRequestSheet() {
             link: (chunks) => (
               <Link href={opinionSystemLinks.directory} target="_blank" rel="noopener noreferrer" sx={{ fontWeight: 600, color: tokens.bleu600 }}>
                 {chunks}
+                <OpenInNewRounded aria-hidden sx={extSx} />
               </Link>
             ),
           })}
@@ -463,6 +467,7 @@ export function ReviewRequestSheet() {
           link: (chunks) => (
             <Link href={opinionSystemLinks.privacy} target="_blank" rel="noopener noreferrer" sx={{ color: tokens.bleu600 }}>
               {chunks}
+              <OpenInNewRounded aria-hidden sx={extSx} />
             </Link>
           ),
         })}

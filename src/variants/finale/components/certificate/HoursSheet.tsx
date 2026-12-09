@@ -2,6 +2,7 @@
 
 import Box from "@mui/material/Box";
 import Link from "@mui/material/Link";
+import OpenInNewRounded from "@mui/icons-material/OpenInNewRounded";
 import Typography from "@mui/material/Typography";
 import PlaceOutlined from "@mui/icons-material/PlaceOutlined";
 import { useTranslations } from "next-intl";
@@ -74,6 +75,7 @@ export function HoursSheet({ agency, open, onClose }: { agency: Agency; open: bo
           >
             <PlaceOutlined sx={{ fontSize: 20, flexShrink: 0 }} />
             {agency.address}
+            <OpenInNewRounded aria-hidden sx={{ fontSize: 15, flexShrink: 0, mt: "2px", color: tokens.gris }} />
           </Link>
         </Box>
 

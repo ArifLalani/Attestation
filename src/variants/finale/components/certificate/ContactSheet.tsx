@@ -7,6 +7,7 @@ import EmailOutlined from "@mui/icons-material/EmailOutlined";
 import Facebook from "@mui/icons-material/Facebook";
 import Instagram from "@mui/icons-material/Instagram";
 import LinkedIn from "@mui/icons-material/LinkedIn";
+import OpenInNewRounded from "@mui/icons-material/OpenInNewRounded";
 import PhoneOutlined from "@mui/icons-material/PhoneOutlined";
 import WhatsApp from "@mui/icons-material/WhatsApp";
 import X from "@mui/icons-material/X";
@@ -67,7 +68,8 @@ function OptionList({ options, onClose }: { options: ContactOption[]; onClose: (
               <Typography sx={{ fontSize: 16, fontWeight: 600, lineHeight: 1.3 }}>{option.label}</Typography>
               <Typography sx={{ fontSize: 14, lineHeight: 1.3, color: tokens.gris, overflowWrap: "anywhere" }}>{option.detail}</Typography>
             </Box>
-            <Chevron color={tokens.gris} />
+            {/* 2026-12-09: another site (WhatsApp…) ends with the « new window » icon; a call or an e-mail keeps the chevron. */}
+            {option.href.startsWith("http") ? <OpenInNewRounded aria-hidden sx={{ fontSize: 18, color: tokens.gris }} /> : <Chevron color={tokens.gris} />}
           </ButtonBase>
         </li>
       ))}

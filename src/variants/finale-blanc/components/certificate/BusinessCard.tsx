@@ -11,6 +11,7 @@ import DirectionsOutlined from "@mui/icons-material/DirectionsOutlined";
 import LanguageOutlined from "@mui/icons-material/LanguageOutlined";
 import PlaceOutlined from "@mui/icons-material/PlaceOutlined";
 import ChevronRight from "@mui/icons-material/ChevronRight";
+import OpenInNewRounded from "@mui/icons-material/OpenInNewRounded";
 import StarRounded from "@mui/icons-material/StarRounded";
 import Verified from "@mui/icons-material/Verified";
 import Image from "next/image";
@@ -451,7 +452,7 @@ export function BusinessCard() {
                 {t("website")}
                 <Box component="span" className="line-detail"> · {websiteHost(agency.website)}</Box>
               </span>
-              <ChevronRight aria-hidden className="line-chevron" />
+              <OpenInNewRounded aria-hidden className="line-chevron" />
             </Link>
             <Link
               href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(agency.address)}`}
@@ -465,7 +466,7 @@ export function BusinessCard() {
                 {t("directions")}
                 <Box component="span" className="line-detail"> · Google Maps</Box>
               </span>
-              <ChevronRight aria-hidden className="line-chevron" />
+              <OpenInNewRounded aria-hidden className="line-chevron" />
             </Link>
           </Box>
         </Box>

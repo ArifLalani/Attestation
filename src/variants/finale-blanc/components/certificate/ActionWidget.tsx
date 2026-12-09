@@ -13,6 +13,7 @@ import CloseRounded from "@mui/icons-material/CloseRounded";
 import DirectionsOutlined from "@mui/icons-material/DirectionsOutlined";
 import InfoOutlined from "@mui/icons-material/InfoOutlined";
 import LanguageOutlined from "@mui/icons-material/LanguageOutlined";
+import OpenInNewRounded from "@mui/icons-material/OpenInNewRounded";
 import RateReviewOutlined from "@mui/icons-material/RateReviewOutlined";
 import ScheduleOutlined from "@mui/icons-material/ScheduleOutlined";
 import StorefrontOutlined from "@mui/icons-material/StorefrontOutlined";
@@ -86,7 +87,8 @@ function MenuRow({ icon, label, detail, onClick, href, onLinkClick }: { icon: Re
         <Box component="span" sx={{ fontSize: 15, fontWeight: 600 }}>{label}</Box>
         {detail && <Box component="span" sx={{ fontSize: 12.5, color: tokens.gris, "& [role=status]": { fontSize: 12.5, lineHeight: 1.3, color: tokens.gris } }}>{detail}</Box>}
       </Box>
-      <ChevronRightRounded aria-hidden sx={{ fontSize: 20, color: tokens.gris }} />
+      {/* 2026-12-09: a row that opens another site ends with the « new window » icon instead of the chevron. */}
+      {href ? <OpenInNewRounded aria-hidden sx={{ fontSize: 18, mr: "1px", color: tokens.gris }} /> : <ChevronRightRounded aria-hidden sx={{ fontSize: 20, color: tokens.gris }} />}
     </>
   );
   return href ? (

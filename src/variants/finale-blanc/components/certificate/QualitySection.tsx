@@ -2,12 +2,12 @@
 
 import Box from "@mui/material/Box";
 import Link from "@mui/material/Link";
+import OpenInNewRounded from "@mui/icons-material/OpenInNewRounded";
 import Typography from "@mui/material/Typography";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { useMemo } from "react";
 import { CtaButton } from "@/variants/finale-blanc/components/ui/CtaButton";
-import { FigmaIcon } from "@/variants/finale-blanc/components/ui/FigmaIcon";
 import { opinionSystemLinks } from "@/data/opinionSystem";
 import { tokens } from "@/theme/theme";
 import { emptyFilters, useCertificate } from "@/components/certificate/CertificateContext";
@@ -83,7 +83,8 @@ export function QualitySection() {
                 <Typography component="h3" sx={{ fontSize: 16, fontWeight: 600, mb: 0.5 }}>{t(`certifications.${certification.key}.title`)}</Typography>
                 <Typography sx={{ fontSize: 14 }}>{t(`certifications.${certification.key}.description`)}</Typography>
               </Box>
-              <FigmaIcon name="certification-chevron" />
+              {/* 2026-12-09: opinionsystem.fr in a new tab: the « new window » icon, not a chevron. */}
+              <OpenInNewRounded aria-hidden sx={{ fontSize: 18, flexShrink: 0, color: tokens.bleuFonce }} />
             </Link>
           </Box>)}
         </Box>

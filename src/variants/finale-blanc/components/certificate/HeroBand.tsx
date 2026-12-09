@@ -8,6 +8,7 @@ import Snackbar from "@mui/material/Snackbar";
 import Tooltip from "@mui/material/Tooltip";
 import Typography from "@mui/material/Typography";
 import ChevronRight from "@mui/icons-material/ChevronRight";
+import OpenInNewRounded from "@mui/icons-material/OpenInNewRounded";
 import DirectionsOutlined from "@mui/icons-material/DirectionsOutlined";
 import LanguageOutlined from "@mui/icons-material/LanguageOutlined";
 import PlaceOutlined from "@mui/icons-material/PlaceOutlined";
@@ -69,6 +70,8 @@ const lineSx = {
   color: tokens.blanc, textDecoration: "none", textUnderlineOffset: "3px",
   "&:hover": { textDecoration: "underline" }, "& .MuiSvgIcon-root": { fontSize: 19, flexShrink: 0, opacity: 0.9 },
   "& .detail": { color: "rgba(255,255,255,0.7)" },
+  // 2026-12-09: links to another site end with the small « new window » icon.
+  "& .ext": { fontSize: "14px !important", opacity: 0.7, ml: -0.25 },
 } as const;
 
 /**
@@ -267,10 +270,12 @@ export function HeroBand() {
             <Link href={agency.website} target="_blank" rel="noopener noreferrer" sx={lineSx}>
               <LanguageOutlined />
               <span>{t("website")}<span className="detail"> · {websiteHost(agency.website)}</span></span>
+              <OpenInNewRounded aria-hidden className="ext" />
             </Link>
             <Link href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(agency.address)}`} target="_blank" rel="noopener noreferrer" onClick={(event) => event.currentTarget.setAttribute("href", directionsUrl(agency.address))} sx={lineSx}>
               <DirectionsOutlined />
               <span>{t("directions")}<span className="detail"> · Google Maps</span></span>
+              <OpenInNewRounded aria-hidden className="ext" />
             </Link>
           </Box>
           {/* Desktop (2026-12-03): Contacter and Lire les avis on the right of the quick links, under the line. */}

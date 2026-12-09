@@ -3,10 +3,14 @@ import type { AnchorHTMLAttributes } from "react";
 import { tokens } from "@/theme/theme";
 import { FigmaIcon, type FigmaIconName } from "./FigmaIcon";
 import { Chevron } from "./Chevron";
+import OpenInNewRounded from "@mui/icons-material/OpenInNewRounded";
 
 type Variant = "primary" | "secondary";
 
-/** Figma "CTA" (1395:12701): yellow primary, outlined secondary, grey when disabled. */
+/**
+ * Figma "CTA" (1395:12701): yellow primary, outlined secondary, grey when disabled.
+ * 2026-12-09: a button that opens another site (target="_blank") ends with the « new window » icon instead of the chevron.
+ */
 export function CtaButton({
   variant = "primary",
   icon = "icon-right-arrow",
@@ -17,6 +21,7 @@ export function CtaButton({
   ...props
 }: Omit<ButtonProps, "variant"> & Pick<AnchorHTMLAttributes<HTMLAnchorElement>, "target" | "rel"> & { variant?: Variant; icon?: FigmaIconName | null; /** Turns the chevron upside down (a collapse button). */ iconUp?: boolean }) {
   const iconName: FigmaIconName | null = disabled ? "icon-right-disabled" : icon;
+  const external = props.target === "_blank" && iconName === "icon-right-arrow";
   return (
     <Button
       disabled={disabled}
@@ -43,7 +48,7 @@ export function CtaButton({
       {iconName && (
         // Figma "Masked Icon": a 16 × 20 slot holding a 20 × 20 icon.
         <span style={{ width: 16, height: 20, display: "inline-flex", alignItems: "center", justifyContent: "center", overflow: "visible", transform: iconUp ? "rotate(180deg)" : undefined }}>
-          {iconName === "icon-right-arrow" ? <Chevron /> : <FigmaIcon name={iconName} size={16} />}
+          {external ? <OpenInNewRounded aria-hidden sx={{ fontSize: 17 }} /> : iconName === "icon-right-arrow" ? <Chevron /> : <FigmaIcon name={iconName} size={16} />}
         </span>
       )}
     </Button>
