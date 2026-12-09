@@ -460,6 +460,9 @@ export function ReviewRequestSheet() {
       open={open}
       onClose={close}
       title={step === "sent" ? t("sentTitle") : t("surveyTitle")}
+      // 2026-12-09: the form has a back arrow to « Comment ça marche »; what was typed is kept.
+      onBack={step === "form" ? () => setStep("conditions") : undefined}
+      backLabel={t("backToSteps")}
       closeLabel={t("close")}
       // 2026-12-07 (JF): a pop-up on desktop (Pays and Activité professionnelle are dropdowns there); phones keep the sheet.
       centered
