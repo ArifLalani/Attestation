@@ -13,12 +13,11 @@ import { formatCount, formatScore } from "@/lib/format";
 import { isPublic, summarize } from "@/lib/scoring";
 import { tokens } from "@/theme/theme";
 import { emptyFilters, useCertificate } from "@/components/certificate/CertificateContext";
-import { AgencyActionButtons, AgencyInfoLines, LineChevron, infoLineSx } from "./AgencyLines";
+import { AgencyInfoLines, LineChevron, infoLineSx } from "./AgencyLines";
 import { CardTitle } from "./ReputationCard";
 import { groupsFor, parentGroupFor, useCaseData } from "@/variants/finale-blanc/cases";
 import { ResponsiveSheet } from "@/variants/finale-blanc/components/ui/ResponsiveSheet";
 import { OneLineTitle } from "@/variants/finale-blanc/components/ui/ListToolbar";
-import { Chevron } from "@/variants/finale-blanc/components/ui/Chevron";
 import { AgencyFiche } from "./AgencyFiche";
 import { HoursSheet } from "./HoursSheet";
 import { GroupAgencies } from "./GroupAgencies";
@@ -101,20 +100,10 @@ function LocationAgencies() {
         </Box>
 
         <Box sx={{ display: "flex", flexDirection: "column", minWidth: 0, px: { xs: 0.5, md: 0 } }}>
-          {/* 2026-12-07: the name opens the agency's sheet, as on a group's page, with « Nos groupes ». */}
-          <Typography component="h3" aria-live="polite" sx={{ m: 0, mb: 0.5 }}>
-            <ButtonBase
-              onClick={() => setFicheOpen(true)}
-              aria-haspopup="dialog"
-              sx={{ width: "calc(100% + 16px)", mx: -1, px: 1, py: 0.75, justifyContent: "flex-start", gap: 1.5, borderRadius: "10px", textAlign: "left", fontFamily: "inherit", color: tokens.bleuFonce, "&:hover": { bgcolor: tokens.bleu5 }, "&.Mui-focusVisible": { outline: `2px solid ${tokens.bleuFonce}`, outlineOffset: 2 } }}
-            >
-              {!single && <AgencyLetter index={selectedIndex} active size={32} />}
-              <Box component="span" sx={{ flex: 1, minWidth: 0, fontSize: 17, fontWeight: 600, lineHeight: 1.25 }}>{title}</Box>
-              <Box component="span" sx={{ display: "inline-flex", alignItems: "center", gap: 0.25, flexShrink: 0, fontSize: 14, fontWeight: 600, whiteSpace: "nowrap" }}>
-                <Box component="span" sx={{ display: { xs: "none", sm: "inline" } }}>Voir la fiche</Box>
-                <Chevron />
-              </Box>
-            </ButtonBase>
+          {/* 2026-12-09: the name is a title; « Voir la fiche », the button under the lines, opens the agency's sheet. */}
+          <Typography component="h3" aria-live="polite" sx={{ m: 0, mb: 0.5, py: 0.75, display: "flex", alignItems: "center", gap: 1.5, color: tokens.bleuFonce }}>
+            {!single && <AgencyLetter index={selectedIndex} active size={32} />}
+            <Box component="span" sx={{ flex: 1, minWidth: 0, fontSize: 17, fontWeight: 600, lineHeight: 1.25 }}>{title}</Box>
           </Typography>
 
           <AgencyInfoLines agency={selected} />
@@ -144,8 +133,11 @@ function LocationAgencies() {
             </ButtonBase>
           )}
 
-          {/* Appeler and Itinéraire as two buttons under the lines (2026-12-03, option E). */}
-          <AgencyActionButtons agency={selected} />
+          {/* 2026-12-09: one light button instead of Itinéraire + the yellow Contacter. The sheet has Contacter (in yellow
+              for this agency), Appeler, Itinéraire and Site web; the address above opens Google Maps. */}
+          <CtaButton variant="secondary" onClick={() => setFicheOpen(true)} aria-haspopup="dialog" sx={{ width: "100%", mt: 1.5 }}>
+            Voir la fiche
+          </CtaButton>
 
           {/* Another pin is chosen (option A, 2026-12-02): the way back closes the list, full width, on every screen size.
               On desktop it sits at the foot of the column, level with the bottom of the map. */}
@@ -157,7 +149,7 @@ function LocationAgencies() {
         </Box>
       </Box>
       <ResponsiveSheet side open={ficheOpen} onClose={() => setFicheOpen(false)} title={parent ? <OneLineTitle title={sector.tab} of={parent.name} /> : sector.tab} closeLabel="Fermer" dialogWidth={960}>
-        <AgencyFiche agency={selected} name={title} reviews={datasetFor(selected).reviews} page={reviewLink?.href} contact={isCurrent} groups={groups} onHours={() => setHoursOpen(true)} />
+        <AgencyFiche agency={selected} name={title} reviews={datasetFor(selected).reviews} page={reviewLink?.href} contact={isCurrent ? "primary" : "secondary"} groups={groups} onHours={() => setHoursOpen(true)} />
       </ResponsiveSheet>
       <HoursSheet agency={selected} open={hoursOpen} onClose={() => setHoursOpen(false)} />
     </Box>

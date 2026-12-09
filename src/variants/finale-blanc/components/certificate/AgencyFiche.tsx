@@ -20,16 +20,17 @@ import { InfoLine, ProfileCard, ProfileLines, ProfileName, RatingSummary, RoundA
  * An agency's sheet (2026-12-07): the profile card (storefront, name, address, scores, round actions), then where it is,
  * its hours, and either its team (on a group's page) or the groups it belongs to (« Nos groupes », on its own page).
  * The first, yellow round action: « Sa page » from a group's page, « Contacter » on the agency's own page.
+ * 2026-12-09: from Notre agence, another location's sheet also has « Contacter » (plain, after « Sa page »).
  */
-export function AgencyFiche({ agency, name, reviews, team = [], page, contact = false, groups, badge, onHours }: {
+export function AgencyFiche({ agency, name, reviews, team = [], page, contact, groups, badge, onHours }: {
   agency: Agency;
   /** The name as the page shows it (« La Boîte Immo · Hyères »); the agency's name otherwise. */
   name?: string;
   reviews: Review[];
   team?: Collaborator[];
   page?: string;
-  /** On the agency's own page: « Contacter » first, in yellow. */
-  contact?: boolean;
+  /** « primary »: « Contacter » first, in yellow (the agency's own page); « secondary »: after « Sa page »; none: no Contacter. */
+  contact?: "primary" | "secondary";
   groups?: GroupSummary[];
   /** Over the storefront, top left (« Siège »). */
   badge?: ReactNode;
@@ -49,9 +50,10 @@ export function AgencyFiche({ agency, name, reviews, team = [], page, contact = 
         }
         actions={
           <>
-            {contact
+            {contact === "primary"
               ? <RoundAction primary onClick={() => setContactOpen(true)} haspopup icon={<ChatBubbleOutlineRounded />} label="Contacter" ariaLabel={`Contacter ${agency.name}`} />
               : page && <RoundAction primary href={page} icon={<OpenInNewRounded />} label="Sa page" ariaLabel={`Voir la page de ${agency.name}`} />}
+            {contact === "secondary" && <RoundAction onClick={() => setContactOpen(true)} haspopup icon={<ChatBubbleOutlineRounded />} label="Contacter" ariaLabel={`Contacter ${agency.name}`} />}
             <RoundAction href={`tel:${agency.phone.replace(/\s/g, "")}`} icon={<PhoneOutlined />} label="Appeler" ariaLabel={`Appeler ${agency.name} au ${agency.phone}`} />
             <RoundAction href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(agency.address)}`} external icon={<DirectionsOutlined />} label="Itinéraire" ariaLabel={`Itinéraire vers ${agency.name} (Google Maps)`} />
             {/* 2026-12-07: « Site web » instead of « Horaires » (the hours are beside the map below, « Horaires exceptionnels » opens that sheet). */}

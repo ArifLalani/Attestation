@@ -4,16 +4,13 @@ import Box from "@mui/material/Box";
 import ButtonBase from "@mui/material/ButtonBase";
 import Collapse from "@mui/material/Collapse";
 import ChevronRight from "@mui/icons-material/ChevronRight";
-import DirectionsOutlined from "@mui/icons-material/DirectionsOutlined";
 import ExpandMore from "@mui/icons-material/ExpandMore";
-import ChatBubbleOutlineRounded from "@mui/icons-material/ChatBubbleOutlineRounded";
+import OpenInNewRounded from "@mui/icons-material/OpenInNewRounded";
 import PlaceOutlined from "@mui/icons-material/PlaceOutlined";
 import { useTranslations } from "next-intl";
 import { useId, useState } from "react";
 import type { Agency } from "@/data/types";
 import { tokens } from "@/theme/theme";
-import { CtaButton } from "@/variants/finale/components/ui/CtaButton";
-import { ContactSheet } from "./ContactSheet";
 import { HoursDetails, HoursSheet } from "./HoursSheet";
 import { OpenStatus } from "./OpenStatus";
 
@@ -83,36 +80,26 @@ export function OpeningHours({ agency, inline = false }: { agency: Agency; inlin
   );
 }
 
-/** Address (not a link: Itinéraire opens the map), Horaires, Contacter l’agence, Itinéraire: the lines of Notre agence. */
+/**
+ * The address and the open/closed line of Notre agence. 2026-12-09: the address opens Google Maps (new tab); the card's
+ * only button is « Voir la fiche » (Itinéraire and Contacter are in the sheet).
+ */
 export function AgencyInfoLines({ agency, inlineHours = false }: { agency: Agency; inlineHours?: boolean }) {
   return (
     <>
-      <Box sx={{ ...infoLineSx, cursor: "default" }}>
+      <ButtonBase
+        component="a"
+        href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(agency.address)}`}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label={`${agency.address.replace(/, France$/, "")} : ouvrir dans Google Maps (nouvel onglet)`}
+        sx={infoLineSx}
+      >
         <PlaceOutlined aria-hidden className="line-icon" />
-        <Box component="span" className="line-label" sx={{ textDecoration: "none !important" }}>{agency.address.replace(/, France$/, "")}</Box>
-      </Box>
+        <Box component="span" className="line-label">{agency.address.replace(/, France$/, "")}</Box>
+        <OpenInNewRounded aria-hidden className="line-chevron" sx={{ fontSize: "16px !important" }} />
+      </ButtonBase>
       <OpeningHours key={`hours-${agency.id}`} agency={agency} inline={inlineHours} />
     </>
-  );
-}
-
-/**
- * Contacter l’agence and Itinéraire as two outlined buttons side by side, under the lines (2026-12-03, option E).
- * 2026-12-04 (JF’s review): « Appeler » became « Contacter l’agence »: it opens that agency’s Contacter sheet (call, e-mail,
- * WhatsApp, its networks) instead of dialling straight away. Phones: one under the other (the label needs the width).
- */
-export function AgencyActionButtons({ agency }: { agency: Agency }) {
-  const [contactOpen, setContactOpen] = useState(false);
-  return (
-    <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", sm: "1fr 1fr" }, gap: 1, mt: 1.5 }}>
-      <CtaButton variant="secondary" icon={null} href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(agency.address)}`} target="_blank" rel="noopener" aria-label={`Itinéraire vers ${agency.name} (Google Maps)`} startIcon={<DirectionsOutlined />} sx={{ gap: 0.25 }}>
-        Itinéraire
-      </CtaButton>
-      {/* 2026-12-07: yellow « Contacter », after Itinéraire: under it on phones, on its right on desktop (the primary action last). */}
-      <CtaButton variant="primary" icon={null} onClick={() => setContactOpen(true)} aria-haspopup="dialog" startIcon={<ChatBubbleOutlineRounded />} sx={{ gap: 0.25, whiteSpace: "nowrap" }}>
-        Contacter
-      </CtaButton>
-      <ContactSheet agency={agency} open={contactOpen} onClose={() => setContactOpen(false)} />
-    </Box>
   );
 }
