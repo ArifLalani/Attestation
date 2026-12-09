@@ -184,7 +184,7 @@ function RequestPath({ steps, label }: { steps: PathStep[]; label?: string }) {
  * "Recevoir un questionnaire" (2026-12-09, was « Déposer un avis »): today's "Recevoir un questionnaire" flow in the page's elements. Step 1, the two conditions
  * (Fermer / Continuer). Step 2, the e-mail used with the agency, then the details used to check the purchase if that
  * e-mail isn't found (name, pays, téléphone, activité professionnelle, description), the "robot" box and the data
- * notice (Fermer / Envoyer). Then a confirmation. Nothing is sent.
+ * notice (Fermer / Envoyer). Then a confirmation, shown again when the button is pressed after sending. Nothing is sent.
  */
 export function ReviewRequestSheet() {
   const t = useTranslations("ReviewRequest");
@@ -194,6 +194,11 @@ export function ReviewRequestSheet() {
   const [step, setStep] = useState<Step>("conditions");
   const [touched, setTouched] = useState(false);
   const [wasOpen, setWasOpen] = useState(open);
+  // 2026-12-09: the requests sent from this page, by company. Opening it again shows where the request is
+  // instead of a new form. Kept while the page is open (nothing is really sent).
+  const [sentRequests, setSentRequests] = useState<Record<string, { firstName: string; email: string }>>({});
+  const sentRequest = sentRequests[agency.id];
+  const [returning, setReturning] = useState(false);
   const desktop = useMediaQuery("(min-width:900px)", { noSsr: true });
   // Pays and Activité professionnelle: desktop slides the side sheet to the list (like Filtres); phones open a second sheet.
   const [list, setList] = useState<List | null>(null);
@@ -219,14 +224,15 @@ export function ReviewRequestSheet() {
     contentRef.current?.parentElement?.scrollTo({ top: 0 });
   }, [step]);
 
-  // Each opening starts from the conditions; after a request was sent, with an empty form.
+  // Each opening starts from the conditions, or from the tracker when a request was already sent for this company.
   if (open !== wasOpen) {
     setWasOpen(open);
     if (open) {
       setList(null);
-      setStep("conditions");
       setTouched(false);
-      if (step === "sent") setForm(emptyForm);
+      setReturning(Boolean(sentRequest));
+      setStep(sentRequest ? "sent" : "conditions");
+      if (!sentRequest && step === "sent") setForm(emptyForm);
     }
   }
 
@@ -242,7 +248,10 @@ export function ReviewRequestSheet() {
   const close = () => setPanel(null);
   const send = () => {
     setTouched(true);
-    if (valid) setStep("sent");
+    if (!valid) return;
+    setSentRequests((current) => ({ ...current, [agency.id]: { firstName: form.firstName.trim(), email: form.email.trim() } }));
+    setReturning(false);
+    setStep("sent");
   };
   const errorText = (key: keyof typeof errors) => {
     if (!touched || !errors[key]) return undefined;
@@ -497,15 +506,17 @@ export function ReviewRequestSheet() {
           <Box sx={{ pt: 0.5, display: "flex", flexDirection: "column", alignItems: "center", gap: 0.75, textAlign: "center" }}>
             <CheckCircleRounded aria-hidden sx={{ fontSize: 56, color: tokens.vertOs }} />
             <Typography component="h3" sx={{ fontSize: 18, fontWeight: 600, color: tokens.bleuFonce }}>
-              {t("sentThanks", { firstName: form.firstName.trim() })}
+              {returning ? t("alreadySentTitle") : t("sentThanks", { firstName: sentRequest?.firstName ?? form.firstName.trim() })}
             </Typography>
-            <Typography sx={{ fontSize: 14, lineHeight: 1.5, color: muted }}>{t("sentLead", { agency: agency.name })}</Typography>
+            <Typography sx={{ fontSize: 14, lineHeight: 1.5, color: muted }}>
+              {t(returning ? "alreadySentLead" : "sentLead", { agency: agency.name })}
+            </Typography>
           </Box>
           <RequestPath
             steps={[
               { icon: <CheckRounded />, title: t("track1Title"), text: t("track1Text"), state: "done" },
               { icon: <AccessTimeRounded />, title: t("track2Title"), text: t("track2Text", { agency: agency.name }), state: "now", badge: t("track2Badge") },
-              { icon: <MailOutlineRounded />, title: t("track3Title"), text: t("track3Text", { email: form.email.trim() }), state: "todo" },
+              { icon: <MailOutlineRounded />, title: t("track3Title"), text: t("track3Text", { email: sentRequest?.email ?? form.email.trim() }), state: "todo" },
               { icon: <StarBorderRounded />, title: t("track4Title"), text: t("track4Text"), state: "todo" },
             ]}
           />

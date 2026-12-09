@@ -480,6 +480,8 @@
     "sentTitle": "Demande envoyée",
     "sentThanks": "Merci {firstName} !",
     "sentLead": "Votre demande de questionnaire pour {agency} est bien envoyée.",
+    "alreadySentTitle": "Vous avez déjà fait une demande",
+    "alreadySentLead": "Votre demande de questionnaire pour {agency} est en cours. Voici où elle en est.",
     "track1Title": "Votre demande",
     "track1Text": "Envoyée aujourd’hui",
     "track2Title": "Vérification par Opinion System",
