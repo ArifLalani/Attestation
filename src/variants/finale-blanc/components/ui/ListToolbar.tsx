@@ -86,7 +86,7 @@ export function ListSearchBar({ value, onChange, placeholder, label, controls, s
   const [picked, setPicked] = useState(false);
   return (
     <>
-      <Box role="search" sx={{ display: "flex", alignItems: "center", gap: 1, minHeight: 44, pl: 1.75, pr: 0.5, borderRadius: "8px", border: `1px solid ${tokens.grisMoyen1}`, bgcolor: tokens.grisClair1, color: tokens.gris, transition: "border-color 150ms ease", "&:focus-within": { borderColor: tokens.bleuFonce, bgcolor: tokens.blanc }, "& > svg": { fontSize: 20, flexShrink: 0 } }}>
+      <Box role="search" sx={{ display: "flex", alignItems: "center", gap: 1, minHeight: 44, pl: 1.75, pr: 0.5, borderRadius: "8px", border: `1px solid ${tokens.grisMoyen1}`, bgcolor: tokens.grisClair1, color: tokens.gris, transition: "border-color 150ms ease", "&:focus-within": { ...tokens.fieldFocus, bgcolor: tokens.blanc }, "& > svg": { fontSize: 20, flexShrink: 0 } }}>
         <SearchRounded aria-hidden />
         <InputBase
           type="search"

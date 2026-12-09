@@ -62,7 +62,7 @@ export function ReviewSearchBar({ compact = false }: { /** The Tous les avis she
       onBlur={() => setTyping(false)}
       hideClear={expanded}
       placeholder={phone ? tv("searchShort") : undefined}
-      sx={{ minHeight: 44, pl: 1.75, pr: 0.5, gap: 1, borderRadius: "8px", border: `1px solid ${tokens.grisMoyen1}`, bgcolor: tokens.grisClair1, color: tokens.gris, "&:focus-within": { borderColor: tokens.bleuFonce, bgcolor: tokens.blanc } }}
+      sx={{ minHeight: 44, pl: 1.75, pr: 0.5, gap: 1, borderRadius: "8px", border: `1px solid ${tokens.grisMoyen1}`, bgcolor: tokens.grisClair1, color: tokens.gris, "&:focus-within": { ...tokens.fieldFocus, bgcolor: tokens.blanc } }}
       inputSx={{ color: tokens.bleuFonce, fontSize: 16, "& input": { textOverflow: "ellipsis" } }}
     >
       {expanded ? (

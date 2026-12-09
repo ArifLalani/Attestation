@@ -7,6 +7,7 @@ import CloseRounded from "@mui/icons-material/CloseRounded";
 import SearchRounded from "@mui/icons-material/SearchRounded";
 import type { SxProps, Theme } from "@mui/material/styles";
 import { useTranslations } from "next-intl";
+import { tokens } from "@/theme/theme";
 import { useCertificate } from "@/components/certificate/CertificateContext";
 
 /**
@@ -37,7 +38,7 @@ export function ReviewSearchField({ sx, inputSx, onFocus, onBlur, inputRef, hide
           bgcolor: "background.paper",
           color: "text.secondary",
           transition: "border-color 150ms ease, box-shadow 150ms ease",
-          "&:focus-within": { borderColor: "text.primary" },
+          "&:focus-within": tokens.fieldFocus,
           "& > svg": { fontSize: 20, flexShrink: 0 },
         },
         ...(Array.isArray(sx) ? sx : [sx]),

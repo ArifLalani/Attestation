@@ -75,7 +75,7 @@ export function useAgencyChooser({ selectedId, onChoose }: { selectedId?: string
 
   const header = (
     <Box sx={{ px: 2, pt: 2, pb: 1.5, borderBottom: `1px solid ${tokens.grisMoyen1}`, flexShrink: 0 }}>
-      <Box sx={{ display: "flex", alignItems: "center", gap: 1, px: 2, height: 48, borderRadius: "8px", bgcolor: tokens.grisClair1, border: `1px solid ${tokens.grisMoyen1}`, "&:focus-within": { borderColor: tokens.bleuFonce, bgcolor: tokens.blanc } }}>
+      <Box sx={{ display: "flex", alignItems: "center", gap: 1, px: 2, height: 48, borderRadius: "8px", bgcolor: tokens.grisClair1, border: `1px solid ${tokens.grisMoyen1}`, "&:focus-within": { ...tokens.fieldFocus, bgcolor: tokens.blanc } }}>
         <FigmaIcon name="search" />
         <InputBase
           type="search"
