@@ -12,9 +12,15 @@ import TextField from "@mui/material/TextField";
 import Tooltip from "@mui/material/Tooltip";
 import Typography from "@mui/material/Typography";
 import useMediaQuery from "@mui/material/useMediaQuery";
+import AccessTimeRounded from "@mui/icons-material/AccessTimeRounded";
 import Check from "@mui/icons-material/Check";
 import CheckCircleRounded from "@mui/icons-material/CheckCircleRounded";
+import CheckRounded from "@mui/icons-material/CheckRounded";
+import DescriptionOutlined from "@mui/icons-material/DescriptionOutlined";
 import InfoOutlined from "@mui/icons-material/InfoOutlined";
+import MailOutlineRounded from "@mui/icons-material/MailOutlineRounded";
+import StarBorderRounded from "@mui/icons-material/StarBorderRounded";
+import VerifiedUserOutlined from "@mui/icons-material/VerifiedUserOutlined";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import { useCertificate } from "@/components/certificate/CertificateContext";
@@ -95,8 +101,83 @@ function OptionList<T extends string>({ options, value, onChoose, label }: { opt
   );
 }
 
+const muted = "#5b6b85";
+
+type PathState = "info" | "done" | "now" | "todo";
+type PathStep = { icon: React.ReactNode; title: React.ReactNode; text: React.ReactNode; state?: PathState; badge?: string };
+
 /**
- * "Déposer un avis": today's "Recevoir un questionnaire" flow in the page's elements. Step 1, the two conditions
+ * 2026-12-09: the request's path, icons joined by a line. Screen 1 shows it as « Comment ça marche »; the
+ * confirmation shows the same path as a tracker (done, in progress, still to come).
+ */
+function RequestPath({ steps, label }: { steps: PathStep[]; label?: string }) {
+  return (
+    <Box component="ol" aria-label={label} sx={{ listStyle: "none", m: 0, p: 0, display: "flex", flexDirection: "column" }}>
+      {steps.map((step, index) => {
+        const state = step.state ?? "info";
+        const last = index === steps.length - 1;
+        const dot =
+          state === "done"
+            ? { border: tokens.vertOs, bg: tokens.vertOs, color: tokens.blanc }
+            : state === "now"
+              ? { border: tokens.bleu600, bg: "#eaf3ff", color: tokens.bleu600 }
+              : state === "todo"
+                ? { border: tokens.grisMoyen1, bg: tokens.grisClair1, color: tokens.gris }
+                : { border: tokens.vertOs, bg: tokens.successLight2, color: tokens.vertOs };
+        return (
+          <Box
+            component="li"
+            key={index}
+            aria-current={state === "now" ? "step" : undefined}
+            sx={{
+              position: "relative",
+              display: "grid",
+              gridTemplateColumns: "36px 1fr",
+              columnGap: 1.5,
+              pb: last ? 0 : 1.75,
+              // The line to the next step; green once this step is done.
+              "&::before": last
+                ? undefined
+                : { content: '""', position: "absolute", left: 17, top: 38, bottom: 2, width: 2, borderRadius: 1, bgcolor: state === "done" ? tokens.vertOs : tokens.grisMoyen1 },
+            }}
+          >
+            <Box
+              aria-hidden
+              sx={{
+                width: 36,
+                height: 36,
+                borderRadius: "50%",
+                border: `1.5px solid ${dot.border}`,
+                bgcolor: dot.bg,
+                color: dot.color,
+                display: "grid",
+                placeItems: "center",
+                boxShadow: state === "now" ? "0 0 0 4px rgba(28, 100, 180, 0.12)" : "none",
+                "& svg": { fontSize: 19 },
+              }}
+            >
+              {step.icon}
+            </Box>
+            <Box sx={{ minWidth: 0 }}>
+              <Typography sx={{ pt: "1px", fontSize: 14, fontWeight: 600, lineHeight: 1.35, color: state === "todo" ? muted : tokens.bleuFonce }}>
+                {step.title}
+                {step.badge && (
+                  <Box component="span" sx={{ display: "inline-block", ml: 0.75, px: 1, borderRadius: "10px", bgcolor: "#eaf3ff", color: tokens.bleu600, fontSize: 11, fontWeight: 600, lineHeight: "18px", verticalAlign: "1px", whiteSpace: "nowrap" }}>
+                    {step.badge}
+                  </Box>
+                )}
+              </Typography>
+              <Typography sx={{ mt: "1px", fontSize: 13, lineHeight: 1.45, color: muted, overflowWrap: "anywhere" }}>{step.text}</Typography>
+            </Box>
+          </Box>
+        );
+      })}
+    </Box>
+  );
+}
+
+/**
+ * "Recevoir un questionnaire" (2026-12-09, was « Déposer un avis »): today's "Recevoir un questionnaire" flow in the page's elements. Step 1, the two conditions
  * (Fermer / Continuer). Step 2, the e-mail used with the agency, then the details used to check the purchase if that
  * e-mail isn't found (name, pays, téléphone, activité professionnelle, description), the "robot" box and the data
  * notice (Fermer / Envoyer). Then a confirmation. Nothing is sent.
@@ -198,28 +279,44 @@ export function ReviewRequestSheet() {
       <Typography component="h3" sx={{ fontSize: 18, fontWeight: 600, lineHeight: 1.3, color: tokens.bleuFonce }}>
         {t("conditionsTitle", { agency: agency.name })}
       </Typography>
-      {/* 2026-12-09: what this pop-up does, before the conditions. */}
-      <Typography sx={{ mt: -1, fontSize: 14, lineHeight: 1.5, color: tokens.bleuFonce }}>{t("stepsIntro")}</Typography>
-      <Typography sx={{ fontSize: 14, color: tokens.gris }}>{t("conditionsLead")}</Typography>
-      <Box component="ol" sx={{ listStyle: "none", m: 0, p: 0, display: "flex", flexDirection: "column", gap: 1.5 }}>
-        {(["condition1", "condition2"] as const).map((key, index) => (
-          <Box component="li" key={key} sx={{ display: "flex", alignItems: "flex-start", gap: 1.5 }}>
-            <Box aria-hidden sx={{ flexShrink: 0, width: 28, height: 28, borderRadius: "50%", border: `1.5px solid ${tokens.vertOs}`, bgcolor: tokens.successLight2, color: tokens.vertOs, display: "grid", placeItems: "center", fontSize: 14, fontWeight: 700 }}>
-              {index + 1}
-            </Box>
-            <Typography sx={{ pt: "4px", fontSize: 14, lineHeight: 1.45, color: tokens.bleuFonce }}>{t(key)}</Typography>
-          </Box>
-        ))}
-      </Box>
-      <Typography sx={{ fontSize: 14, lineHeight: 1.5, color: tokens.bleuFonce }}>
-        {t.rich("conditionsEnd", {
-          link: (chunks) => (
-            <Link href={opinionSystemLinks.directory} target="_blank" rel="noopener noreferrer" sx={{ fontWeight: 600, color: tokens.bleu600 }}>
-              {chunks}
-            </Link>
-          ),
-        })}
+      {/* 2026-12-09 (option A): how it works, why it matters, then who can ask. */}
+      <Typography component="h4" sx={{ mb: -0.5, fontSize: 12, fontWeight: 600, letterSpacing: "0.05em", textTransform: "uppercase", color: tokens.gris }}>
+        {t("howTitle")}
       </Typography>
+      <RequestPath
+        steps={[
+          { icon: <DescriptionOutlined />, title: t("how1Title"), text: t("how1Text") },
+          { icon: <VerifiedUserOutlined />, title: t("how2Title"), text: t("how2Text", { agency: agency.name }) },
+          { icon: <MailOutlineRounded />, title: t("how3Title"), text: t("how3Text") },
+          { icon: <StarBorderRounded />, title: t("how4Title"), text: t("how4Text") },
+        ]}
+      />
+      <Box sx={{ display: "flex", gap: 1.25, alignItems: "flex-start", p: 1.5, borderRadius: "10px", bgcolor: tokens.successLight2, border: "1px solid rgba(67, 182, 163, 0.35)" }}>
+        <VerifiedUserOutlined aria-hidden sx={{ flexShrink: 0, fontSize: 22, color: tokens.vertOs }} />
+        <Typography sx={{ fontSize: 13.5, lineHeight: 1.5, color: tokens.bleuFonce }}>
+          {t.rich("proof", { agency: agency.name, b: (chunks) => <Box component="strong" sx={{ fontWeight: 600 }}>{chunks}</Box> })}
+        </Typography>
+      </Box>
+      <Box sx={{ pt: 1.75, borderTop: `1px solid ${tokens.grisMoyen1}`, display: "flex", flexDirection: "column", gap: 1 }}>
+        <Typography component="h4" sx={{ fontSize: 14, fontWeight: 600, color: tokens.bleuFonce }}>{t("whoTitle")}</Typography>
+        <Box component="ul" sx={{ listStyle: "none", m: 0, p: 0, display: "flex", flexDirection: "column", gap: 0.75 }}>
+          {(["who1", "who2"] as const).map((key) => (
+            <Box component="li" key={key} sx={{ display: "flex", gap: 1, alignItems: "flex-start" }}>
+              <CheckRounded aria-hidden sx={{ flexShrink: 0, mt: "2px", fontSize: 17, color: tokens.vertOs }} />
+              <Typography sx={{ fontSize: 13.5, lineHeight: 1.45, color: tokens.bleuFonce }}>{t(key)}</Typography>
+            </Box>
+          ))}
+        </Box>
+        <Typography sx={{ fontSize: 13, lineHeight: 1.45, color: tokens.gris }}>
+          {t.rich("whoEnd", {
+            link: (chunks) => (
+              <Link href={opinionSystemLinks.directory} target="_blank" rel="noopener noreferrer" sx={{ fontWeight: 600, color: tokens.bleu600 }}>
+                {chunks}
+              </Link>
+            ),
+          })}
+        </Typography>
+      </Box>
     </Box>
   );
 
@@ -375,7 +472,7 @@ export function ReviewRequestSheet() {
     <ResponsiveSheet
       open={open}
       onClose={close}
-      title={step === "sent" ? t("doneTitle") : t("title")}
+      title={step === "sent" ? t("sentTitle") : t("surveyTitle")}
       closeLabel={t("close")}
       // 2026-12-07 (JF): a pop-up on desktop (Pays and Activité professionnelle are dropdowns there); phones keep the sheet.
       centered
@@ -393,17 +490,30 @@ export function ReviewRequestSheet() {
           ) : step === "conditions" ? (
             footerButtons(<CtaButton onClick={() => setStep("form")} sx={buttonSx}>{t("continue")}</CtaButton>)
           ) : (
-            footerButtons(<CtaButton onClick={send} sx={buttonSx}>{t("send")}</CtaButton>)
+            footerButtons(<CtaButton onClick={send} sx={buttonSx}>{t("sendRequest")}</CtaButton>)
           )}
         </Box>
       }
     >
       {step === "sent" ? (
-        <Box ref={contentRef} sx={{ p: 3, display: "flex", flexDirection: "column", alignItems: "center", gap: 1.5, textAlign: "center" }}>
-          <CheckCircleRounded sx={{ fontSize: 56, color: tokens.vertOs }} />
-          <Typography sx={{ fontSize: 14, lineHeight: 1.5, color: tokens.bleuFonce }}>
-            {t("doneText", { firstName: form.firstName.trim(), email: form.email.trim() })}
-          </Typography>
+        // 2026-12-09: the same path as screen 1, now showing where the request is (check within 48 h).
+        <Box ref={contentRef} sx={{ p: 2, display: "flex", flexDirection: "column", gap: 2 }}>
+          <Box sx={{ pt: 0.5, display: "flex", flexDirection: "column", alignItems: "center", gap: 0.75, textAlign: "center" }}>
+            <CheckCircleRounded aria-hidden sx={{ fontSize: 56, color: tokens.vertOs }} />
+            <Typography component="h3" sx={{ fontSize: 18, fontWeight: 600, color: tokens.bleuFonce }}>
+              {t("sentThanks", { firstName: form.firstName.trim() })}
+            </Typography>
+            <Typography sx={{ fontSize: 14, lineHeight: 1.5, color: muted }}>{t("sentLead", { agency: agency.name })}</Typography>
+          </Box>
+          <RequestPath
+            steps={[
+              { icon: <CheckRounded />, title: t("track1Title"), text: t("track1Text"), state: "done" },
+              { icon: <AccessTimeRounded />, title: t("track2Title"), text: t("track2Text", { agency: agency.name }), state: "now", badge: t("track2Badge") },
+              { icon: <MailOutlineRounded />, title: t("track3Title"), text: t("track3Text", { email: form.email.trim() }), state: "todo" },
+              { icon: <StarBorderRounded />, title: t("track4Title"), text: t("track4Text"), state: "todo" },
+            ]}
+          />
+          <Typography sx={{ fontSize: 13, color: tokens.gris, textAlign: "center" }}>{t("spamTip")}</Typography>
         </Box>
       ) : step === "conditions" ? (
         conditions

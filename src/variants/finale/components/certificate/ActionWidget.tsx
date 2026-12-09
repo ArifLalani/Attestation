@@ -236,7 +236,7 @@ function CardContent({ onDone, titleId, onLearnMore }: { onDone: () => void; tit
         )}
 
         <Box sx={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 1 }}>
-          <ActionBox icon={<RateReviewOutlined />} label={ta("leaveReview")} onClick={() => { onDone(); setPanel("reviewRequest"); }} />
+          <ActionBox icon={<RateReviewOutlined />} label={ta("requestSurvey")} onClick={() => { onDone(); setPanel("reviewRequest"); }} />
           {/* The same share icon as the hero (Figma). */}
           <ActionBox icon={<FigmaIcon name="share" />} label={t("share")} onClick={share} />
           <ActionBox
@@ -404,7 +404,7 @@ function FabMenu() {
             aria-label="Actions"
             sx={{ pointerEvents: "auto", width: { xs: "100%", md: 340 }, maxHeight: "calc(100dvh - 120px)", overflowY: "auto", bgcolor: tokens.blanc, borderRadius: "18px", boxShadow: "0 10px 32px rgba(4, 27, 68, 0.28)", pt: 0.75, pb: 1.5 }}
           >
-            <MenuRow icon={<RateReviewOutlined />} label={ta("leaveReview")} onClick={() => act(() => setPanel("reviewRequest"))} />
+            <MenuRow icon={<RateReviewOutlined />} label={ta("requestSurvey")} onClick={() => act(() => setPanel("reviewRequest"))} />
             {/* A group's page has no hours of its own (each agency shows its own). */}
             {!useCase?.group && <MenuRow icon={<ScheduleOutlined />} label={t("hours")} detail={<OpenStatus hours={agency.hours} split />} onClick={() => act(() => setPanel("hours"))} />}
             <MenuRow

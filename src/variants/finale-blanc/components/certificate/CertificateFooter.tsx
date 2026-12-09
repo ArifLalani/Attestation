@@ -51,7 +51,7 @@ export function CertificateFooter() {
           <Typography component="h2" sx={{ fontSize: 15, fontWeight: 600, color: tokens.bleuFonce, mb: 1.5 }}>{t(`groups.${group.key}`)}</Typography>
           <Box component="ul" sx={{ m: 0, p: 0, listStyle: "none", display: "flex", flexDirection: "column", gap: 1.25 }}>
             {group.items.map((item) => <li key={item.key}><Link href={item.href} target="_blank" rel="noopener noreferrer" underline="hover" sx={footerLinkSx}>{t(`links.${item.key}`)}</Link></li>)}
-            {group.key === "consumers" && <li><Link component="button" onClick={() => setPanel("reviewRequest")} underline="hover" sx={{ ...footerLinkSx, fontFamily: "inherit", textAlign: "left", verticalAlign: "baseline" }}>{t("links.leaveReview")}</Link></li>}
+            {group.key === "consumers" && <li><Link component="button" onClick={() => setPanel("reviewRequest")} underline="hover" sx={{ ...footerLinkSx, fontFamily: "inherit", textAlign: "left", verticalAlign: "baseline" }}>{t("links.requestSurvey")}</Link></li>}
           </Box>
         </Box>)}
       </Box>

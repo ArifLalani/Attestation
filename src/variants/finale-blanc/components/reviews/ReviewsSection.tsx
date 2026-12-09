@@ -278,7 +278,7 @@ export function ReviewsSection() {
             </CtaButton>
           )}
           <CtaButton onClick={() => setPanel("reviewRequest")} sx={{ width: { xs: "100%", sm: "auto" }, px: 2.5 }}>
-            {t("leaveReviewShort")}
+            {t("requestSurvey")}
           </CtaButton>
         </Box>
       </Box>
