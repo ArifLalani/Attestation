@@ -134,8 +134,8 @@
     "os_certified": "Questionnaires certifiés Opinion System",
     "os_simple": "Questionnaires internes de l'agence",
     "import_iso": "Avis importés certifiés ISO",
-    "controleBadge": "Avis contrôlé",
-    "nonControleBadge": "Non contrôlé",
+    "controleBadge": "Avis Contrôlés",
+    "nonControleBadge": "Avis Non Contrôlés",
     "import_other": "Avis importés non ISO"
   },
   "Collaborators": {
@@ -343,8 +343,8 @@
     "leaveReviewShort": "Déposer un avis",
     "requestSurvey": "Recevoir un questionnaire",
     "noComment": "Pas de commentaire",
-    "controle": "Contrôlé",
-    "nonControle": "Non contrôlé",
+    "controle": "Avis Contrôlés",
+    "nonControle": "Avis Non Contrôlés",
     "useful": "Utile",
     "usefulAria": "Utile, {count} personnes ont trouvé cet avis utile",
     "report": "Signaler",
@@ -398,7 +398,7 @@
     "close": "Fermer",
     "type": "Type d’avis",
     "typeControle": "Contrôlés par Opinion System",
-    "typeNonControle": "Non contrôlés",
+    "typeNonControle": "Avis Non Contrôlés",
     "source": "Source de l’avis",
     "sourceOs": "Opinion System",
     "sourceImported": "Avis importés",
@@ -418,8 +418,8 @@
     "apply": "Appliquer les filtres",
     "applyCount": "Appliquer les filtres ({count})",
     "chip": {
-      "controle": "Contrôlés",
-      "nonControle": "Non contrôlés",
+      "controle": "Avis Contrôlés",
+      "nonControle": "Avis Non Contrôlés",
       "noteAtLeast": ">{stars}",
       "noteExact": "{stars}"
     }
