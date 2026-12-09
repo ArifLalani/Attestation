@@ -35,7 +35,7 @@ const headSx = { fontSize: 18, fontWeight: 600, lineHeight: 1.3, color: tokens.b
  * « Où nous trouver »: a street map with its pin (« Ouvrir le plan » opens Google Maps) and the address; « Horaires »: whether
  * it is open now and its usual week (« Horaires exceptionnels » opens the Horaires sheet); « L'équipe de l'agence »: how many work there,
  * then a row of faces (2026-12-07, option 2: first name and score, 4 on phones, 6 on desktop) ending in « +N Voir tout »;
- * « Voir toute l'équipe » and « +N » open the agency's page with its team sheet open. A face opens that profile there.
+ * « +N Voir tout » opens the agency's page with its team sheet open (2026-12-09: the only « voir tout », no link by the title). A face opens that profile there.
  * « Site de l'agence » is a round button in the card above.
  * On the agency's own page (2026-12-07) no team (it is on the page): « Nos groupes », the groups it belongs to, each opening its page.
  * Desktop: the map on the left, the hours on the right, the team under them. Phones: where, when, who.
@@ -138,12 +138,7 @@ export function AgencyWhereWho({ agency, team, reviews, page, groups = [], onHou
                 {formatCount(people.length)} {people.length > 1 ? "collaborateurs" : "collaborateur"}
               </Typography>
             </Box>
-            {(page || people.length > FEW.xs) && !allTeam && (
-              <Link {...(page ? { href: `${page}#equipe` } : { component: "button", type: "button", onClick: () => setAllTeam(true) })} sx={{ flexShrink: 0, fontSize: 14, fontWeight: 600, color: tokens.bleuFonce, textUnderlineOffset: "3px", whiteSpace: "nowrap" }}>
-                <Box component="span" sx={{ display: { xs: "none", md: "inline" } }}>Voir toute l’équipe ›</Box>
-                <Box component="span" sx={{ display: { md: "none" } }}>Tout voir ›</Box>
-              </Link>
-            )}
+            {/* 2026-12-09: no « Voir toute l'équipe › » here; the « +N Voir tout » circle at the end of the faces does it. */}
           </Box>
           <Box component="ul" sx={{ listStyle: "none", m: 0, p: 0, display: "grid", gridTemplateColumns: { xs: "repeat(5, minmax(0, 1fr))", md: "repeat(7, 84px)" }, columnGap: { xs: 0.5, md: 1.5 }, rowGap: 1.5 }}>
             {faces.map(face)}
