@@ -40,7 +40,7 @@ function SectionTitle({ children }: { children: React.ReactNode }) {
   return <Typography component="h3" sx={{ fontSize: 14, fontWeight: 600, color: tokens.bleuFonce, mb: 1 }}>{children}</Typography>;
 }
 
-const hoursCardSx = { p: 1.5, borderRadius: "12px" } as const;
+const hoursCardSx = { p: 1.5, borderRadius: tokens.radius.ui } as const;
 
 /**
  * Horaires: a bottom sheet on phones, a side sheet on desktop. Today first (the live status and today's hours, or what
@@ -80,7 +80,7 @@ export function HoursSheet({ agency, open, onClose }: { agency: Agency; open: bo
         </Box>
 
         {/* Today: the live status, then today's hours, or why today is different. */}
-        <Box sx={{ p: 1.75, borderRadius: "12px", bgcolor: closed ? "rgba(255,240,233,0.6)" : "rgba(233,255,242,0.6)", border: `1px solid ${closed ? "rgba(252,101,48,0.35)" : "rgba(67,182,163,0.4)"}`, display: "flex", flexDirection: "column", gap: 0.75 }}>
+        <Box sx={{ p: 1.75, borderRadius: tokens.radius.ui, bgcolor: closed ? "rgba(255,240,233,0.6)" : "rgba(233,255,242,0.6)", border: `1px solid ${closed ? "rgba(252,101,48,0.35)" : "rgba(67,182,163,0.4)"}`, display: "flex", flexDirection: "column", gap: 0.75 }}>
           <OpenStatus hours={agency.hours} split />
           <Box sx={{ display: "flex", justifyContent: "space-between", gap: 2, fontSize: 14, color: tokens.bleuFonce }}>
             <Box component="span" sx={{ fontWeight: 600 }}>

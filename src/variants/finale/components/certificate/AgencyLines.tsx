@@ -62,7 +62,7 @@ export function OpeningHours({ agency, inline = false }: { agency: Agency; inlin
           <ExpandMore aria-hidden className="line-chevron" sx={{ transform: open ? "rotate(180deg) !important" : "none !important" }} />
         </ButtonBase>
         <Collapse in={open} timeout={250} unmountOnExit>
-          <Box id={panelId} sx={{ mb: 1.5, p: 1.5, borderRadius: "12px", bgcolor: tokens.grisClair1, border: `1px solid ${tokens.grisMoyen1}` }}>
+          <Box id={panelId} sx={{ mb: 1.5, p: 1.5, borderRadius: tokens.radius.ui, bgcolor: tokens.grisClair1, border: `1px solid ${tokens.grisMoyen1}` }}>
             <HoursDetails agency={agency} bare />
           </Box>
         </Collapse>

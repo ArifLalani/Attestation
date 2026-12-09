@@ -185,7 +185,7 @@ export function ResponsiveSheet({ open, onClose, title, closeLabel, actions, hea
         sx={{ zIndex: (theme) => theme.zIndex.drawer + layer }}
         slotProps={{
           backdrop: { sx: { bgcolor: stacked ? "transparent" : "rgba(4, 27, 68, 0.48)" } },
-          paper: { "aria-labelledby": titleId, sx: { width: dialogWidth ?? 520, maxWidth: "calc(100vw - 32px)", m: 2, borderRadius: "16px", overflow: "hidden", boxShadow: "0 24px 60px rgba(4, 27, 68, 0.35)" } },
+          paper: { "aria-labelledby": titleId, sx: { width: dialogWidth ?? 520, maxWidth: "calc(100vw - 32px)", m: 2, borderRadius: tokens.radius.major, overflow: "hidden", boxShadow: "0 24px 60px rgba(4, 27, 68, 0.35)" } },
         }}
       >
         {body}
@@ -201,7 +201,7 @@ export function ResponsiveSheet({ open, onClose, title, closeLabel, actions, hea
         onClose={onClose}
         anchorOrigin={{ vertical: "bottom", horizontal: dropdownAlign }}
         transformOrigin={{ vertical: "top", horizontal: dropdownAlign }}
-        slotProps={{ paper: { role: "dialog", "aria-labelledby": titleId, sx: { mt: 1, width: dropdownWidth, maxWidth: "calc(100vw - 32px)", borderRadius: "12px", overflow: "hidden" } } }}
+        slotProps={{ paper: { role: "dialog", "aria-labelledby": titleId, sx: { mt: 1, width: dropdownWidth, maxWidth: "calc(100vw - 32px)", borderRadius: tokens.radius.ui, overflow: "hidden" } } }}
       >
         {body}
       </Popover>
@@ -217,7 +217,7 @@ export function ResponsiveSheet({ open, onClose, title, closeLabel, actions, hea
       disableSwipeToOpen
       sx={{ zIndex: (theme) => (under ? theme.zIndex.drawer - 1 : theme.zIndex.drawer + layer) }}
       aria-labelledby={titleId}
-      slotProps={{ transition: { appear: true }, paper: { role: "dialog", "aria-modal": true, "aria-labelledby": titleId, sx: { borderTopLeftRadius: 20, borderTopRightRadius: 20, overflow: "hidden", maxWidth: 640, mx: "auto" } } }}
+      slotProps={{ transition: { appear: true }, paper: { role: "dialog", "aria-modal": true, "aria-labelledby": titleId, sx: { borderTopLeftRadius: tokens.radius.major, borderTopRightRadius: tokens.radius.major, overflow: "hidden", maxWidth: 640, mx: "auto" } } }}
     >
       {body}
     </SwipeableDrawer>

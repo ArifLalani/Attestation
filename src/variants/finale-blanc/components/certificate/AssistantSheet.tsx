@@ -442,7 +442,7 @@ export function AssistantSheet() {
           {messages.map((message) => (
             <Box key={message.id} id={`assistant-q-${message.id}`} sx={{ mt: 3 }}>
               <Box sx={{ display: "flex", justifyContent: "flex-end", mb: 1.75 }}>
-                <Box sx={{ maxWidth: "85%", bgcolor: tokens.grisClair2, color: tokens.bleuFonce, borderRadius: "12px", px: 1.75, py: 1.1, fontSize: 14, fontWeight: 500, lineHeight: 1.45, overflowWrap: "anywhere" }}>
+                <Box sx={{ maxWidth: "85%", bgcolor: tokens.grisClair2, color: tokens.bleuFonce, borderRadius: tokens.radius.ui, px: 1.75, py: 1.1, fontSize: 14, fontWeight: 500, lineHeight: 1.45, overflowWrap: "anywhere" }}>
                   {message.question}
                 </Box>
               </Box>
@@ -554,7 +554,7 @@ function AnswerView({ answer, onAction }: { answer: Answer; onAction: (action: A
           </Typography>
           <Box sx={{ display: "flex", flexDirection: "column", gap: 1 }}>
             {answer.cited.map(({ review, passage }) => (
-              <Box key={review.id} sx={{ border: `1px solid ${tokens.grisMoyen1}`, borderRadius: "12px", px: 1.75, py: 1.5 }}>
+              <Box key={review.id} sx={{ border: `1px solid ${tokens.grisMoyen1}`, borderRadius: tokens.radius.ui, px: 1.75, py: 1.5 }}>
                 <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
                   <Typography sx={{ flex: 1, minWidth: 0, fontSize: 14, fontWeight: 600, color: tokens.bleuFonce, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{review.authorName}</Typography>
                   <Rating

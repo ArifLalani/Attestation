@@ -25,7 +25,7 @@ import { SheetTitle } from "@/variants/finale/components/ui/ListToolbar";
 
 const cardSx = {
   bgcolor: tokens.blanc,
-  borderRadius: "20px",
+  borderRadius: tokens.radius.major,
   boxShadow: tokens.shadowCardSoft,
   px: 1.5,
   py: { xs: 1.5, md: 2 },
@@ -64,7 +64,7 @@ function ViewToggle({ view, counts, onChange }: { view: ScoreView; counts: Recor
         p: "2px",
         bgcolor: tokens.grisClair2,
         border: `1px solid ${tokens.grisMoyen1}`,
-        borderRadius: "8px",
+        borderRadius: tokens.radius.ui,
       }}
     >
       {/* Sliding navy pill behind the active segment. */}
@@ -76,7 +76,7 @@ function ViewToggle({ view, counts, onChange }: { view: ScoreView; counts: Recor
           bottom: 2,
           left: 2,
           width: "calc(50% - 2px)",
-          borderRadius: "9px",
+          borderRadius: "6px",
           bgcolor: tokens.bleuFonce,
           filter: "drop-shadow(0px 2px 3px rgba(4,27,68,0.18))",
           transform: view === "global" ? "translateX(0)" : "translateX(100%)",
@@ -98,7 +98,7 @@ function ViewToggle({ view, counts, onChange }: { view: ScoreView; counts: Recor
               minWidth: 0,
               minHeight: 44,
               px: { xs: 0.75, sm: 1.5 },
-              borderRadius: "9px",
+              borderRadius: "6px",
               gap: 0,
               color: active ? tokens.blanc : tokens.bleuFonce,
               transition: "color 200ms ease",
@@ -331,7 +331,7 @@ export function ReputationCard({ agencyOpen, onOpenAgencies }: { agencyOpen: boo
                 gap: 1,
                 px: 1.5,
                 py: 2.5,
-                borderRadius: "12px",
+                borderRadius: tokens.radius.ui,
                 border: `1px solid ${tokens.grisMoyen1}`,
                 background: scoreBoxBackground,
                 textAlign: "center",
@@ -427,7 +427,7 @@ export function ReputationCard({ agencyOpen, onOpenAgencies }: { agencyOpen: boo
           gap: 1.5,
           alignItems: "flex-start",
           p: 2,
-          borderRadius: "12px",
+          borderRadius: tokens.radius.ui,
           // Information blue in both views; only the badge turns green for Avis Contrôlés.
           bgcolor: tokens.bleu5,
           border: `1px solid ${tokens.bleu20}`,

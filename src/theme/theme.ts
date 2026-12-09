@@ -31,6 +31,10 @@ export const tokens = {
   elevation3: "0px 1px 8px 0px rgba(0,0,0,0.12), 0px 3px 4px 0px rgba(0,0,0,0.14), 0px 3px 3px -2px rgba(0,0,0,0.2)",
   elevation6: "0px 1px 18px 0px rgba(0,0,0,0.12), 0px 6px 10px 0px rgba(0,0,0,0.14), 0px 3px 5px -1px rgba(0,0,0,0.2)",
   headerHeight: 104,
+  // 2026-12-09: two corner radii for the whole page (classy, not bubbly). Major cards (sections, review cards, the hero card,
+  // sheets, dialogs, the floating menu) and everything inside them (buttons, fields, pickers, inner cards, boxes, maps, tiles).
+  // Pills, chips and small badges keep their own shapes.
+  radius: { major: "16px", ui: "8px" },
 } as const;
 
 export const theme = createTheme({

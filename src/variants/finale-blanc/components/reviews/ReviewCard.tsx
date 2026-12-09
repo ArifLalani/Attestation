@@ -345,7 +345,7 @@ function ReviewDetails({ review, onHelp, inline = false }: { review: Review; onH
     <Box
       sx={{
         p: 2,
-        borderRadius: "16px",
+        borderRadius: tokens.radius.ui,
         bgcolor: tokens.grisClair1,
         border: `1px solid ${tokens.grisMoyen1}`,
         display: "grid",
@@ -440,7 +440,7 @@ function ReviewActions({ review, onReport, report = false, children }: { review:
 /** In the list, each review floats on the page background as its own card, and lifts on hover where a mouse is used. */
 const framedSx = {
   bgcolor: tokens.blanc,
-  borderRadius: "20px",
+  borderRadius: tokens.radius.major,
   boxShadow: tokens.shadowCardSoft,
   px: { xs: 2, md: 3 },
   pt: { xs: 2, md: 2.5 },
@@ -453,7 +453,7 @@ const framedSx = {
 /** Inside the white Avis card: a thin light-blue outline, the shadow and lift only on hover. */
 const outlinedSx = {
   ...framedSx,
-  borderRadius: "16px",
+  borderRadius: tokens.radius.ui,
   boxShadow: "none",
   border: "1px solid #d6e4f3",
   px: { xs: 2, md: 2.5 },

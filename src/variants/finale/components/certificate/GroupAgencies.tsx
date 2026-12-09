@@ -46,7 +46,7 @@ const agencyCardSx = {
   textAlign: "left",
   bgcolor: tokens.blanc,
   border: `1px solid ${cardBorder}`,
-  borderRadius: "16px",
+  borderRadius: tokens.radius.ui,
   overflow: "hidden",
   transition: "box-shadow 200ms ease, transform 200ms ease, border-color 200ms ease",
   "& img": { transition: "transform 400ms ease" },
@@ -228,11 +228,11 @@ export function GroupAgencies({ listMode, onListModeChange }: { listMode: Agency
   );
 
   return (
-    <Box component="section" id="nos-agences" aria-labelledby="agencies-title" sx={{ scrollMarginTop: `calc(var(--certificate-header-height, ${tokens.headerHeight}px) + 16px)`, bgcolor: tokens.blanc, borderRadius: "20px", boxShadow: tokens.shadowCard, px: { xs: 1.5, md: 2 }, py: { xs: 1.5, md: 2 }, display: "flex", flexDirection: "column", gap: 2 }}>
+    <Box component="section" id="nos-agences" aria-labelledby="agencies-title" sx={{ scrollMarginTop: `calc(var(--certificate-header-height, ${tokens.headerHeight}px) + 16px)`, bgcolor: tokens.blanc, borderRadius: tokens.radius.major, boxShadow: tokens.shadowCard, px: { xs: 1.5, md: 2 }, py: { xs: 1.5, md: 2 }, display: "flex", flexDirection: "column", gap: 2 }}>
       <CardTitle id="agencies-title" eyebrow={sector.ourPlaces} heading="Voici où nous trouver" />
       <Typography sx={{ fontSize: 14, color: tokens.gris }}>{`Trouvez l’agence ${agency.name} la plus proche de chez vous.`}</Typography>
 
-      <Box ref={mapContainer} role="region" aria-label="Carte des agences" sx={{ height: { xs: 280, sm: 340, md: 380 }, borderRadius: { xs: "12px", sm: "16px" }, overflow: "hidden", bgcolor: tokens.grisClair2, border: `1px solid ${tokens.grisMoyen1}` }}>
+      <Box ref={mapContainer} role="region" aria-label="Carte des agences" sx={{ height: { xs: 280, sm: 340, md: 380 }, borderRadius: tokens.radius.ui, overflow: "hidden", bgcolor: tokens.grisClair2, border: `1px solid ${tokens.grisMoyen1}` }}>
         {mapVisible
           ? <AgencyMap agencies={locations} selectedId={openId ?? ""} onSelect={setOpenId} scores={scores} letters={false} cluster={locations.length > 5} />
           : <Box sx={{ height: "100%", display: "grid", placeItems: "center", fontSize: 14, color: tokens.gris }}>Chargement de la carte…</Box>}

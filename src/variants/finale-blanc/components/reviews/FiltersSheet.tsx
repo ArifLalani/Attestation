@@ -348,7 +348,7 @@ export function FiltersSheet() {
           disableSwipeToOpen
           sx={{ zIndex: (theme) => theme.zIndex.drawer + layer }}
           slotProps={{
-            paper: { role: "dialog", "aria-modal": true, "aria-labelledby": titleId, sx: { borderTopLeftRadius: 20, borderTopRightRadius: 20, overflow: "hidden", maxWidth: 640, mx: "auto" } },
+            paper: { role: "dialog", "aria-modal": true, "aria-labelledby": titleId, sx: { borderTopLeftRadius: tokens.radius.major, borderTopRightRadius: tokens.radius.major, overflow: "hidden", maxWidth: 640, mx: "auto" } },
           }}
         >
           {body}

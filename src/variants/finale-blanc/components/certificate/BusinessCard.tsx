@@ -35,7 +35,7 @@ import { categoryLabel } from "@/data/activities";
 /** Case 4: without a photo, a neutral sign of the trade over the « Aurore » background (never a real-estate image for another sector). */
 export const cardSx = {
   bgcolor: tokens.blanc,
-  borderRadius: "20px",
+  borderRadius: tokens.radius.major,
   boxShadow: tokens.shadowCard,
 } as const;
 
@@ -228,7 +228,7 @@ export function BusinessCard() {
         overflow: "hidden",
         isolation: "isolate",
         // Large bottom-right curve, as in option D: desktop only (phones and tablets: 20 px corners all round, 2026-11-25).
-        borderRadius: { xs: "20px", md: "20px 20px 96px 20px" },
+        borderRadius: { xs: tokens.radius.major, md: "16px 16px 96px 16px" },
         display: "grid",
         // Phone: the photo shows above the sign, which overlaps its lower part. Desktop: the sign floats on the left.
         gridTemplateAreas: { xs: '"caption" "sign"', md: '"sign caption"' },
@@ -284,7 +284,7 @@ export function BusinessCard() {
           gap: 2,
           p: { xs: 2, sm: 3, lg: 3.5 },
           minWidth: 0,
-          borderRadius: "16px",
+          borderRadius: tokens.radius.major,
           // Desktop: on the gradient, not over the photo, so nearly solid (2026-11-30).
           bgcolor: { xs: "rgba(231, 238, 246, 0.84)", md: noPhoto ? "rgba(231, 238, 246, 0.84)" : "rgba(231, 238, 246, 0.96)" },
           backdropFilter: "blur(12px)",
@@ -303,7 +303,7 @@ export function BusinessCard() {
             alignItems: "center",
           }}
         >
-          <Box sx={{ gridArea: "logo", alignSelf: "start", mt: "2px", width: { xs: 42, md: 46 }, height: { xs: 42, md: 46 }, borderRadius: "10px", overflow: "hidden", bgcolor: tokens.blanc, border: `1px solid ${tokens.grisMoyen1}`, display: "grid", placeItems: "center" }}>
+          <Box sx={{ gridArea: "logo", alignSelf: "start", mt: "2px", width: { xs: 42, md: 46 }, height: { xs: 42, md: 46 }, borderRadius: tokens.radius.ui, overflow: "hidden", bgcolor: tokens.blanc, border: `1px solid ${tokens.grisMoyen1}`, display: "grid", placeItems: "center" }}>
             {agency.logo ? (
               <Box sx={{ position: "relative", width: { xs: 36, md: 40 }, height: { xs: 32, md: 36 }, overflow: "hidden" }}>
                 <Box sx={{ position: "absolute", width: "133.24%", height: "145.41%", left: "-14.28%", top: "-22.96%" }}>
@@ -482,7 +482,7 @@ export function BusinessCard() {
         // The review in a frosted glass bubble (white text, the lights show through), the client's initials and the controlled seal under it.
         <Box component="figure" aria-label={th("quoteLabel")} sx={{ gridArea: "caption", m: 0, alignSelf: { xs: "end", md: "center" }, display: "flex", flexDirection: "column", gap: { xs: 1, md: 1.75 }, maxWidth: { md: 540 }, px: { xs: 0.5, md: 0 }, pr: { md: 4 }, pt: { xs: 1, md: 0 }, pb: { xs: 2, md: 0 }, color: tokens.blanc }}>
           <Box sx={{
-            borderRadius: { xs: "12px 12px 12px 4px", md: "18px 18px 18px 4px" }, px: { xs: 1.75, md: 3 }, py: { xs: 1.5, md: 2.75 },
+            borderRadius: "8px 8px 8px 2px", px: { xs: 1.75, md: 3 }, py: { xs: 1.5, md: 2.75 },
             background: "linear-gradient(135deg, rgba(255,255,255,0.26), rgba(255,255,255,0.1))", border: "1px solid rgba(255,255,255,0.35)",
             backdropFilter: "blur(14px)", WebkitBackdropFilter: "blur(14px)",
             boxShadow: "0 24px 50px -20px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.4)",
@@ -507,7 +507,7 @@ export function BusinessCard() {
         // No photo and no review to quote (Case 3): the same frosted card holds the kicker and the tagline.
         <Box sx={{ gridArea: "caption", alignSelf: { xs: "end", md: "center" }, maxWidth: { md: 540 }, px: { xs: 0.5, md: 0 }, pr: { md: 4 }, pt: { xs: 1, md: 0 }, pb: { xs: 2, md: 0 }, color: tokens.blanc }}>
           <Box sx={{
-            borderRadius: { xs: "12px", md: "18px" }, px: { xs: 2, md: 3.5 }, py: { xs: 2, md: 3.5 },
+            borderRadius: tokens.radius.ui, px: { xs: 2, md: 3.5 }, py: { xs: 2, md: 3.5 },
             background: "linear-gradient(135deg, rgba(255,255,255,0.26), rgba(255,255,255,0.1))", border: "1px solid rgba(255,255,255,0.35)",
             backdropFilter: "blur(14px)", WebkitBackdropFilter: "blur(14px)",
             boxShadow: "0 24px 50px -20px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.4)",

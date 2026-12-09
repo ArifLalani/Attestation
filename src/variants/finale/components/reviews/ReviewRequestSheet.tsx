@@ -307,7 +307,7 @@ export function ReviewRequestSheet() {
           { icon: <StarBorderRounded />, title: t("how4Title"), text: t("how4Text") },
         ]}
       />
-      <Box sx={{ display: "flex", gap: 1.25, alignItems: "flex-start", p: 1.5, borderRadius: "10px", bgcolor: tokens.successLight2, border: "1px solid rgba(67, 182, 163, 0.35)" }}>
+      <Box sx={{ display: "flex", gap: 1.25, alignItems: "flex-start", p: 1.5, borderRadius: tokens.radius.ui, bgcolor: tokens.successLight2, border: "1px solid rgba(67, 182, 163, 0.35)" }}>
         <VerifiedUserOutlined aria-hidden sx={{ flexShrink: 0, fontSize: 22, color: tokens.vertOs }} />
         <Typography sx={{ fontSize: 13.5, lineHeight: 1.5, color: tokens.bleuFonce }}>
           {t.rich("proof", { agency: agency.name, b: (chunks) => <Box component="strong" sx={{ fontWeight: 600 }}>{chunks}</Box> })}
@@ -338,7 +338,7 @@ export function ReviewRequestSheet() {
   );
 
   const details = (
-    <Box ref={contentRef} component="form" noValidate onSubmit={(event) => { event.preventDefault(); send(); }} sx={{ p: 2, display: "flex", flexDirection: "column", gap: 2, "& .MuiOutlinedInput-root": { borderRadius: "12px", bgcolor: tokens.blanc }, "& .MuiOutlinedInput-root:not(.MuiInputBase-multiline)": { height: 56 } }}>
+    <Box ref={contentRef} component="form" noValidate onSubmit={(event) => { event.preventDefault(); send(); }} sx={{ p: 2, display: "flex", flexDirection: "column", gap: 2, "& .MuiOutlinedInput-root": { borderRadius: tokens.radius.ui, bgcolor: tokens.blanc }, "& .MuiOutlinedInput-root:not(.MuiInputBase-multiline)": { height: 56 } }}>
       <Typography component="h3" sx={{ fontSize: 16, fontWeight: 600, lineHeight: 1.4, color: tokens.bleuFonce }}>
         {t("emailLead", { agency: agency.name })}
       </Typography>

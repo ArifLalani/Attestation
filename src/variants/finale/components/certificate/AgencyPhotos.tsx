@@ -57,7 +57,7 @@ function PhotoGallery({ agency, index, onIndex, onClose }: { agency: Agency; ind
           <Close />
         </IconButton>
       </Box>
-      <Box sx={{ position: "relative", height: { xs: "60vh", md: "72vh" }, borderRadius: "12px", overflow: "hidden", bgcolor: "rgba(255, 255, 255, 0.04)" }}>
+      <Box sx={{ position: "relative", height: { xs: "60vh", md: "72vh" }, borderRadius: tokens.radius.ui, overflow: "hidden", bgcolor: "rgba(255, 255, 255, 0.04)" }}>
         <Image key={agency.photos[current]} src={agency.photos[current]} alt={t("photoAlt", { index: current + 1, city: agency.city })} fill sizes="(min-width: 1100px) 1100px, 100vw" style={{ objectFit: "contain" }} />
         <IconButton onClick={() => go(-1)} aria-label={t("previous")} sx={{ ...navButtonSx, left: 12 }}>
           <ChevronLeft />

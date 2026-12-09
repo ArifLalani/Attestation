@@ -19,7 +19,7 @@ const navy = "4, 27, 68";
 export function BusinessPitch() {
   const t = useTranslations("BusinessPitch");
   return (
-    <Box component="section" aria-labelledby="business-pitch-title" sx={{ position: "relative", isolation: "isolate", overflow: "hidden", borderRadius: "20px", boxShadow: tokens.shadowCardSoft, bgcolor: tokens.bleuFonce, color: tokens.blanc }}>
+    <Box component="section" aria-labelledby="business-pitch-title" sx={{ position: "relative", isolation: "isolate", overflow: "hidden", borderRadius: tokens.radius.major, boxShadow: tokens.shadowCardSoft, bgcolor: tokens.bleuFonce, color: tokens.blanc }}>
       {/* The illustration: across the top on phones; on desktop a little taller than the card, pinned right, so the whole shop shows. */}
       <Box aria-hidden sx={{ position: "absolute", zIndex: -2, left: { xs: 0, md: "auto" }, right: 0, top: { xs: 0, md: "-10%" }, bottom: { xs: "auto", md: "-10%" }, height: { xs: 230, sm: 330, md: "auto" }, aspectRatio: { md: "1376 / 768" }, "& img": { objectFit: "cover", objectPosition: { xs: "center 60%", md: "right center" } } }}>
         <Image src="/figma/business-illustration.png" alt="" fill sizes="(min-width: 900px) 700px, 100vw" />

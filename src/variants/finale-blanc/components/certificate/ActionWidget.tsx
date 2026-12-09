@@ -165,7 +165,7 @@ function FabMenu() {
             id={menuId}
             role="menu"
             aria-label="Actions"
-            sx={{ pointerEvents: "auto", width: { xs: "100%", md: 340 }, maxHeight: "calc(100dvh - 120px)", overflowY: "auto", bgcolor: tokens.blanc, borderRadius: "18px", boxShadow: "0 10px 32px rgba(4, 27, 68, 0.28)", py: 0.75, "& > [role=menuitem]:last-of-type": { borderBottom: "none" } }}
+            sx={{ pointerEvents: "auto", width: { xs: "100%", md: 340 }, maxHeight: "calc(100dvh - 120px)", overflowY: "auto", bgcolor: tokens.blanc, borderRadius: tokens.radius.major, boxShadow: "0 10px 32px rgba(4, 27, 68, 0.28)", py: 0.75, "& > [role=menuitem]:last-of-type": { borderBottom: "none" } }}
           >
             {/* 2026-12-09 (the user's order): IA, Comprendre les avis, [Recevoir un questionnaire], Horaires, Itinéraire,
                 [Site web], Inscrire mon entreprise, Partager, Contacter. Every row alike: Contacter is no longer a yellow button. */}

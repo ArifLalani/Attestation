@@ -51,7 +51,7 @@ export function QualitySection() {
   // The satisfaction rate is not shown (user, 2026-11-30): only the recommendation.
 
   return (
-    <Box component="section" aria-labelledby="quality-title" sx={{ bgcolor: tokens.blanc, borderRadius: "20px", boxShadow: tokens.shadowCardSoft, px: { xs: 1.5, md: 2 }, py: { xs: 1.5, md: 2 }, display: "grid", gridTemplateColumns: { xs: "minmax(0, 1fr)", lg: "minmax(0, 1fr) minmax(0, 1fr)" }, columnGap: 4, rowGap: 2, alignItems: "start" }}>
+    <Box component="section" aria-labelledby="quality-title" sx={{ bgcolor: tokens.blanc, borderRadius: tokens.radius.major, boxShadow: tokens.shadowCardSoft, px: { xs: 1.5, md: 2 }, py: { xs: 1.5, md: 2 }, display: "grid", gridTemplateColumns: { xs: "minmax(0, 1fr)", lg: "minmax(0, 1fr) minmax(0, 1fr)" }, columnGap: 4, rowGap: 2, alignItems: "start" }}>
       <CardTitle id="quality-title" eyebrow={t("eyebrow")} heading={t("heading", { name: agency.name })} />
       <Typography sx={{ fontSize: 14, color: tokens.gris, lineHeight: "normal", gridColumn: 1 }}>{t("description")}</Typography>
       <Box component="hr" sx={{ gridColumn: 1, m: 0, border: 0, borderTop: `1px solid ${tokens.grisMoyen1}` }} />
@@ -59,7 +59,7 @@ export function QualitySection() {
           then "Niveau de Recommandation" with its percentage on the same line and the bar underneath. */}
       {/* 2026-11-30: the badge sits beside the logo and « Avis contrôlés » only, its top level with the logo’s;
           the levels run the full width under them (side by side when there are two). */}
-      <Box sx={{ gridColumn: 1, display: "grid", gridTemplateColumns: "auto minmax(0, 1fr)", columnGap: { xs: 1.5, sm: 2 }, rowGap: 2, alignItems: "start", p: { xs: 1.5, sm: 2 }, borderRadius: "16px", border: "1px solid #d6e4f3", background: "linear-gradient(135deg, #ffffff 45%, rgba(67, 182, 163, 0.1) 100%)" }}>
+      <Box sx={{ gridColumn: 1, display: "grid", gridTemplateColumns: "auto minmax(0, 1fr)", columnGap: { xs: 1.5, sm: 2 }, rowGap: 2, alignItems: "start", p: { xs: 1.5, sm: 2 }, borderRadius: tokens.radius.ui, border: "1px solid #d6e4f3", background: "linear-gradient(135deg, #ffffff 45%, rgba(67, 182, 163, 0.1) 100%)" }}>
         <Box sx={{ width: { xs: 64, sm: 76 }, height: { xs: 64, sm: 76 }, position: "relative", flexShrink: 0 }}>
           <Image src="/figma/quality-badge.png" alt={t("badgeAlt")} fill sizes="76px" unoptimized style={{ objectFit: "contain" }} />
         </Box>
@@ -75,7 +75,7 @@ export function QualitySection() {
       <Box sx={{ display: "flex", flexDirection: "column", gap: 2, gridColumn: { xs: 1, lg: 2 }, gridRow: { lg: "1 / span 4" }, alignSelf: "stretch" }}>
         <Box component="ul" sx={{ listStyle: "none", m: 0, p: 0, display: "flex", flexDirection: "column", gap: 2 }}>
           {certifications.map((certification) => <Box component="li" key={certification.key}>
-            <Link href={opinionSystemLinks.certifications} target="_blank" rel="noopener noreferrer" underline="none" sx={{ display: "flex", gap: { xs: 1.5, sm: 2 }, alignItems: "center", p: 1.5, borderRadius: "16px", border: `1px solid ${tokens.grisMoyen1}`, color: tokens.bleuFonce, "&:hover": { bgcolor: tokens.grisClair1, borderColor: tokens.bleu30 }, "&:focus-visible": { outline: `2px solid ${tokens.bleu600}`, outlineOffset: 2 } }}>
+            <Link href={opinionSystemLinks.certifications} target="_blank" rel="noopener noreferrer" underline="none" sx={{ display: "flex", gap: { xs: 1.5, sm: 2 }, alignItems: "center", p: 1.5, borderRadius: tokens.radius.ui, border: `1px solid ${tokens.grisMoyen1}`, color: tokens.bleuFonce, "&:hover": { bgcolor: tokens.grisClair1, borderColor: tokens.bleu30 }, "&:focus-visible": { outline: `2px solid ${tokens.bleu600}`, outlineOffset: 2 } }}>
               <Box sx={{ width: 49, flexShrink: 0, display: "flex", justifyContent: "center" }}>
                 <Image src={certification.image} alt="" width={certification.width} height={certification.height} unoptimized />
               </Box>

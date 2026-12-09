@@ -56,7 +56,7 @@ export function AllReviewsSheet({ open, onClose, onReport, onBack, backLabel }: 
         {ready ? list.slice(0, count).map((review) => (
           <ReviewCard key={review.id} review={review} onReport={onReport} outlined inlineDetails />
         )) : [0, 1, 2].map((item) => (
-          <Box key={item} aria-hidden sx={{ height: 220, borderRadius: "16px", bgcolor: tokens.blanc, border: `1px solid ${tokens.grisMoyen1}` }} />
+          <Box key={item} aria-hidden sx={{ height: 220, borderRadius: tokens.radius.ui, bgcolor: tokens.blanc, border: `1px solid ${tokens.grisMoyen1}` }} />
         ))}
         {!list.length && (
           <Box sx={{ py: 5, px: 2, display: "flex", flexDirection: "column", alignItems: "center", gap: 1.5, textAlign: "center" }}>

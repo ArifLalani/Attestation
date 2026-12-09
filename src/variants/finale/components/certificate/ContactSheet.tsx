@@ -53,7 +53,7 @@ function OptionList({ options, onClose }: { options: ContactOption[]; onClose: (
               justifyContent: "flex-start",
               gap: 2,
               p: 1.5,
-              borderRadius: "16px",
+              borderRadius: tokens.radius.ui,
               boxShadow: `inset 0 0 0 1px ${tokens.grisMoyen1}`,
               color: tokens.bleuFonce,
               transition: "box-shadow 150ms ease, background-color 150ms ease",
@@ -61,7 +61,7 @@ function OptionList({ options, onClose }: { options: ContactOption[]; onClose: (
               ...focusSx,
             }}
           >
-            <Box sx={{ width: 44, height: 44, borderRadius: "12px", bgcolor: tokens.bleu10, display: "grid", placeItems: "center", flexShrink: 0, "& svg": { fontSize: 22 } }}>
+            <Box sx={{ width: 44, height: 44, borderRadius: tokens.radius.ui, bgcolor: tokens.bleu10, display: "grid", placeItems: "center", flexShrink: 0, "& svg": { fontSize: 22 } }}>
               {option.icon}
             </Box>
             <Box sx={{ flex: 1, textAlign: "left", minWidth: 0 }}>
@@ -95,7 +95,7 @@ function SocialTiles({ socials, onClose }: { socials: (ContactOption & { key: st
               flexDirection: "column",
               gap: 0.75,
               py: 1.5,
-              borderRadius: "16px",
+              borderRadius: tokens.radius.ui,
               bgcolor: tokens.grisClair2,
               color: tokens.bleuFonce,
               fontSize: 13,

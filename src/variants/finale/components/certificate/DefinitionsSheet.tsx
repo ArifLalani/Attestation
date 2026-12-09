@@ -123,7 +123,7 @@ function Items({ items, highlight }: { items: Item[]; /** The item reached from 
   return (
     <Box component="dl" sx={{ m: 0, display: "flex", flexDirection: "column", gap: 2 }}>
       {items.map((item, index) => (
-        <Box key={item.label} sx={index === highlight ? { m: -1.25, p: 1.25, borderRadius: "12px", bgcolor: tokens.bleu5, boxShadow: `inset 0 0 0 1px ${tokens.bleu20}` } : undefined}>
+        <Box key={item.label} sx={index === highlight ? { m: -1.25, p: 1.25, borderRadius: tokens.radius.ui, bgcolor: tokens.bleu5, boxShadow: `inset 0 0 0 1px ${tokens.bleu20}` } : undefined}>
           <Typography component="dt" sx={{ display: "flex", alignItems: "center", gap: 1, fontSize: 14, fontWeight: 600, lineHeight: 1.5, color: tokens.bleuFonce }}>
             {item.icon && <Box component="span" sx={{ width: 20, height: 20, display: "inline-flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>{item.icon}</Box>}
             {item.label}
@@ -187,7 +187,7 @@ function DefinitionPage({ name, review, view, heading, focus, onGo, back }: { na
       {/* « Pour cet avis » (2026-11-30, option 5): a small icon, the field over its value at full width (long names wrap
           from the left), then the explanation under a thin line. */}
       {own && (
-        <Box sx={{ p: 1.5, borderRadius: "12px", bgcolor: tokens.bleu5, border: `1px solid ${tokens.bleu20}` }}>
+        <Box sx={{ p: 1.5, borderRadius: tokens.radius.ui, bgcolor: tokens.bleu5, border: `1px solid ${tokens.bleu20}` }}>
           <Box sx={{ display: "grid", gridTemplateColumns: "28px minmax(0, 1fr)", columnGap: 1.25, alignItems: "center" }}>
             <Box aria-hidden sx={{ width: 28, height: 28, borderRadius: "50%", display: "grid", placeItems: "center", overflow: "hidden", bgcolor: tokens.blanc, border: `1px solid ${tokens.bleu20}`, color: tokens.bleuFonce }}>
               {own.icon}
@@ -260,7 +260,7 @@ function DefinitionList({ current, onGo, compact }: { current: DefinitionKey | n
                       gap: 1,
                       minHeight: compact ? 36 : 48,
                       px: 1,
-                      borderRadius: "10px",
+                      borderRadius: tokens.radius.ui,
                       fontFamily: "inherit",
                       fontSize: compact ? 14 : 15,
                       fontWeight: on ? 600 : 400,

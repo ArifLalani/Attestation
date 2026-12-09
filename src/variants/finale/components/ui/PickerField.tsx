@@ -65,7 +65,7 @@ export function PickerField({
   const value = person?.name ?? valueText ?? emptyText;
   const muted = !person && !valueText && emptyMuted;
   if (readOnly) return (
-    <Box id={id} sx={{ width: "100%", display: "flex", alignItems: "center", gap: dense ? 1 : 1.5, pl: avatar ? 1 : 2, pr: dense ? 1.5 : 2, minHeight: 56, bgcolor: tokens.grisClair1, border: `1px solid ${tokens.grisMoyen1}`, borderRadius: "12px" }}>
+    <Box id={id} sx={{ width: "100%", display: "flex", alignItems: "center", gap: dense ? 1 : 1.5, pl: avatar ? 1 : 2, pr: dense ? 1.5 : 2, minHeight: 56, bgcolor: tokens.grisClair1, border: `1px solid ${tokens.grisMoyen1}`, borderRadius: tokens.radius.ui }}>
       {avatar && (leading ?? (person ? <StaffAvatar person={person} size={40} /> : <TeamAvatar size={40} color={tokens.bleuFonce} />))}
       <Box sx={{ flex: 1, minWidth: 0 }}>
         <Typography component="span" sx={{ display: "block", fontSize: 12, fontWeight: 500, color: tokens.gris, lineHeight: 1.3, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{label}</Typography>
@@ -90,7 +90,7 @@ export function PickerField({
         minHeight: 56,
         bgcolor: tokens.grisClair1,
         border: `1px solid ${error ? tokens.errorMain : tokens.grisMoyen1}`,
-        borderRadius: "12px",
+        borderRadius: tokens.radius.ui,
         textAlign: "left",
         transition: "border-color 150ms ease, background-color 150ms ease",
         "&:hover": { borderColor: tokens.bleu30, bgcolor: tokens.blanc },

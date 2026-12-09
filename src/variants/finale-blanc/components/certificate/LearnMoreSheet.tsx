@@ -146,7 +146,7 @@ export function LearnMoreContent({ view, inline = false }: { view: ScoreView; in
                   onClick={() => setOpenSource(isOpen ? null : source)}
                   aria-expanded={isOpen}
                   aria-controls={panelId}
-                  sx={{ display: "block", width: "calc(100% + 16px)", mx: -1, px: 1, py: 1.25, borderRadius: "10px", textAlign: "left", fontFamily: "inherit", color: "inherit", "&:hover": { bgcolor: inline ? tokens.blanc : tokens.grisClair1 }, "&.Mui-focusVisible": { outline: `2px solid ${tokens.bleu600}`, outlineOffset: -2 } }}
+                  sx={{ display: "block", width: "calc(100% + 16px)", mx: -1, px: 1, py: 1.25, borderRadius: tokens.radius.ui, textAlign: "left", fontFamily: "inherit", color: "inherit", "&:hover": { bgcolor: inline ? tokens.blanc : tokens.grisClair1 }, "&.Mui-focusVisible": { outline: `2px solid ${tokens.bleu600}`, outlineOffset: -2 } }}
                 >
                   <Box sx={{ display: "flex", gap: 1.25, alignItems: "flex-start" }}>
                     {/* The source icon, as on the review cards; it sits level with the first line. */}
@@ -171,7 +171,7 @@ export function LearnMoreContent({ view, inline = false }: { view: ScoreView; in
                 </ButtonBase>
                 <Collapse in={isOpen} unmountOnExit>
                   {/* The same grey panel as a review's details, under the line's text. */}
-                  <Box id={panelId} role="region" aria-label={ts(source)} sx={{ mb: 1.5, p: 1.5, borderRadius: "12px", bgcolor: inline ? tokens.blanc : tokens.grisClair1, border: `1px solid ${tokens.grisMoyen1}`, display: "flex", flexDirection: "column", gap: 1.25 }}>
+                  <Box id={panelId} role="region" aria-label={ts(source)} sx={{ mb: 1.5, p: 1.5, borderRadius: tokens.radius.ui, bgcolor: inline ? tokens.blanc : tokens.grisClair1, border: `1px solid ${tokens.grisMoyen1}`, display: "flex", flexDirection: "column", gap: 1.25 }}>
                     <Typography sx={{ fontSize: 13.5, lineHeight: 1.5 }}><b>{t("count", { count: formatCount(count) })}</b>{details.lead("")}</Typography>
                     {imported(source) && list.length > 0 && (
                       <Box component="ul" aria-label="Par plateforme" sx={{ listStyle: "none", m: 0, p: 0, display: "flex", flexDirection: "column", gap: 0.75 }}>

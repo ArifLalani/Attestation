@@ -54,13 +54,13 @@ function scrollToId(id: string) {
 const photoMaskPhone = "linear-gradient(#000 45%, transparent 100%)";
 
 /** The company logo: 52 px on phones, 72 px on desktop, rounded, on white. */
-const tileSx = { flexShrink: 0, display: "flex", width: { xs: 52, md: 72 }, borderRadius: { xs: "12px", md: "16px" }, overflow: "hidden" } as const;
+const tileSx = { flexShrink: 0, display: "flex", width: { xs: 52, md: 72 }, borderRadius: tokens.radius.ui, overflow: "hidden" } as const;
 /** 2026-12-04: Lire les avis and Partager frosted like the score card (the same veil, border and blur). */
 const frostSx = { bgcolor: "rgba(255,255,255,0.12)", borderColor: "rgba(255,255,255,0.25)", backdropFilter: "blur(10px)", WebkitBackdropFilter: "blur(10px)" } as const;
 
 /** The score card: glass on the photo, the full width on phones, as wide as its content on desktop. */
 const scoreCardSx = {
-  display: "flex", alignItems: "center", alignSelf: { xs: "stretch", md: "flex-start" }, px: 2, py: 1.25, borderRadius: "12px",
+  display: "flex", alignItems: "center", alignSelf: { xs: "stretch", md: "flex-start" }, px: 2, py: 1.25, borderRadius: tokens.radius.ui,
   bgcolor: "rgba(255,255,255,0.12)", border: "1px solid rgba(255,255,255,0.25)", backdropFilter: "blur(10px)", WebkitBackdropFilter: "blur(10px)",
 } as const;
 

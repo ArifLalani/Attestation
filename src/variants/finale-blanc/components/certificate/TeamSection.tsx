@@ -124,7 +124,7 @@ const personCardSx = {
   px: 1,
   bgcolor: tokens.blanc,
   border: "1px solid #d6e4f3",
-  borderRadius: "16px",
+  borderRadius: tokens.radius.ui,
   textAlign: "center",
   transition: "box-shadow 200ms ease, transform 200ms ease, border-color 200ms ease",
   "@media (hover: hover)": {
@@ -231,7 +231,7 @@ export function TeamSection() {
   };
 
   return (
-    <Box component="section" aria-labelledby="team-title" sx={{ bgcolor: tokens.blanc, borderRadius: "20px", boxShadow: tokens.shadowCard, px: 1.5, py: { xs: 1.5, md: 2 }, display: "flex", flexDirection: "column", gap: 2 }}>
+    <Box component="section" aria-labelledby="team-title" sx={{ bgcolor: tokens.blanc, borderRadius: tokens.radius.major, boxShadow: tokens.shadowCard, px: 1.5, py: { xs: 1.5, md: 2 }, display: "flex", flexDirection: "column", gap: 2 }}>
       {/* Case 4: the team as the trade calls it (Nos négociateurs, Nos conseillers, Nos moniteurs, L’équipe). */}
       <CardTitle id="team-title" eyebrow={sector.team === "Équipe" ? "L’équipe" : `Nos ${sector.team.toLowerCase()}`} heading={`L’équipe de ${placeLabel(agency, Boolean(useCase?.group))}`} />
       {lead && <Typography sx={{ fontSize: 14, color: tokens.gris }}>{lead}</Typography>}
@@ -239,7 +239,7 @@ export function TeamSection() {
         {shown.map(({ person, summary }) => (
           <li key={person.id}>
             <Box component="article" sx={personCardSx}>
-              <ButtonBase onClick={() => setSelectedId(person.id)} aria-label={t("openProfile", { name: person.name })} aria-haspopup="dialog" sx={{ flex: "1 0 auto", flexDirection: "column", justifyContent: "flex-start", width: "100%", px: 0.5, borderRadius: "12px", ...focusSx }}>
+              <ButtonBase onClick={() => setSelectedId(person.id)} aria-label={t("openProfile", { name: person.name })} aria-haspopup="dialog" sx={{ flex: "1 0 auto", flexDirection: "column", justifyContent: "flex-start", width: "100%", px: 0.5, borderRadius: tokens.radius.ui, ...focusSx }}>
                 <Box sx={{ position: "relative", borderRadius: "50%", p: "3px", bgcolor: tokens.blanc, boxShadow: "0 0 0 1px #d6e4f3" }}>
                   <StaffAvatar person={person} size={80} />
                 </Box>

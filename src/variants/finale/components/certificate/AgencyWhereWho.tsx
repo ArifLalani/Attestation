@@ -30,7 +30,7 @@ const STREET_ZOOM = 16;
 const FEW = { xs: 3, md: 4 } as const;
 
 /** 2026-12-09: a person and a group are the same card; on desktop the cards are as wide as their content. */
-const cardSx = { width: "100%", justifyContent: "flex-start", gap: 1.5, p: 1.5, textAlign: "left", fontFamily: "inherit", color: tokens.bleuFonce, borderRadius: "12px", border: `1px solid ${tokens.grisMoyen1}`, "&:hover": { bgcolor: tokens.bleu5 }, "&.Mui-focusVisible": { outline: `2px solid ${tokens.bleuFonce}`, outlineOffset: 2 } } as const;
+const cardSx = { width: "100%", justifyContent: "flex-start", gap: 1.5, p: 1.5, textAlign: "left", fontFamily: "inherit", color: tokens.bleuFonce, borderRadius: tokens.radius.ui, border: `1px solid ${tokens.grisMoyen1}`, "&:hover": { bgcolor: tokens.bleu5 }, "&.Mui-focusVisible": { outline: `2px solid ${tokens.bleuFonce}`, outlineOffset: 2 } } as const;
 
 /** « Voir toute l'équipe (N) »: the page's Équipe button (full width on phones). */
 const teamButtonSx = { width: { md: "auto" }, minWidth: { md: 180 }, px: { md: 2.5 }, alignSelf: { md: "flex-start" } } as const;
@@ -67,7 +67,7 @@ export function AgencyWhereWho({ agency, team, reviews, page, groups = [], onHou
   );
 
   const map = (
-    <Box role="region" aria-label={`Plan : ${agency.name}`} sx={{ position: "relative", height: { xs: 190, md: 230 }, borderRadius: "14px", overflow: "hidden", bgcolor: tokens.grisClair2, border: `1px solid ${tokens.grisMoyen1}` }}>
+    <Box role="region" aria-label={`Plan : ${agency.name}`} sx={{ position: "relative", height: { xs: 190, md: 230 }, borderRadius: tokens.radius.ui, overflow: "hidden", bgcolor: tokens.grisClair2, border: `1px solid ${tokens.grisMoyen1}` }}>
       <AgencyMap agencies={[agency]} selectedId={agency.id} onSelect={() => {}} scores={scores} letters={false} focusFirst focusZoom={STREET_ZOOM} controls={false} />
       <Link
         href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(agency.address)}`}
@@ -172,7 +172,7 @@ export function AgencyWhereWho({ agency, team, reviews, page, groups = [], onHou
                   aria-label={`${group.name}, ${formatCount(group.agencies)} agences${group.average !== null ? `, ${formatScore(group.average)} sur 5` : ""} : voir la page du groupe`}
                   sx={cardSx}
                 >
-                  <Box aria-hidden sx={{ position: "relative", width: 48, height: 48, flexShrink: 0, borderRadius: "10px", overflow: "hidden", border: `1px solid ${tokens.grisMoyen1}`, bgcolor: tokens.blanc, display: "grid", placeItems: "center", fontSize: 15, fontWeight: 600 }}>
+                  <Box aria-hidden sx={{ position: "relative", width: 48, height: 48, flexShrink: 0, borderRadius: tokens.radius.ui, overflow: "hidden", border: `1px solid ${tokens.grisMoyen1}`, bgcolor: tokens.blanc, display: "grid", placeItems: "center", fontSize: 15, fontWeight: 600 }}>
                     {group.logo ? <Image src={group.logo} alt="" fill sizes="48px" style={{ objectFit: "contain", padding: 4 }} /> : group.name.split(/\s+/).slice(0, 2).map((word) => word[0]).join("").toUpperCase()}
                   </Box>
                   <Box sx={{ flex: 1, minWidth: 0 }}>

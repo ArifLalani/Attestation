@@ -77,7 +77,7 @@ const slideAwaySx = (shift: string) =>
   }) as const;
 
 /** The white cards of the section: the header card and the empty state (the reviews use the same look). */
-const cardSx = { bgcolor: tokens.blanc, borderRadius: "20px", boxShadow: tokens.shadowCardSoft } as const;
+const cardSx = { bgcolor: tokens.blanc, borderRadius: tokens.radius.major, boxShadow: tokens.shadowCardSoft } as const;
 
 
 /**

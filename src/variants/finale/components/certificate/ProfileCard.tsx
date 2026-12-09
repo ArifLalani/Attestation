@@ -78,7 +78,7 @@ export function RoundAction({ icon, label, href, onClick, external = false, prim
       aria-label={ariaLabel}
       aria-haspopup={haspopup ? "dialog" : undefined}
       sx={{
-        flex: { xs: 1, md: "none" }, minWidth: 64, maxWidth: 96, display: "flex", flexDirection: "column", alignItems: "center", gap: 0.75, py: 0.5, borderRadius: "10px", fontFamily: "inherit",
+        flex: { xs: 1, md: "none" }, minWidth: 64, maxWidth: 96, display: "flex", flexDirection: "column", alignItems: "center", gap: 0.75, py: 0.5, borderRadius: tokens.radius.ui, fontFamily: "inherit",
         "& .round": { width: 48, height: 48, borderRadius: "50%", display: "grid", placeItems: "center", color: tokens.bleuFonce, border: `1px solid ${primary ? tokens.jaune400 : tokens.grisMoyen1}`, bgcolor: primary ? tokens.jaune400 : tokens.blanc, transition: "background-color 150ms ease", "& svg": { fontSize: 21 } },
         "&:hover .round": { bgcolor: primary ? "#f5cc00" : tokens.grisClair1 },
         "&.Mui-focusVisible": { outline: `2px solid ${tokens.bleu600}`, outlineOffset: 2 },
@@ -96,7 +96,7 @@ export function RoundAction({ icon, label, href, onClick, external = false, prim
  */
 export function ProfileCard({ cover, portrait, children, actions }: { cover?: ReactNode; portrait?: ReactNode; children: ReactNode; actions: ReactNode }) {
   return (
-    <Box sx={{ borderRadius: "16px", overflow: "hidden", bgcolor: tokens.blanc, boxShadow: tokens.shadowCard }}>
+    <Box sx={{ borderRadius: tokens.radius.ui, overflow: "hidden", bgcolor: tokens.blanc, boxShadow: tokens.shadowCard }}>
       {cover && <Box sx={{ position: "relative", height: { xs: 170, md: 200 }, bgcolor: tokens.grisClair2 }}>{cover}</Box>}
       <Box sx={{ p: { xs: 2, md: 2.75 }, display: "flex", flexDirection: { xs: "column", md: "row" }, alignItems: { xs: portrait ? "center" : "stretch", md: "center" }, gap: { xs: 1.5, md: 3 } }}>
         {portrait && <Box sx={{ flexShrink: 0, borderRadius: "50%", boxShadow: `0 0 0 3px ${tokens.blanc}, 0 2px 10px rgba(4, 27, 68, 0.18)`, "& .MuiAvatar-root": { width: { xs: 104, md: 120 }, height: { xs: 104, md: 120 } } }}>{portrait}</Box>}
