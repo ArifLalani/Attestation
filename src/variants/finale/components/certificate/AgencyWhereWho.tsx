@@ -4,7 +4,6 @@ import Box from "@mui/material/Box";
 import ButtonBase from "@mui/material/ButtonBase";
 import Link from "@mui/material/Link";
 import Typography from "@mui/material/Typography";
-import GroupsOutlined from "@mui/icons-material/GroupsOutlined";
 import OpenInNewRounded from "@mui/icons-material/OpenInNewRounded";
 import PlaceOutlined from "@mui/icons-material/PlaceOutlined";
 import dynamic from "next/dynamic";
@@ -15,6 +14,7 @@ import { formatCount, formatScore } from "@/lib/format";
 import { isPublic, reviewsForScore, summarize } from "@/lib/scoring";
 import { tokens } from "@/theme/theme";
 import type { GroupSummary } from "@/variants/finale/cases";
+import { CtaButton } from "@/variants/finale/components/ui/CtaButton";
 import { Chevron } from "@/variants/finale/components/ui/Chevron";
 import { RatingChip } from "@/variants/finale/components/ui/RatingChip";
 import { StaffAvatar } from "@/variants/finale/components/ui/StaffAvatar";
@@ -26,8 +26,14 @@ const AgencyMap = dynamic(() => import("./AgencyMap"), { ssr: false });
 /** Street level: the agency's street and the ones around it. */
 const STREET_ZOOM = 16;
 
-/** How many faces the sheet shows before « +N Voir tout »: phones 4, desktop 6. */
-const FEW = { xs: 4, md: 6 } as const;
+/** How many people the sheet shows before « Voir toute l'équipe »: phones 3, desktop 4 (2 rows of 2). */
+const FEW = { xs: 3, md: 4 } as const;
+
+/** 2026-12-09: a person and a group are the same card; on desktop the cards are as wide as their content. */
+const cardSx = { width: "100%", justifyContent: "flex-start", gap: 1.5, p: 1.5, textAlign: "left", fontFamily: "inherit", color: tokens.bleuFonce, borderRadius: "12px", border: `1px solid ${tokens.grisMoyen1}`, "&:hover": { bgcolor: tokens.bleu5 }, "&.Mui-focusVisible": { outline: `2px solid ${tokens.bleuFonce}`, outlineOffset: 2 } } as const;
+
+/** « Voir toute l'équipe (N) »: the page's Équipe button (full width on phones). */
+const teamButtonSx = { width: { md: "auto" }, minWidth: { md: 180 }, px: { md: 2.5 }, alignSelf: { md: "flex-start" } } as const;
 
 const headSx = { fontSize: 18, fontWeight: 600, lineHeight: 1.3, color: tokens.bleuFonce } as const;
 
@@ -35,8 +41,8 @@ const headSx = { fontSize: 18, fontWeight: 600, lineHeight: 1.3, color: tokens.b
  * 2026-12-04 (JF, option A): an agency's sheet on a group page says where it is and who works there, instead of its reviews.
  * « Où nous trouver »: a street map with its pin (« Ouvrir le plan » opens Google Maps) and the address; « Horaires »: whether
  * it is open now and its usual week (« Horaires exceptionnels » opens the Horaires sheet); « L'équipe de l'agence »: how many work there,
- * then a row of faces (2026-12-07, option 2: first name and score, 4 on phones, 6 on desktop) ending in « +N Voir tout »;
- * « +N Voir tout » opens the agency's page with its team sheet open (2026-12-09: the only « voir tout », no link by the title). A face opens that profile there.
+ * then (2026-12-09, option A) cards like « Nos groupes » (3 on phones, 4 on desktop) and « Voir toute l'équipe (N) », which opens
+ * the agency's page with its team sheet open. A card opens that profile there.
  * « Site de l'agence » is a round button in the card above.
  * On the agency's own page (2026-12-07) no team (it is on the page): « Nos groupes », the groups it belongs to, each opening its page.
  * Desktop: the map on the left, the hours on the right, the team under them. Phones: where, when, who.
@@ -74,36 +80,32 @@ export function AgencyWhereWho({ agency, team, reviews, page, groups = [], onHou
     </Box>
   );
 
-  // Option 2 (2026-12-07): a row of faces, each with its first name and score (WhatsApp, Instagram). The people with a
-  // score come first; the rest keep the team's order. The last circle, « +N Voir tout », opens the whole team.
-  const faces = [...people.filter(({ average }) => average !== null), ...people.filter(({ average }) => average === null)];
-  const seeAll = page ? { component: "a", href: `${page}#equipe` } : { onClick: () => setAllTeam(true) };
-  const cellSx = { width: "100%", flexDirection: "column", justifyContent: "flex-start", gap: 0.5, py: 0.75, borderRadius: "12px", fontFamily: "inherit", color: tokens.bleuFonce, "&:hover": { bgcolor: tokens.bleu5 }, "&.Mui-focusVisible": { outline: `2px solid ${tokens.bleuFonce}`, outlineOffset: 2 } } as const;
+  // 2026-12-09 (option A): each person is a card built like the « Nos groupes » one (face, name, « métier · N avis », score,
+  // chevron), best score first, then « Voir toute l'équipe (N) » under them, always there when the agency has a page.
+  const faces = [...people].sort((a, b) => (b.average ?? -1) - (a.average ?? -1) || b.count - a.count);
   const shown = (index: number) => (allTeam ? "block" : { xs: index < FEW.xs ? "block" : "none", md: index < FEW.md ? "block" : "none" });
-  const face = ({ person, average }: (typeof faces)[number], index: number) => (
+  const face = ({ person, average, count }: (typeof faces)[number], index: number) => (
     <Box component="li" key={person.id} sx={{ display: shown(index), minWidth: 0 }}>
       <ButtonBase
         {...(page ? { component: "a", href: `${page}#collaborateur-${person.id}` } : { disabled: true })}
-        aria-label={`${person.name}, ${person.role}${average !== null ? `, ${formatScore(average)} sur 5` : ", pas encore de note"}${page ? " : voir son profil" : ""}`}
-        title={person.name}
-        sx={cellSx}
+        aria-label={`${person.name}, ${person.role}, ${formatCount(count)} avis${average !== null ? `, ${formatScore(average)} sur 5` : ""}${page ? " : voir son profil" : ""}`}
+        sx={cardSx}
       >
-        <StaffAvatar person={person} size={52} />
-        <Typography component="span" sx={{ maxWidth: "100%", fontSize: 13, fontWeight: 500, lineHeight: 1.25, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{person.name.split(" ")[0]}</Typography>
-        {average !== null ? <RatingChip value={average} /> : <Box component="span" sx={{ height: 24 }} />}
-      </ButtonBase>
-    </Box>
-  );
-  const more = (count: number, sx: object) => (
-    <Box component="li" sx={sx}>
-      <ButtonBase {...seeAll} aria-label={`Voir toute l’équipe (${formatCount(people.length)})`} sx={cellSx}>
-        <Box aria-hidden sx={{ width: 52, height: 52, borderRadius: "50%", display: "grid", placeItems: "center", border: `1.5px dashed ${tokens.gris}`, fontSize: 16, fontWeight: 600 }}>
-          {count > 0 ? `+${formatCount(count)}` : <GroupsOutlined sx={{ fontSize: 24 }} />}
+        <StaffAvatar person={person} size={44} />
+        <Box sx={{ flex: 1, minWidth: 0 }}>
+          <Typography sx={{ fontSize: 15, fontWeight: 600, lineHeight: 1.3, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{person.name}</Typography>
+          {/* A long job is cut on phones; the number of reviews stays. */}
+          <Box sx={{ display: "flex", minWidth: 0, fontSize: 13, lineHeight: 1.3, color: tokens.gris, whiteSpace: "nowrap" }}>
+            <Box component="span" sx={{ minWidth: 0, overflow: "hidden", textOverflow: "ellipsis" }}>{person.role}</Box>
+            <Box component="span" sx={{ flexShrink: 0 }}>&nbsp;· {formatCount(count)} avis</Box>
+          </Box>
         </Box>
-        <Typography component="span" sx={{ fontSize: 13, fontWeight: 500, lineHeight: 1.25, whiteSpace: "nowrap" }}>{count > 0 ? "Voir tout" : "Voir l’équipe"}</Typography>
+        {average !== null && <RatingChip value={average} />}
+        {page && <Chevron />}
       </ButtonBase>
     </Box>
   );
+  const hidden = people.length > (allTeam ? Infinity : FEW.xs);
 
   return (
     // Phones: where, when, who; desktop: the map beside the hours, the team under them.
@@ -141,15 +143,17 @@ export function AgencyWhereWho({ agency, team, reviews, page, groups = [], onHou
                 {formatCount(people.length)} {people.length > 1 ? "collaborateurs" : "collaborateur"}
               </Typography>
             </Box>
-            {/* 2026-12-09: no « Voir toute l'équipe › » here; the « +N Voir tout » circle at the end of the faces does it. */}
           </Box>
-          <Box component="ul" sx={{ listStyle: "none", m: 0, p: 0, display: "grid", gridTemplateColumns: { xs: "repeat(5, minmax(0, 1fr))", md: "repeat(7, 84px)" }, columnGap: { xs: 0.5, md: 1.5 }, rowGap: 1.5 }}>
+          <Box component="ul" sx={{ listStyle: "none", m: 0, p: 0, display: "grid", gridTemplateColumns: { xs: "minmax(0, 1fr)", md: "repeat(2, minmax(0, max-content))" }, gap: 1.25 }}>
             {faces.map(face)}
-            {/* 2026-12-09: the circle is always there when the agency has a page: « +N Voir tout » when faces are hidden,
-                « Voir l'équipe » (team icon) when they all fit. Without a page it only unfolds the hidden faces. */}
-            {!allTeam && (page || people.length > FEW.xs) && more(Math.max(0, people.length - FEW.xs), { display: { xs: "block", md: "none" }, minWidth: 0 })}
-            {!allTeam && (page || people.length > FEW.md) && more(Math.max(0, people.length - FEW.md), { display: { xs: "none", md: "block" }, minWidth: 0 })}
           </Box>
+          {/* The same button as the page's Équipe section. With a page it opens the agency's page on its team, even when
+              everyone fits; without one it only unfolds the hidden people. */}
+          {page ? (
+            <CtaButton variant="secondary" href={`${page}#equipe`} sx={teamButtonSx}>Voir toute l’équipe ({formatCount(people.length)})</CtaButton>
+          ) : (
+            hidden && <CtaButton variant="secondary" onClick={() => setAllTeam(true)} sx={teamButtonSx}>Voir toute l’équipe ({formatCount(people.length)})</CtaButton>
+          )}
         </Box>
       )}
       {groups.length > 0 && (
@@ -160,13 +164,13 @@ export function AgencyWhereWho({ agency, team, reviews, page, groups = [], onHou
               {groups.length > 1 ? `L’agence fait partie de ${groups.length} groupes` : "L’agence fait partie de ce groupe"}
             </Typography>
           </Box>
-          <Box component="ul" sx={{ listStyle: "none", m: 0, p: 0, display: "grid", gridTemplateColumns: { xs: "minmax(0, 1fr)", md: "repeat(2, minmax(0, 1fr))" }, gap: 1.25 }}>
+          <Box component="ul" sx={{ listStyle: "none", m: 0, p: 0, display: "grid", gridTemplateColumns: { xs: "minmax(0, 1fr)", md: `repeat(${Math.min(groups.length, 2)}, minmax(0, max-content))` }, gap: 1.25 }}>
             {groups.map((group) => (
               <li key={group.href}>
                 <ButtonBase
                   component="a" href={group.href}
                   aria-label={`${group.name}, ${formatCount(group.agencies)} agences${group.average !== null ? `, ${formatScore(group.average)} sur 5` : ""} : voir la page du groupe`}
-                  sx={{ width: "100%", justifyContent: "flex-start", gap: 1.5, p: 1.5, textAlign: "left", fontFamily: "inherit", color: tokens.bleuFonce, borderRadius: "12px", border: `1px solid ${tokens.grisMoyen1}`, "&:hover": { bgcolor: tokens.bleu5 }, "&.Mui-focusVisible": { outline: `2px solid ${tokens.bleuFonce}`, outlineOffset: 2 } }}
+                  sx={cardSx}
                 >
                   <Box aria-hidden sx={{ position: "relative", width: 48, height: 48, flexShrink: 0, borderRadius: "10px", overflow: "hidden", border: `1px solid ${tokens.grisMoyen1}`, bgcolor: tokens.blanc, display: "grid", placeItems: "center", fontSize: 15, fontWeight: 600 }}>
                     {group.logo ? <Image src={group.logo} alt="" fill sizes="48px" style={{ objectFit: "contain", padding: 4 }} /> : group.name.split(/\s+/).slice(0, 2).map((word) => word[0]).join("").toUpperCase()}
