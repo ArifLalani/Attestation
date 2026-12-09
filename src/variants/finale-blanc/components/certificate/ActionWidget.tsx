@@ -20,7 +20,6 @@ import { useTranslations } from "next-intl";
 import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
 import { tokens } from "@/theme/theme";
 import { useCertificate } from "@/components/certificate/CertificateContext";
-import { CtaButton } from "@/variants/finale-blanc/components/ui/CtaButton";
 import { FigmaIcon } from "@/variants/finale-blanc/components/ui/FigmaIcon";
 import { opinionSystemLinks } from "@/data/opinionSystem";
 import { DefinitionsSheet } from "./DefinitionsSheet";
@@ -99,9 +98,9 @@ function MenuRow({ icon, label, detail, onClick, href, onLinkClick }: { icon: Re
 
 /**
  * 2026-12-03 (option B): the floating button. A plain round navy button with « ••• », bottom right, from the first scroll.
- * It opens a menu card above it with the page's main actions: Déposer un avis, Horaires (with the open status), Itinéraire,
- * Partager, Site web, Demander à l'IA, Comprendre les avis, Inscrire mon entreprise (2026-12-09), and « Contacter l'entreprise »
- * as the yellow button at its foot. The same on phones
+ * It opens a menu card above it with the page's main actions, all alike (2026-12-09 order): Demander à l'IA, Comprendre les avis,
+ * Recevoir un questionnaire, Horaires (with the open status), Itinéraire, Site web, Inscrire mon entreprise, Partager and
+ * Contacter l'entreprise (no longer a yellow button). The same on phones
  * (the card across the width) and desktop (340 px on the right). A dim layer behind; a tap outside, Échap or scrolling closes it.
  */
 function FabMenu() {
@@ -164,8 +163,12 @@ function FabMenu() {
             id={menuId}
             role="menu"
             aria-label="Actions"
-            sx={{ pointerEvents: "auto", width: { xs: "100%", md: 340 }, maxHeight: "calc(100dvh - 120px)", overflowY: "auto", bgcolor: tokens.blanc, borderRadius: "18px", boxShadow: "0 10px 32px rgba(4, 27, 68, 0.28)", pt: 0.75, pb: 1.5 }}
+            sx={{ pointerEvents: "auto", width: { xs: "100%", md: 340 }, maxHeight: "calc(100dvh - 120px)", overflowY: "auto", bgcolor: tokens.blanc, borderRadius: "18px", boxShadow: "0 10px 32px rgba(4, 27, 68, 0.28)", py: 0.75, "& > [role=menuitem]:last-of-type": { borderBottom: "none" } }}
           >
+            {/* 2026-12-09 (the user's order): IA, Comprendre les avis, [Recevoir un questionnaire], Horaires, Itinéraire,
+                [Site web], Inscrire mon entreprise, Partager, Contacter. Every row alike: Contacter is no longer a yellow button. */}
+            <MenuRow icon={<AutoAwesome sx={{ color: tokens.vertOs }} />} label={ta("askAi")} onClick={() => act(() => setPanel("assistant"))} />
+            <MenuRow icon={<InfoOutlined />} label={t("learnTitle")} onClick={() => act(() => setLearnOpen(true))} />
             <MenuRow icon={<RateReviewOutlined />} label={ta("requestSurvey")} onClick={() => act(() => setPanel("reviewRequest"))} />
             {/* A group's page has no hours of its own (each agency shows its own). */}
             {!useCase?.group && <MenuRow icon={<ScheduleOutlined />} label={t("hours")} detail={<OpenStatus hours={agency.hours} split />} onClick={() => act(() => setPanel("hours"))} />}
@@ -179,18 +182,10 @@ function FabMenu() {
                 close(false);
               }}
             />
-            <MenuRow icon={<Box component="span" sx={{ width: 22, display: "grid", placeItems: "center", flexShrink: 0 }}><FigmaIcon name="share" size={22} /></Box>} label={t("share")} onClick={() => act(share)} />
             {website && <MenuRow icon={<LanguageOutlined />} label={tb("website")} detail={website} href={agency.website} onLinkClick={() => close(false)} />}
-            {/* 2026-12-09: opens the Assistant IA sheet. */}
-            <MenuRow icon={<AutoAwesome sx={{ color: tokens.vertOs }} />} label={ta("askAi")} onClick={() => act(() => setPanel("assistant"))} />
-            {/* 2026-12-09: from the removed agency card: the definitions (on their list) and the sign-up page for companies. */}
-            <MenuRow icon={<InfoOutlined />} label={t("learnTitle")} onClick={() => act(() => setLearnOpen(true))} />
             <MenuRow icon={<StorefrontOutlined />} label={ta("signup")} detail="opinionsystem.fr" href={opinionSystemLinks.signup} onLinkClick={() => close(false)} />
-            <Box sx={{ px: 1.75, pt: 1.5 }}>
-              <CtaButton icon={null} startIcon={<ChatBubbleOutlineRounded />} onClick={() => act(() => setPanel("contact"))} aria-haspopup="dialog" sx={{ minHeight: 48, fontSize: 15 }}>
-                {t("contact")}
-              </CtaButton>
-            </Box>
+            <MenuRow icon={<Box component="span" sx={{ width: 22, display: "grid", placeItems: "center", flexShrink: 0 }}><FigmaIcon name="share" size={22} /></Box>} label={t("share")} onClick={() => act(share)} />
+            <MenuRow icon={<ChatBubbleOutlineRounded />} label={t("contact")} onClick={() => act(() => setPanel("contact"))} />
           </Box>
         </Grow>
         <Grow in={shown} style={{ transformOrigin: "bottom right" }}>
