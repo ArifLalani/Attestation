@@ -167,6 +167,9 @@ function DefinitionBody({ name, focus }: { name: DefinitionKey; view: "global" |
   }
 }
 
+/** « POUR CET AVIS » / « LES TYPES D’AVIS »: small capitals, as « Comment ça marche » in Recevoir un questionnaire. */
+const overlineSx = { fontSize: 12, fontWeight: 600, lineHeight: 1.3, letterSpacing: "0.05em", textTransform: "uppercase", color: tokens.texteDoux } as const;
+
 /** One definition: this review's value first (when opened from a review), the text, then « Voir aussi ». */
 function DefinitionPage({ name, review, view, heading, focus, onGo, back }: { name: DefinitionKey; review?: Review; view: "global" | "controle"; heading: boolean; focus?: number; onGo: (key: DefinitionKey, focus?: number) => void; /** Desktop: a back arrow beside the heading, to the definition read before. */ back?: { label: string; onBack: () => void } }) {
   const t = useTranslations("VarianteFinale.definitions");
@@ -185,15 +188,16 @@ function DefinitionPage({ name, review, view, heading, focus, onGo, back }: { na
         </Box>
       )}
       {/* « Pour cet avis » (2026-11-30, option 5): a small icon, the field over its value at full width (long names wrap
-          from the left), then the explanation under a thin line. */}
+          from the left), then the explanation under a thin line. 2026-12-09 (option A): announced by a small overline,
+          then a line and a second overline (« Les types d’avis »…) before the general definition. */}
+      {own && <Typography component="h4" sx={overlineSx}>{t("forReview")}</Typography>}
       {own && (
-        <Box sx={{ p: 1.5, borderRadius: tokens.radius.ui, bgcolor: tokens.bleu5, border: `1px solid ${tokens.bleu20}` }}>
+        <Box sx={{ mt: -1.25, p: 1.5, borderRadius: tokens.radius.ui, bgcolor: tokens.bleu5, border: `1px solid ${tokens.bleu20}` }}>
           <Box sx={{ display: "grid", gridTemplateColumns: "28px minmax(0, 1fr)", columnGap: 1.25, alignItems: "center" }}>
             <Box aria-hidden sx={{ width: 28, height: 28, borderRadius: "50%", display: "grid", placeItems: "center", overflow: "hidden", bgcolor: tokens.blanc, border: `1px solid ${tokens.bleu20}`, color: tokens.bleuFonce }}>
               {own.icon}
             </Box>
             <Box sx={{ minWidth: 0 }}>
-              <Typography sx={{ fontSize: 12, fontWeight: 600, lineHeight: 1.3, color: tokens.gris }}>{t("forReview")} · {t(`label.${name}`)}</Typography>
               {own.value && <Typography sx={{ fontSize: 15, fontWeight: 700, lineHeight: 1.3, color: own.green ? tokens.vertOs : tokens.bleuFonce, overflowWrap: "anywhere" }}>{own.value}</Typography>}
             </Box>
           </Box>
@@ -206,6 +210,8 @@ function DefinitionPage({ name, review, view, heading, focus, onGo, back }: { na
           {own.note && <Typography sx={{ mt: 1.25, pt: 1.25, borderTop: `1px solid ${tokens.bleu20}`, fontSize: 14, lineHeight: 1.5, color: tokens.bleuFonce }}>{own.note}</Typography>}
         </Box>
       )}
+      {own && <Box role="presentation" sx={{ height: "1px", bgcolor: tokens.grisMoyen1 }} />}
+      {own && <Typography component="h4" sx={{ ...overlineSx, mb: -1.25 }}>{t(`generalTitle.${name}`)}</Typography>}
       <DefinitionBody name={name} view={view} focus={focus} />
       {links.length > 0 && (
         <Box>

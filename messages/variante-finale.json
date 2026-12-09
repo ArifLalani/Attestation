@@ -241,6 +241,21 @@
       "hideMenu": "Masquer le menu des définitions",
       "all": "Toutes les définitions ({count})",
       "forReview": "Pour cet avis",
+      "generalTitle": {
+        "global": "Définition",
+        "controle": "Définition",
+        "source": "Les sources",
+        "type": "Les types d’avis",
+        "questionnaire": "Les questionnaires",
+        "activity": "Définition",
+        "levels": "Les niveaux",
+        "breakdown": "Définition",
+        "collaborator": "Définition",
+        "agency": "Définition",
+        "number": "Définition",
+        "product": "Les produits",
+        "criterion": "Les critères"
+      },
       "seeAlso": "Voir aussi",
       "group": {
         "scores": "Les scores",
