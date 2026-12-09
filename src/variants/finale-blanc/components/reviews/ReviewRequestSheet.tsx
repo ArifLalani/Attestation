@@ -3,7 +3,6 @@
 import Box from "@mui/material/Box";
 import ButtonBase from "@mui/material/ButtonBase";
 import Checkbox from "@mui/material/Checkbox";
-import FormHelperText from "@mui/material/FormHelperText";
 import IconButton from "@mui/material/IconButton";
 import InputAdornment from "@mui/material/InputAdornment";
 import Link from "@mui/material/Link";
@@ -24,11 +23,10 @@ import VerifiedUserOutlined from "@mui/icons-material/VerifiedUserOutlined";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import { useCertificate } from "@/components/certificate/CertificateContext";
-import { PickerField } from "@/variants/finale-blanc/components/ui/PickerField";
 import { CtaButton } from "@/variants/finale-blanc/components/ui/CtaButton";
 import { ResponsiveSheet } from "@/variants/finale-blanc/components/ui/ResponsiveSheet";
 import { opinionSystemLinks } from "@/data/opinionSystem";
-import { activityLabel, companyActivities } from "@/data/activities";
+import { companyActivities } from "@/data/activities";
 import { tokens } from "@/theme/theme";
 import { CountryFlag } from "@/variants/finale-blanc/components/ui/CountryFlag";
 
@@ -200,8 +198,8 @@ export function ReviewRequestSheet() {
   const [list, setList] = useState<List | null>(null);
   // The list last opened: keeps its title and rows while its sheet slides away.
   const [lastList, setLastList] = useState<List>("country");
-  const countryRef = useRef<HTMLButtonElement>(null);
-  const activityRef = useRef<HTMLButtonElement>(null);
+  const countryRef = useRef<HTMLDivElement>(null);
+  const activityRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
   const shownList = useRef<List | null>(list);
   const country = countries.find((item) => item.code === form.country);
@@ -212,7 +210,7 @@ export function ReviewRequestSheet() {
     const previous = shownList.current;
     if (previous === list) return;
     shownList.current = list;
-    if (!list && previous) (previous === "country" ? countryRef : activityRef).current?.focus({ preventScroll: true });
+    if (!list && previous) (previous === "country" ? countryRef : activityRef).current?.querySelector<HTMLElement>('[role="combobox"]')?.focus({ preventScroll: true });
   }, [list]);
 
   // Each step starts at the top of the sheet.
@@ -257,7 +255,6 @@ export function ReviewRequestSheet() {
     error: Boolean(errorText(key)),
     helperText: errorText(key),
     fullWidth: true,
-    size: "small" as const,
   });
 
   const countryOptions = countries.map((item) => ({ value: item.code, label: item.name, hint: item.dial, leading: <CountryFlag code={item.code} /> }));
@@ -326,7 +323,7 @@ export function ReviewRequestSheet() {
   );
 
   const details = (
-    <Box ref={contentRef} component="form" noValidate onSubmit={(event) => { event.preventDefault(); send(); }} sx={{ p: 2, display: "flex", flexDirection: "column", gap: 2 }}>
+    <Box ref={contentRef} component="form" noValidate onSubmit={(event) => { event.preventDefault(); send(); }} sx={{ p: 2, display: "flex", flexDirection: "column", gap: 2, "& .MuiOutlinedInput-root": { borderRadius: "12px", bgcolor: tokens.blanc }, "& .MuiOutlinedInput-root:not(.MuiInputBase-multiline)": { height: 56 } }}>
       <Typography component="h3" sx={{ fontSize: 16, fontWeight: 600, lineHeight: 1.4, color: tokens.bleuFonce }}>
         {t("emailLead", { agency: agency.name })}
       </Typography>
@@ -340,38 +337,39 @@ export function ReviewRequestSheet() {
         <TextField label={t("firstName")} autoComplete="given-name" {...field("firstName")} />
         <TextField label={t("lastName")} autoComplete="family-name" {...field("lastName")} />
       </Box>
-      {desktop ? (
-        <TextField
-          select
-          required
-          fullWidth
-          size="small"
-          label={t("country")}
-          value={form.country}
-          onChange={(event) => set({ country: event.target.value as CountryCode })}
-          slotProps={{ select: { renderValue: (code) => countries.find((item) => item.code === code)?.name ?? "" } }}
-        >
-          {countries.map((item) => (
-            <MenuItem key={item.code} value={item.code} sx={{ gap: 1.25, fontSize: 15 }}>
-              <CountryFlag code={item.code} />
-              <Box component="span">{item.name}</Box>
-              <Box component="span" sx={{ fontSize: 13, color: tokens.gris }}>{item.dial}</Box>
-            </MenuItem>
-          ))}
-        </TextField>
-      ) : (
-      <PickerField
+      {/* 2026-12-09: Pays and Activité are the same 56 px white field as the others. Desktop opens the dropdown;
+          phones open the list sheet instead (the select never opens its own menu there). */}
+      <TextField
         ref={countryRef}
-        avatar={false}
-        label={`${t("country")} *`}
-        valueText={country?.name}
-        emptyText={t("countryPlaceholder")}
-        emptyMuted
-        changeLabel={t("countryTitle")}
-        onClick={() => openList("country")}
-        expanded={list === "country"}
-      />
-      )}
+        select
+        required
+        fullWidth
+        label={t("country")}
+        value={form.country}
+        onChange={(event) => set({ country: event.target.value as CountryCode })}
+        slotProps={{
+          select: {
+            ...(desktop ? {} : { open: false, onOpen: () => openList("country") }),
+            renderValue: (code) => {
+              const item = countries.find((entry) => entry.code === code);
+              return item ? (
+                <Box component="span" sx={{ display: "inline-flex", alignItems: "center", gap: 1.25 }}>
+                  <CountryFlag code={item.code} />
+                  {item.name}
+                </Box>
+              ) : "";
+            },
+          },
+        }}
+      >
+        {countries.map((item) => (
+          <MenuItem key={item.code} value={item.code} sx={{ gap: 1.25, fontSize: 15 }}>
+            <CountryFlag code={item.code} />
+            <Box component="span">{item.name}</Box>
+            <Box component="span" sx={{ fontSize: 13, color: tokens.gris }}>{item.dial}</Box>
+          </MenuItem>
+        ))}
+      </TextField>
       <TextField
         label={t("phone")}
         type="tel"
@@ -382,13 +380,13 @@ export function ReviewRequestSheet() {
           input: {
             startAdornment: (
               <InputAdornment position="start">
-                <Box component="span" sx={{ fontSize: 14, fontWeight: 600, color: tokens.bleuFonce }}>{country?.dial ?? "+"}</Box>
+                <Box component="span" sx={{ fontSize: 16, fontWeight: 600, color: tokens.bleuFonce }}>{country?.dial ?? "+"}</Box>
               </InputAdornment>
             ),
             endAdornment: (
               <InputAdornment position="end">
                 <Tooltip title={t("phoneHelp")} enterTouchDelay={0} leaveTouchDelay={5000} arrow>
-                  <IconButton edge="end" size="small" aria-label={t("phoneHelpLabel")} sx={{ color: tokens.gris }}>
+                  <IconButton edge="end" size="small" aria-label={t("phoneHelpLabel")} sx={{ my: "-6px", color: tokens.gris }}>
                     <InfoOutlined fontSize="small" />
                   </IconButton>
                 </Tooltip>
@@ -397,39 +395,22 @@ export function ReviewRequestSheet() {
           },
         }}
       />
-      {desktop ? (
-        <TextField
-          select
-          required
-          fullWidth
-          size="small"
-          label={t("activity")}
-          value={form.product}
-          error={activityMissing}
-          helperText={activityMissing ? t("required") : undefined}
-          onChange={(event) => set({ product: event.target.value })}
-        >
-          {activityOptions.map((option) => (
-            <MenuItem key={option.value} value={option.value} sx={{ fontSize: 15 }}>{option.label}</MenuItem>
-          ))}
-        </TextField>
-      ) : (
-      <Box>
-        <PickerField
-          ref={activityRef}
-          avatar={false}
-          error={activityMissing}
-          label={`${t("activity")} *`}
-          valueText={form.product ? activityLabel(form.product) : undefined}
-          emptyText={t("activityPlaceholder")}
-          emptyMuted
-          changeLabel={t("activityTitle")}
-          onClick={() => openList("activity")}
-          expanded={list === "activity"}
-        />
-        {activityMissing && <FormHelperText error sx={{ mx: "14px" }}>{t("required")}</FormHelperText>}
-      </Box>
-      )}
+      <TextField
+        ref={activityRef}
+        select
+        required
+        fullWidth
+        label={t("activity")}
+        value={form.product}
+        error={activityMissing}
+        helperText={activityMissing ? t("required") : undefined}
+        onChange={(event) => set({ product: event.target.value })}
+        slotProps={{ select: desktop ? {} : { open: false, onOpen: () => openList("activity") } }}
+      >
+        {activityOptions.map((option) => (
+          <MenuItem key={option.value} value={option.value} sx={{ fontSize: 15 }}>{option.label}</MenuItem>
+        ))}
+      </TextField>
       <TextField
         label={t("description")}
         multiline
