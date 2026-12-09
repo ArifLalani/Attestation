@@ -269,7 +269,7 @@ export function ReviewsSection() {
         )}
 
         {/* Every button at the foot (2026-12-02): side by side on the right from tablets, one under the other on phones.
-            2026-12-09: phones and tablets start with « Demander à l’IA »; « Demander à déposer un avis » is here on desktop too. */}
+            2026-12-09: phones and tablets start with « Demander à l’IA »; « Déposer un avis » is here on desktop too (2026-12-09: without « Demander à »). */}
         <Box sx={{ display: "flex", flexDirection: { xs: "column", sm: "row" }, justifyContent: "flex-end", gap: { xs: 1, sm: 1.5 }, mt: 0.5 }}>
           <AskAiButton sx={{ display: { md: "none" }, width: { xs: "100%", sm: "auto" } }} />
           {list.length > PAGE_SIZE && (
@@ -278,7 +278,7 @@ export function ReviewsSection() {
             </CtaButton>
           )}
           <CtaButton onClick={() => setPanel("reviewRequest")} sx={{ width: { xs: "100%", sm: "auto" }, px: 2.5 }}>
-            {t("leaveReview")}
+            {t("leaveReviewShort")}
           </CtaButton>
         </Box>
       </Box>

@@ -198,6 +198,8 @@ export function ReviewRequestSheet() {
       <Typography component="h3" sx={{ fontSize: 18, fontWeight: 600, lineHeight: 1.3, color: tokens.bleuFonce }}>
         {t("conditionsTitle", { agency: agency.name })}
       </Typography>
+      {/* 2026-12-09: what this pop-up does, before the conditions. */}
+      <Typography sx={{ mt: -1, fontSize: 14, lineHeight: 1.5, color: tokens.bleuFonce }}>{t("stepsIntro")}</Typography>
       <Typography sx={{ fontSize: 14, color: tokens.gris }}>{t("conditionsLead")}</Typography>
       <Box component="ol" sx={{ listStyle: "none", m: 0, p: 0, display: "flex", flexDirection: "column", gap: 1.5 }}>
         {(["condition1", "condition2"] as const).map((key, index) => (
