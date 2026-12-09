@@ -27,7 +27,6 @@ import { OpenStatus } from "./OpenStatus";
 import { useRelativeDate } from "@/variants/finale/components/reviews/ReviewCard";
 import { useNoPhotoPreview } from "@/variants/presentation";
 import { contourWallpaperSx } from "@/variants/contourWallpaper";
-import { AgencySheet } from "./ActionWidget";
 import { LogoInitials } from "@/variants/finale/components/ui/LogoInitials";
 import { useCaseData } from "@/variants/finale/cases";
 import { categoryLabel } from "@/data/activities";
@@ -111,7 +110,6 @@ export function BusinessCard() {
   // No reviews yet (Case 7): « Nouvel adhérent » instead of the score.
   const noReviews = reviews.length === 0;
   const [copied, setCopied] = useState(false);
-  const [nameOpen, setNameOpen] = useState(false);
   const nameRef = useRef<HTMLHeadingElement>(null);
   // The whole name, always (2026-12-02): a long one wraps and steps down in size instead of being cut with « … ».
   const n = agency.name.length;
@@ -322,13 +320,6 @@ export function BusinessCard() {
             }}>
               {agency.name}
             </Typography>
-            {/* The name opens the agency card, the same as the floating button's (its full name too, when it is cut). */}
-            <ButtonBase
-              aria-haspopup="dialog"
-              aria-label={th("showCompanyName")}
-              onClick={() => setNameOpen(true)}
-              sx={{ position: "absolute", inset: 0, borderRadius: "6px", "&.Mui-focusVisible": { outline: `2px solid ${tokens.bleu600}` } }}
-            />
           </Box>
           <Typography sx={{ gridArea: "sector", fontSize: 12, color: "#405c74", lineHeight: 1.35 }}>{useCase?.group ? agency.sector : th("sector", { sector: agency.sector, city: agency.city })}</Typography>
           <IconButton onClick={share} aria-label={t("share")} sx={{ gridArea: "share", alignSelf: "center", p: 1, my: -1, mr: -1, borderRadius: "8px" }}>
@@ -541,7 +532,6 @@ export function BusinessCard() {
       </Box>
       )}
 
-      <AgencySheet open={nameOpen} onClose={() => setNameOpen(false)} />
       <Snackbar open={copied} autoHideDuration={2500} onClose={() => setCopied(false)} message={t("linkCopied")} anchorOrigin={{ vertical: "bottom", horizontal: "center" }} />
     </Box>
   );

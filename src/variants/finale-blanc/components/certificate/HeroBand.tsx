@@ -25,7 +25,6 @@ import { contourWallpaperSx } from "@/variants/contourWallpaper";
 import { CtaButton } from "@/variants/finale-blanc/components/ui/CtaButton";
 import { FigmaIcon } from "@/variants/finale-blanc/components/ui/FigmaIcon";
 import { LogoInitials } from "@/variants/finale-blanc/components/ui/LogoInitials";
-import { AgencySheet } from "./ActionWidget";
 import { contentColumnSx } from "./AppHeader";
 import { OpenStatus } from "./OpenStatus";
 
@@ -87,7 +86,6 @@ export function HeroBand() {
   const { agency, reviews, scoreView, scoreCollaboratorId, setPanel, goToSection } = useCertificate();
   const { useCase } = useCaseData();
   const [copied, setCopied] = useState(false);
-  const [nameOpen, setNameOpen] = useState(false);
   const noReviews = reviews.length === 0;
   const summary = useMemo(() => summarize(reviewsForScore(reviews, scoreView, scoreCollaboratorId)), [reviews, scoreView, scoreCollaboratorId]);
   const average = isPublic(summary.count, agency.publicThreshold) ? summary.average : null;
@@ -213,9 +211,7 @@ export function HeroBand() {
             <Box sx={{ ...tileSx, height: { xs: 52, md: 72 }, bgcolor: tokens.blanc, display: "grid", placeItems: "center", boxShadow: "0 8px 24px rgba(0,0,0,0.25)" }}>{logo}</Box>
             <Box sx={{ minWidth: 0 }}>
               <Box sx={{ display: "flex", alignItems: "center", gap: 0.5 }}>
-                <ButtonBase onClick={() => setNameOpen(true)} aria-haspopup="dialog" aria-label={th("showCompanyName")} sx={{ textAlign: "left", borderRadius: "6px", "&.Mui-focusVisible": { outline: "2px solid #fff" } }}>
-                  <Typography component="h1" sx={{ fontSize: nameSize, fontWeight: 700, lineHeight: 1.1, letterSpacing: "-0.03em", overflowWrap: "anywhere" }}>{agency.name}</Typography>
-                </ButtonBase>
+                <Typography component="h1" sx={{ fontSize: nameSize, fontWeight: 700, lineHeight: 1.1, letterSpacing: "-0.03em", overflowWrap: "anywhere" }}>{agency.name}</Typography>
               </Box>
               <Typography sx={{ mt: 0.25, fontSize: { xs: 13, md: 15 }, color: "rgba(255,255,255,0.78)" }}>
                 {useCase?.group ? agency.sector : th("sector", { sector: agency.sector, city: agency.city })}
@@ -283,7 +279,6 @@ export function HeroBand() {
         <Box sx={{ display: { xs: "block", md: "none" } }}>{buttons}</Box>
       </Box>
 
-      <AgencySheet open={nameOpen} onClose={() => setNameOpen(false)} />
       <Snackbar open={copied} autoHideDuration={2500} onClose={() => setCopied(false)} message={t("linkCopied")} anchorOrigin={{ vertical: "bottom", horizontal: "center" }} />
     </Box>
   );
