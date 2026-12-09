@@ -461,7 +461,7 @@ function nestenn(): { agency: Agency; agencies: Agency[]; demo: Agency[] } {
   const common = {
     // Not La Boîte Immo's cover settings (its desktop banner crop and anchor): Nestenn's own photos, as they are.
     coverPhotoWide: undefined, coverPosition: undefined,
-    sector: "Agence immobilière", website: "https://nestenn.com/", logo: "/images/nestenn/logo-blanc.png", hours: nestennHours, publicThreshold: 5,
+    sector: "Agence immobilière", website: "https://nestenn.com/", logo: "/images/nestenn/logo-blanc.png", hours: nestennHours, publicThreshold: 1,
     socials: { linkedin: "https://fr.linkedin.com/company/nestennimmobilier", facebook: "https://www.facebook.com/137899622911242", instagram: "https://www.instagram.com/nestenn_france/" },
   };
   const agencies: Agency[] = nestennPlaces.map(([slug, city, address, phone, mailbox, lat, lng]) => ({

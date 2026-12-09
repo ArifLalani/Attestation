@@ -71,7 +71,7 @@ function PersonScore({ average, count, controlled }: { average: number | null; c
   const t = useTranslations("Team");
   const tr = useTranslations("Reputation.views");
   const color = controlled ? tokens.vertOs : tokens.bleuFonce;
-  // 2026-12-04: below the publication threshold, no score and no count: « Pas encore de note ».
+  // 2026-12-04: below the publication threshold, no score and no count: « Pas encore de note ». 2026-12-09: the threshold is 1 review.
   if (average === null) {
     return (
       <Box sx={{ mt: 0.75, alignSelf: "center", display: "inline-flex", alignItems: "center", height: 30, px: 1.25, borderRadius: "8px", border: `1px dashed ${tokens.grisMoyen1}`, whiteSpace: "nowrap", fontSize: 12, fontWeight: 600, color: tokens.gris }}>
@@ -271,7 +271,7 @@ export function TeamSection() {
                 <Typography component="h3" sx={{ fontSize: 15, fontWeight: 600, color: tokens.bleuFonce }}>
                   {NO_SCORE} <Box component="span" sx={{ fontWeight: 500, color: tokens.gris }}>({matches.filter((item) => item.summary.average === null).length})</Box>
                 </Typography>
-                <Typography sx={{ fontSize: 13, lineHeight: 1.4, color: tokens.gris }}>Moins de {agency.publicThreshold} avis pour l’instant : {matches.filter((item) => item.summary.average === null).length > 1 ? "leur note s’affichera" : "sa note s’affichera"} ensuite.</Typography>
+                <Typography sx={{ fontSize: 13, lineHeight: 1.4, color: tokens.gris }}>Aucun avis pour l’instant : {matches.filter((item) => item.summary.average === null).length > 1 ? "leur note s’affichera" : "sa note s’affichera"} dès le premier.</Typography>
               </Box>
             )}
             <li>

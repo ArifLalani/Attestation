@@ -47,7 +47,8 @@ const base = {
   coverPosition: "center 25%",
   logo: "/images/logo-lbi.png",
   memberSince: "mars 2022",
-  publicThreshold: 5,
+  // 2026-12-09: every company or person with at least one review has a score (no 5-review minimum any more).
+  publicThreshold: 1,
   hours: standardHours,
 } satisfies Partial<Agency>;
 
