@@ -185,7 +185,7 @@ export function HeroBand() {
         <Box aria-hidden sx={{ position: "absolute", zIndex: -1, inset: { xs: "0 0 auto 0", md: 0 }, height: { xs: "var(--hero-photo-height, 300px)", md: "auto" }, maskImage: { xs: photoMaskPhone, md: "none" }, WebkitMaskImage: { xs: photoMaskPhone, md: "none" } }}>
           {agency.coverPhotoWide ? (
             <>
-              {/* 2026-12-04: a crop made for the desktop band (1920 × 460); phones keep the taller cover. Only the one shown loads. */}
+              {/* 2026-12-04: a crop made for the desktop band (1920 × 460; the band is 360 since 2026-12-09, centred so the people stay in); phones keep the taller cover. Only the one shown loads. */}
               <Box sx={{ position: "absolute", inset: 0, display: { xs: "block", md: "none" } }}>
                 <Image src={photo} alt="" fill sizes="100vw" style={{ objectFit: "cover", objectPosition: agency.coverPosition ?? "60% center" }} />
               </Box>
@@ -206,7 +206,7 @@ export function HeroBand() {
         </Box>
       )}
 
-      <Box sx={{ ...contentColumnSx, position: "relative", px: { xs: 2, md: 3 }, pt: { xs: "230px", md: 7 }, pb: { xs: 3, md: 4.5 }, minHeight: { md: 460 }, "@media (max-width: 599.95px)": { minHeight: "var(--hero-fold-min, 0px)" }, display: "flex", flexDirection: "column", justifyContent: "flex-end", gap: { xs: 2.5, md: 3.5 } }}>
+      <Box sx={{ ...contentColumnSx, position: "relative", px: { xs: 2, md: 3 }, pt: { xs: "230px", md: 7 }, pb: { xs: 3, md: 4.5 }, minHeight: { md: 360 }, "@media (max-width: 599.95px)": { minHeight: "var(--hero-fold-min, 0px)" }, display: "flex", flexDirection: "column", justifyContent: "flex-end", gap: { xs: 2.5, md: 3.5 } }}>
         {/* The company: the logo, the name and the sector; the two buttons on the right (under it on phones). */}
         <Box ref={rowRef} sx={{ display: "flex", flexDirection: { xs: "column", md: "row" }, alignItems: { xs: "stretch", md: "flex-end" }, justifyContent: "space-between", gap: { xs: 2, md: 4 } }}>
           <Box sx={{ display: "flex", alignItems: "flex-start", gap: { xs: 1.75, md: 2.5 }, minWidth: 0 }}>{/* The logo level with the top of the name, also when a long name wraps (2026-12-04). */}
