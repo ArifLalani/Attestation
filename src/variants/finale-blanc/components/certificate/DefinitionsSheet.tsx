@@ -15,7 +15,7 @@ import { ResponsiveSheet } from "@/variants/finale-blanc/components/ui/Responsiv
 import type { Review, ReviewSource } from "@/data/types";
 import { activityLabel } from "@/data/activities";
 import { tokens } from "@/theme/theme";
-import { OpinionSystemIcon, SourceIcon } from "@/variants/finale-blanc/components/reviews/ReviewCard";
+import { OpinionSystemIcon, SourceIcon, ImportedSourceIcon } from "@/variants/finale-blanc/components/reviews/ReviewCard";
 import { FigmaIcon } from "@/variants/finale-blanc/components/ui/FigmaIcon";
 import { LearnMoreContent } from "./LearnMoreSheet";
 import { AgencyAvatar } from "./AgencyChooser";
@@ -57,7 +57,7 @@ function startAtTop(node: HTMLElement | null) {
 const focusSx = { "&.Mui-focusVisible": { outline: `2px solid ${tokens.bleu600}`, outlineOffset: -2 } } as const;
 
 /** This review's value for a definition (« Pour cet avis »), when the sheet was opened from a review. */
-function useReviewValue(review: Review | undefined, key: DefinitionKey): { value: string; note?: React.ReactNode; rows?: { label: string; value: string }[]; /** Before the value (2026-11-30): the definition's icon, or the agency's storefront, the person's portrait. */ icon?: React.ReactNode; green?: boolean } | null {
+function useReviewValue(review: Review | undefined, key: DefinitionKey): { value: string; note?: React.ReactNode; rows?: { label: string; value: string }[]; /** Before the value (2026-11-30): the definition's icon, or the agency's storefront, the person's portrait. */ icon?: React.ReactNode; green?: boolean; /** The icon draws its own round pastilles (an imported review: import + platform), no slot around it. */ bare?: boolean } | null {
   const t = useTranslations("VarianteFinale.help");
   const tr = useTranslations("Reviews");
   const ts = useTranslations("SourceNames");
@@ -82,7 +82,7 @@ function useReviewValue(review: Review | undefined, key: DefinitionKey): { value
     case "type":
       return { value: tr(review.status === "controle" ? "controle" : "nonControle"), note: t(`status.${review.source}`), icon: <FigmaIcon name={review.status === "controle" ? "rv-controle" : "rv-non-controle"} size={16} />, green: review.status === "controle" };
     case "source":
-      return { value: survey ? ts("os_certified") : sourceName, note: imported ? t(`source.${review.source}`, { source: sourceName }) : t("source.os"), icon: survey ? <OpinionSystemIcon size={16} /> : <SourceIcon review={review} size={16} /> };
+      return { value: survey ? ts("os_certified") : sourceName, note: imported ? t(`source.${review.source}`, { source: sourceName }) : t("source.os"), icon: survey ? <OpinionSystemIcon size={16} /> : imported && review.platform ? <ImportedSourceIcon platform={review.platform} circle={28} border={tokens.bleu20} /> : <SourceIcon review={review} size={16} />, bare: !survey && imported && Boolean(review.platform) };
     case "questionnaire":
       if (!survey) return null;
       return { value: td(`questionnaireTypes.${survey.questionnaire}`), note: t(`questionnaire.${survey.questionnaire}`), icon: <SourceIcon review={review} size={16} /> };
@@ -193,10 +193,12 @@ function DefinitionPage({ name, review, view, heading, focus, onGo, back }: { na
       {own && <Typography component="h4" sx={overlineSx}>{t("forReview")}</Typography>}
       {own && (
         <Box sx={{ mt: -1.25, p: 1.5, borderRadius: tokens.radius.ui, bgcolor: tokens.bleu5, border: `1px solid ${tokens.bleu20}` }}>
-          <Box sx={{ display: "grid", gridTemplateColumns: "28px minmax(0, 1fr)", columnGap: 1.25, alignItems: "center" }}>
+          <Box sx={{ display: "grid", gridTemplateColumns: "auto minmax(0, 1fr)", columnGap: 1.25, alignItems: "center" }}>
+            {own.bare ? <Box aria-hidden sx={{ display: "flex" }}>{own.icon}</Box> : (
             <Box aria-hidden sx={{ width: 28, height: 28, borderRadius: "50%", display: "grid", placeItems: "center", overflow: "hidden", bgcolor: tokens.blanc, border: `1px solid ${tokens.bleu20}`, color: tokens.bleuFonce }}>
               {own.icon}
             </Box>
+            )}
             <Box sx={{ minWidth: 0 }}>
               {own.value && <Typography sx={{ fontSize: 15, fontWeight: 700, lineHeight: 1.3, color: own.green ? tokens.vertOs : tokens.bleuFonce, overflowWrap: "anywhere" }}>{own.value}</Typography>}
             </Box>

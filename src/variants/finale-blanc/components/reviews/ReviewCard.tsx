@@ -19,7 +19,7 @@ import { FigmaIcon, type FigmaIconName } from "@/variants/finale-blanc/component
 import { ResponsiveSheet } from "@/variants/finale-blanc/components/ui/ResponsiveSheet";
 import { StaffAvatar } from "@/variants/finale-blanc/components/ui/StaffAvatar";
 import { womenFirstNames } from "@/data/content";
-import type { Review, ReviewSource } from "@/data/types";
+import type { Review, ReviewSource, ImportPlatform } from "@/data/types";
 import { activityLabel, categoryLabel } from "@/data/activities";
 import { useCaseData } from "@/variants/finale-blanc/cases";
 import { formatCount, formatScore } from "@/lib/format";
@@ -43,10 +43,27 @@ const sourceIcons: Record<ReviewSource, FigmaIconName> = {
   import_other: "rv-import",
 };
 
-/** Figma "Source Icon" (1376:92924): a 24 px slot. */
+/**
+ * An imported review (2026-12-09, option C): the « importé » icon and the platform’s own favicon, each in a small round
+ * pastille, the second overlapping the first (like a group of avatars). `circle`: 20 on a line, 28 in « Pour cet avis ».
+ */
+export function ImportedSourceIcon({ platform, alt = "", circle = 20, border = tokens.grisMoyen1 }: { platform: ImportPlatform; alt?: string; circle?: number; border?: string }) {
+  const inner = circle <= 20 ? 13 : 16;
+  const pastille = { width: circle, height: circle, borderRadius: "50%", bgcolor: tokens.blanc, border: `1px solid ${border}`, display: "grid", placeItems: "center", flexShrink: 0 } as const;
+  return (
+    <Box {...(alt ? { role: "img", "aria-label": alt } : { "aria-hidden": true })} sx={{ display: "inline-flex", alignItems: "center", flexShrink: 0 }}>
+      <Box sx={pastille}><FigmaIcon name="rv-import" size={inner} /></Box>
+      <Box sx={{ ...pastille, ml: `-${Math.round(circle * 0.3)}px`, overflow: "hidden" }}>
+        <Image src={`/images/platforms/${platform}.png`} alt="" width={inner} height={inner} style={{ borderRadius: 3 }} />
+      </Box>
+    </Box>
+  );
+}
+
+/** Figma "Source Icon" (1376:92924): a 24 px slot. An imported review shows its platform too (ImportedSourceIcon). */
 export function SourceIcon({ review, alt = "", size = 24 }: { review: Pick<Review, "source" | "platform">; alt?: string; size?: number }) {
-  // The Figma has a Google variant; other non-ISO platforms use the generic "Importé" icon.
-  const icon = review.platform === "google" ? "source-google" : sourceIcons[review.source];
+  if (review.platform && (review.source === "import_iso" || review.source === "import_other")) return <ImportedSourceIcon platform={review.platform} alt={alt} circle={size <= 20 ? 20 : 28} />;
+  const icon = sourceIcons[review.source];
   return (
     <Box sx={{ width: size, height: size, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, "& img": { maxWidth: size, maxHeight: size } }}>
       <FigmaIcon name={icon} alt={alt} size={icon.startsWith("rv-") ? size : undefined} />
