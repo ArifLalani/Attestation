@@ -11,15 +11,19 @@ import ChevronRightRounded from "@mui/icons-material/ChevronRightRounded";
 import MoreHorizRounded from "@mui/icons-material/MoreHorizRounded";
 import CloseRounded from "@mui/icons-material/CloseRounded";
 import DirectionsOutlined from "@mui/icons-material/DirectionsOutlined";
+import InfoOutlined from "@mui/icons-material/InfoOutlined";
 import LanguageOutlined from "@mui/icons-material/LanguageOutlined";
 import RateReviewOutlined from "@mui/icons-material/RateReviewOutlined";
 import ScheduleOutlined from "@mui/icons-material/ScheduleOutlined";
+import StorefrontOutlined from "@mui/icons-material/StorefrontOutlined";
 import { useTranslations } from "next-intl";
 import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
 import { tokens } from "@/theme/theme";
 import { useCertificate } from "@/components/certificate/CertificateContext";
 import { CtaButton } from "@/variants/finale-blanc/components/ui/CtaButton";
 import { FigmaIcon } from "@/variants/finale-blanc/components/ui/FigmaIcon";
+import { opinionSystemLinks } from "@/data/opinionSystem";
+import { DefinitionsSheet } from "./DefinitionsSheet";
 import { OpenStatus } from "./OpenStatus";
 import { useCaseData } from "@/variants/finale-blanc/cases";
 
@@ -96,7 +100,8 @@ function MenuRow({ icon, label, detail, onClick, href, onLinkClick }: { icon: Re
 /**
  * 2026-12-03 (option B): the floating button. A plain round navy button with « ••• », bottom right, from the first scroll.
  * It opens a menu card above it with the page's main actions: Déposer un avis, Horaires (with the open status), Itinéraire,
- * Partager, Site web, Demander à l'IA, and « Contacter l'entreprise » as the yellow button at its foot. The same on phones
+ * Partager, Site web, Demander à l'IA, Comprendre les avis, Inscrire mon entreprise (2026-12-09), and « Contacter l'entreprise »
+ * as the yellow button at its foot. The same on phones
  * (the card across the width) and desktop (340 px on the right). A dim layer behind; a tap outside, Échap or scrolling closes it.
  */
 function FabMenu() {
@@ -108,6 +113,7 @@ function FabMenu() {
   const { share, snackbar } = useShare();
   const shown = useAfterFirstScroll();
   const [expanded, setOpen] = useState(false);
+  const [learnOpen, setLearnOpen] = useState(false);
   const open = shown && expanded;
   const menuId = useId();
   const buttonRef = useRef<HTMLButtonElement>(null);
@@ -177,6 +183,9 @@ function FabMenu() {
             {website && <MenuRow icon={<LanguageOutlined />} label={tb("website")} detail={website} href={agency.website} onLinkClick={() => close(false)} />}
             {/* 2026-12-09: opens the Assistant IA sheet. */}
             <MenuRow icon={<AutoAwesome sx={{ color: tokens.vertOs }} />} label={ta("askAi")} onClick={() => act(() => setPanel("assistant"))} />
+            {/* 2026-12-09: from the removed agency card: the definitions (on their list) and the sign-up page for companies. */}
+            <MenuRow icon={<InfoOutlined />} label={t("learnTitle")} onClick={() => act(() => setLearnOpen(true))} />
+            <MenuRow icon={<StorefrontOutlined />} label={ta("signup")} detail="opinionsystem.fr" href={opinionSystemLinks.signup} onLinkClick={() => close(false)} />
             <Box sx={{ px: 1.75, pt: 1.5 }}>
               <CtaButton icon={null} startIcon={<ChatBubbleOutlineRounded />} onClick={() => act(() => setPanel("contact"))} aria-haspopup="dialog" sx={{ minHeight: 48, fontSize: 15 }}>
                 {t("contact")}
@@ -198,6 +207,7 @@ function FabMenu() {
           </ButtonBase>
         </Grow>
       </Box>
+      <DefinitionsSheet open={learnOpen} onClose={() => setLearnOpen(false)} initial="global" startOnList />
       {snackbar}
     </>
   );
