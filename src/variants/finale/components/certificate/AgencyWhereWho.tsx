@@ -4,6 +4,7 @@ import Box from "@mui/material/Box";
 import ButtonBase from "@mui/material/ButtonBase";
 import Link from "@mui/material/Link";
 import Typography from "@mui/material/Typography";
+import GroupsOutlined from "@mui/icons-material/GroupsOutlined";
 import OpenInNewRounded from "@mui/icons-material/OpenInNewRounded";
 import PlaceOutlined from "@mui/icons-material/PlaceOutlined";
 import dynamic from "next/dynamic";
@@ -96,8 +97,10 @@ export function AgencyWhereWho({ agency, team, reviews, page, groups = [], onHou
   const more = (count: number, sx: object) => (
     <Box component="li" sx={sx}>
       <ButtonBase {...seeAll} aria-label={`Voir toute l’équipe (${formatCount(people.length)})`} sx={cellSx}>
-        <Box aria-hidden sx={{ width: 52, height: 52, borderRadius: "50%", display: "grid", placeItems: "center", border: `1.5px dashed ${tokens.gris}`, fontSize: 16, fontWeight: 600 }}>+{formatCount(count)}</Box>
-        <Typography component="span" sx={{ fontSize: 13, fontWeight: 500, lineHeight: 1.25, whiteSpace: "nowrap" }}>Voir tout</Typography>
+        <Box aria-hidden sx={{ width: 52, height: 52, borderRadius: "50%", display: "grid", placeItems: "center", border: `1.5px dashed ${tokens.gris}`, fontSize: 16, fontWeight: 600 }}>
+          {count > 0 ? `+${formatCount(count)}` : <GroupsOutlined sx={{ fontSize: 24 }} />}
+        </Box>
+        <Typography component="span" sx={{ fontSize: 13, fontWeight: 500, lineHeight: 1.25, whiteSpace: "nowrap" }}>{count > 0 ? "Voir tout" : "Voir l’équipe"}</Typography>
       </ButtonBase>
     </Box>
   );
@@ -142,8 +145,10 @@ export function AgencyWhereWho({ agency, team, reviews, page, groups = [], onHou
           </Box>
           <Box component="ul" sx={{ listStyle: "none", m: 0, p: 0, display: "grid", gridTemplateColumns: { xs: "repeat(5, minmax(0, 1fr))", md: "repeat(7, 84px)" }, columnGap: { xs: 0.5, md: 1.5 }, rowGap: 1.5 }}>
             {faces.map(face)}
-            {!allTeam && people.length > FEW.xs && more(people.length - FEW.xs, { display: { xs: "block", md: "none" }, minWidth: 0 })}
-            {!allTeam && people.length > FEW.md && more(people.length - FEW.md, { display: { xs: "none", md: "block" }, minWidth: 0 })}
+            {/* 2026-12-09: the circle is always there when the agency has a page: « +N Voir tout » when faces are hidden,
+                « Voir l'équipe » (team icon) when they all fit. Without a page it only unfolds the hidden faces. */}
+            {!allTeam && (page || people.length > FEW.xs) && more(Math.max(0, people.length - FEW.xs), { display: { xs: "block", md: "none" }, minWidth: 0 })}
+            {!allTeam && (page || people.length > FEW.md) && more(Math.max(0, people.length - FEW.md), { display: { xs: "none", md: "block" }, minWidth: 0 })}
           </Box>
         </Box>
       )}
