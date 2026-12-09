@@ -38,7 +38,7 @@ export function ChoiceChip({
         border: `1px solid ${selected ? tokens.bleu30 : tokens.grisMoyen1}`,
         // Unselected chips: a slight grey inside instead of white (2026-11-25).
         bgcolor: selected ? tokens.bleu10 : tokens.grisClair1,
-        color: selected ? tokens.bleu600 : tokens.bleuFonce,
+        color: selected ? tokens.bleu600 : tokens.texteDoux,
         fontSize: 14,
         fontWeight: 500,
         lineHeight: "normal",

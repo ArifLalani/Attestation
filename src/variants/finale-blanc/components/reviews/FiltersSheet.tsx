@@ -212,7 +212,7 @@ export function FiltersSheet() {
               sx={{ width: "100%", justifyContent: "flex-start", gap: 1, px: 2, py: draft.agencyId ? 0.5 : 1.5, minHeight: 45, bgcolor: tokens.grisClair1, border: `1px solid ${tokens.grisMoyen1}`, borderRadius: "8px", textAlign: "left", "&:hover": { borderColor: tokens.bleu30 }, ...focusSx }}
             >
               {draft.agencyId && <AgencyAvatar agency={chosenAgency} network={!chosenAgency} size={32} />}
-              <Typography component="span" sx={{ flex: 1, minWidth: 0, fontSize: 14, fontWeight: 600, lineHeight: "normal", color: tokens.bleuFonce, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+              <Typography component="span" sx={{ flex: 1, minWidth: 0, fontSize: 14, fontWeight: 500, lineHeight: "normal", color: tokens.texteDoux, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
                 {draft.agencyId ? agencyName(draft.agencyId) : "Toutes les agences du groupe"}
               </Typography>
               <Chevron />
@@ -244,7 +244,7 @@ export function FiltersSheet() {
               }}
             >
               {person && <StaffAvatar person={person} />}
-              <Typography component="span" sx={{ flex: 1, fontSize: 14, fontWeight: 600, lineHeight: "normal", color: tokens.bleuFonce }}>
+              <Typography component="span" sx={{ flex: 1, fontSize: 14, fontWeight: 500, lineHeight: "normal", color: tokens.texteDoux }}>
                 {person ? person.name : `${t("wholeTeam")} (${teamCount})`}
               </Typography>
               <FigmaIcon name={person ? "arrows-clockwise" : "expand-more"} />

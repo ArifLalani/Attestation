@@ -21,6 +21,8 @@ export const tokens = {
   error3: "#fc6530",
   errorMain: "#d32f2f",
   gris: "#8ea1b2",
+  // 2026-12-09: softer text inside choices (filter chips, filter dropdowns) so the group titles lead; 6.7:1 on grisClair1, not "disabled".
+  texteDoux: "#405c74",
   grisMoyen1: "#dfe9ef",
   grisClair1: "#f7fafc",
   grisClair2: "#f0f6f9",
