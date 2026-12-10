@@ -3,7 +3,7 @@
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
 import ChevronRight from "@mui/icons-material/ChevronRight";
-import ScheduleOutlined from "@mui/icons-material/ScheduleOutlined";
+import AccessTimeRounded from "@mui/icons-material/AccessTimeRounded";
 import { useTranslations } from "next-intl";
 import type { WeekHours } from "@/data/types";
 import { useNow } from "@/lib/hooks";
@@ -44,7 +44,7 @@ export function OpenStatus({ hours, split = false, dot = false, clock = false, b
     const [state, ...rest] = label.split(" · ");
     return (
       <Typography role="status" sx={{ fontSize: 14, lineHeight: 1.45, color: tokens.bleuFonce, visibility: status ? "visible" : "hidden", ...(clock && { display: "flex", alignItems: "center", gap: 0.5 }) }}>
-        {clock && <ScheduleOutlined aria-hidden sx={{ fontSize: 20, color, flexShrink: 0 }} />}
+        {clock && <AccessTimeRounded aria-hidden sx={{ fontSize: 20, color, flexShrink: 0 }} />}
         {dot && <Box component="span" aria-hidden sx={{ display: "inline-block", width: 6, height: 6, ml: "4px", mr: "8px", borderRadius: "50%", bgcolor: color, verticalAlign: "middle", position: "relative", top: "-1px" }} />}
         <Box component="span">
           <Box component="span" sx={{ fontWeight: 600, color }}>{state}</Box>
@@ -62,7 +62,7 @@ export function OpenStatus({ hours, split = false, dot = false, clock = false, b
   return (
     <Box sx={{ display: "inline-flex", alignItems: "center", gap: "6px", visibility: status ? "visible" : "hidden", ...box }} role="status">
       {/* A clock in the status colour (green open, orange closed), as on the hero card (2026-11-25). */}
-      <ScheduleOutlined aria-hidden sx={{ fontSize: 20, color, flexShrink: 0 }} />
+      <AccessTimeRounded aria-hidden sx={{ fontSize: 20, color, flexShrink: 0 }} />
       <Typography sx={{ fontSize: 14, fontWeight: 600, color, lineHeight: "normal", whiteSpace: "nowrap" }}>{label}</Typography>
       {boxed && <ChevronRight aria-hidden sx={{ fontSize: 16, color, mx: "-1px" }} />}
     </Box>
@@ -74,5 +74,5 @@ export function StatusClock({ hours, size = 20 }: { hours: WeekHours; size?: num
   const now = useNow();
   const status = now ? openingStatus(hours, now, undefined, specialDaysAround(now)) : null;
   const color = status && !status.open ? tokens.error3 : tokens.vertOs;
-  return <ScheduleOutlined aria-hidden sx={{ fontSize: size, color, flexShrink: 0, visibility: status ? "visible" : "hidden" }} />;
+  return <AccessTimeRounded aria-hidden sx={{ fontSize: size, color, flexShrink: 0, visibility: status ? "visible" : "hidden" }} />;
 }

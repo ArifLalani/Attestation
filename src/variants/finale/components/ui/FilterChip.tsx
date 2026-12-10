@@ -1,6 +1,7 @@
 import ButtonBase from "@mui/material/ButtonBase";
 import Box from "@mui/material/Box";
 import CheckRounded from "@mui/icons-material/CheckRounded";
+import CloseRounded from "@mui/icons-material/CloseRounded";
 import { tokens } from "@/theme/theme";
 import { FigmaIcon } from "./FigmaIcon";
 import StarRounded from "@mui/icons-material/StarRounded";
@@ -66,7 +67,7 @@ export function ActiveChip({ label, onRemove, removeLabel, avatar, onOpen, openL
           <Box component="span" sx={{ px: "3px" }}>{label}</Box>
         </ButtonBase>
         <ButtonBase onClick={onRemove} aria-label={removeLabel} sx={{ height: "100%", pl: "2px", pr: "6px", "&:hover": { bgcolor: tokens.bleu10 } }}>
-          <FigmaIcon name="x-circle" />
+          <CloseRounded aria-hidden sx={{ fontSize: 16, color: tokens.bleu400, display: "block" }} />
         </ButtonBase>
       </Box>
     );
@@ -94,7 +95,7 @@ export function ActiveChip({ label, onRemove, removeLabel, avatar, onOpen, openL
       <Box component="span" sx={{ px: "3px" }}>
         {label}
       </Box>
-      <FigmaIcon name="x-circle" />
+      <CloseRounded aria-hidden sx={{ fontSize: 16, color: tokens.bleu400, display: "block" }} />
     </ButtonBase>
   );
 }

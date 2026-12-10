@@ -17,7 +17,7 @@ export const tokens = {
   jaune400: "#ffd500",
   jaune600: "#f7b600",
   // 2026-12-04: the stars take the CTA yellow (jaune400), one yellow everywhere.
-  rating: "#ffd500",
+  rating: "#ffb400",
   error3: "#fc6530",
   errorMain: "#d32f2f",
   gris: "#8ea1b2",

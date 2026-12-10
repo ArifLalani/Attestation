@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { VerifiedSeal } from "./VerifiedSeal";
 
 /** Icons exported from Figma (public/figma), drawn at their exported size. */
 const icons = {
@@ -44,6 +45,8 @@ const icons = {
   "footer-email": [20, 20],
   "fab-more": [24, 24],
   "source-os-certified": [17.3333, 17.3333],
+  // Opinion System mark shared with the app (icon-library `opinion-system`, with the bubble tail).
+  "opinion-system": [16, 16],
   "source-os-simple": [20, 20],
   "source-imported": [20, 20],
   "source-google": [24, 24],
@@ -61,6 +64,8 @@ export type FigmaIconName = keyof typeof icons;
 
 export function FigmaIcon({ name, alt = "", size }: { name: FigmaIconName; alt?: string; /** Square size in px; the exported size when left out. */ size?: number }) {
   const [width, height] = size ? [size, size] : icons[name];
+  // « Avis contrôlé » is the seal shared with the app: drawn inline so its outline follows the text colour.
+  if (name === "rv-controle") return <VerifiedSeal aria-hidden={alt ? undefined : true} titleAccess={alt || undefined} sx={{ fontSize: width, display: "block", flexShrink: 0 }} />;
   return (
     <Image
       src={`/figma/${name}.svg`}

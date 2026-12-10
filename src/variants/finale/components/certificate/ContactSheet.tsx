@@ -7,7 +7,7 @@ import Typography from "@mui/material/Typography";
 import CheckRounded from "@mui/icons-material/CheckRounded";
 import ContentCopyRounded from "@mui/icons-material/ContentCopyRounded";
 import DirectionsOutlined from "@mui/icons-material/DirectionsOutlined";
-import EmailOutlined from "@mui/icons-material/EmailOutlined";
+import MailOutlineRounded from "@mui/icons-material/MailOutlineRounded";
 import Facebook from "@mui/icons-material/Facebook";
 import Instagram from "@mui/icons-material/Instagram";
 import LanguageOutlined from "@mui/icons-material/LanguageOutlined";
@@ -161,7 +161,7 @@ export function ContactSheet({ agency, open, onClose }: { agency: Agency; open: 
           {/* Up to four: Appeler, E-mail, WhatsApp when there is one, Itinéraire; without WhatsApp the website takes its place. */}
           <Box sx={{ mt: 1.5, width: "100%", display: "grid", gridAutoFlow: "column", gridAutoColumns: "minmax(0, 1fr)", justifyItems: "center" }}>
             <RoundAction href={tel(agency.phone)} icon={<PhoneOutlined />} label={t("call")} ariaLabel={`${t("call")} ${agency.name} au ${agency.phone}`} />
-            <RoundAction href={`mailto:${agency.email}`} icon={<EmailOutlined />} label={t("emailShort")} ariaLabel={`${t("email")} à ${agency.name}`} />
+            <RoundAction href={`mailto:${agency.email}`} icon={<MailOutlineRounded />} label={t("emailShort")} ariaLabel={`${t("email")} à ${agency.name}`} />
             {agency.whatsapp && <RoundAction href={`https://wa.me/${agency.whatsapp.replace(/\D/g, "")}`} external icon={<WhatsApp />} label={t("whatsapp")} ariaLabel={`${t("whatsapp")} : ${agency.name} (nouvel onglet)`} />}
             <RoundAction href={directionsUrl(agency.address)} external icon={<DirectionsOutlined />} label={t("directions")} ariaLabel={`${t("directions")} vers ${agency.name} (Google Maps, nouvel onglet)`} />
             {!agency.whatsapp && agency.website && <RoundAction href={agency.website} external icon={<LanguageOutlined />} label={t("websiteLabel")} ariaLabel={`${t("websiteLabel")} de ${agency.name} (nouvel onglet)`} />}

@@ -7,7 +7,7 @@ import Typography from "@mui/material/Typography";
 import Link from "@mui/material/Link";
 import WorkOutlineRounded from "@mui/icons-material/WorkOutlineRounded";
 import StarRounded from "@mui/icons-material/StarRounded";
-import EmailOutlined from "@mui/icons-material/EmailOutlined";
+import MailOutlineRounded from "@mui/icons-material/MailOutlineRounded";
 import Facebook from "@mui/icons-material/Facebook";
 import Instagram from "@mui/icons-material/Instagram";
 import LinkedIn from "@mui/icons-material/LinkedIn";
@@ -328,7 +328,7 @@ export function TeamSection() {
               portrait={<StaffAvatar person={selected.person} size={120} />}
               actions={
                 <>
-                  <RoundAction href={`mailto:${selected.person.email}`} icon={<EmailOutlined />} label="E-mail" ariaLabel={`Écrire à ${selected.person.name} (${selected.person.email})`} />
+                  <RoundAction href={`mailto:${selected.person.email}`} icon={<MailOutlineRounded />} label="E-mail" ariaLabel={`Écrire à ${selected.person.name} (${selected.person.email})`} />
                   {networks.map(({ key, icon }) => selected.person.socials[key] ? (
                     <RoundAction key={key} href={selected.person.socials[key]} external icon={icon} label={t(`networks.${key}`)} ariaLabel={t("social", { network: t(`networks.${key}`), name: selected.person.name })} />
                   ) : null)}

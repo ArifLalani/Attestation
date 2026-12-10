@@ -75,7 +75,7 @@ export function SourceIcon({ review, alt = "", size = 24 }: { review: Pick<Revie
 export function OpinionSystemIcon({ alt = "", size = 24 }: { alt?: string; size?: number }) {
   return (
     <Box sx={{ width: size, height: size, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, "& img": { maxWidth: size, maxHeight: size } }}>
-      <FigmaIcon name="source-os-certified" alt={alt} />
+      <FigmaIcon name="opinion-system" alt={alt} />
     </Box>
   );
 }

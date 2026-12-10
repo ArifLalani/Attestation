@@ -6,7 +6,7 @@ import Tab from "@mui/material/Tab";
 import Tabs from "@mui/material/Tabs";
 import Typography from "@mui/material/Typography";
 import StarRounded from "@mui/icons-material/StarRounded";
-import VerifiedRounded from "@mui/icons-material/VerifiedRounded";
+import { VerifiedSeal } from "../ui/VerifiedSeal";
 import Image from "next/image";
 import { LogoInitials } from "@/variants/finale/components/ui/LogoInitials";
 import { useCaseData } from "@/variants/finale/cases";
@@ -58,11 +58,12 @@ function OsLogo({ label, small = false, tabIndex }: { label: string; small?: boo
   );
 }
 
-/** « Réputation vérifiée » with the verified seal, in the brand green. */
+/** « Réputation vérifiée » in the brand green, with the shared seal. */
 function VerifiedBadge({ label }: { label: string }) {
   return (
     <Typography sx={{ display: "inline-flex", alignItems: "center", gap: 0.5, fontSize: { xs: 10.5, md: 12 }, fontWeight: 600, color: tokens.vertOs, letterSpacing: "0.6px", lineHeight: "normal", whiteSpace: "nowrap" }}>
-      <VerifiedRounded aria-hidden sx={{ fontSize: "1.45em" }} />
+      {/* Seal outline white on the dark header, its check green (shared rule with the app). */}
+      <VerifiedSeal aria-hidden sx={{ fontSize: "1.45em", color: tokens.blanc }} />
       {label}
     </Typography>
   );

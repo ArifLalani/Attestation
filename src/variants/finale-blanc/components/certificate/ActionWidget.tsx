@@ -15,7 +15,7 @@ import InfoOutlined from "@mui/icons-material/InfoOutlined";
 import LanguageOutlined from "@mui/icons-material/LanguageOutlined";
 import OpenInNewRounded from "@mui/icons-material/OpenInNewRounded";
 import RateReviewOutlined from "@mui/icons-material/RateReviewOutlined";
-import ScheduleOutlined from "@mui/icons-material/ScheduleOutlined";
+import AccessTimeRounded from "@mui/icons-material/AccessTimeRounded";
 import StorefrontOutlined from "@mui/icons-material/StorefrontOutlined";
 import { useTranslations } from "next-intl";
 import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
@@ -173,7 +173,7 @@ function FabMenu() {
             <MenuRow icon={<InfoOutlined />} label={t("learnTitle")} onClick={() => act(() => setLearnOpen(true))} />
             <MenuRow icon={<RateReviewOutlined />} label={ta("requestSurvey")} onClick={() => act(() => setPanel("reviewRequest"))} />
             {/* A group's page has no hours of its own (each agency shows its own). */}
-            {!useCase?.group && <MenuRow icon={<ScheduleOutlined />} label={t("hours")} detail={<OpenStatus hours={agency.hours} split />} onClick={() => act(() => setPanel("hours"))} />}
+            {!useCase?.group && <MenuRow icon={<AccessTimeRounded />} label={t("hours")} detail={<OpenStatus hours={agency.hours} split />} onClick={() => act(() => setPanel("hours"))} />}
             <MenuRow
               icon={<DirectionsOutlined />}
               label={tb("directions")}
