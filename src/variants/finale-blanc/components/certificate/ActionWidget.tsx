@@ -7,7 +7,7 @@ import Grow from "@mui/material/Grow";
 import Snackbar from "@mui/material/Snackbar";
 import AutoAwesome from "@mui/icons-material/AutoAwesome";
 import ChatBubbleOutlineRounded from "@mui/icons-material/ChatBubbleOutlineRounded";
-import ChevronRightRounded from "@mui/icons-material/ChevronRightRounded";
+import ChevronRight from "@mui/icons-material/ChevronRight";
 import MoreHorizRounded from "@mui/icons-material/MoreHorizRounded";
 import CloseRounded from "@mui/icons-material/CloseRounded";
 import DirectionsOutlined from "@mui/icons-material/DirectionsOutlined";
@@ -88,7 +88,7 @@ function MenuRow({ icon, label, detail, onClick, href, onLinkClick }: { icon: Re
         {detail && <Box component="span" sx={{ fontSize: 12.5, color: tokens.gris, "& [role=status]": { fontSize: 12.5, lineHeight: 1.3, color: tokens.gris } }}>{detail}</Box>}
       </Box>
       {/* 2026-12-09: a row that opens another site ends with the « new window » icon instead of the chevron. */}
-      {href ? <OpenInNewRounded aria-hidden sx={{ fontSize: 18, mr: "1px", color: tokens.gris }} /> : <ChevronRightRounded aria-hidden sx={{ fontSize: 20, color: tokens.gris }} />}
+      {href ? <OpenInNewRounded aria-hidden sx={{ fontSize: 18, mr: "1px", color: tokens.gris }} /> : <ChevronRight aria-hidden sx={{ fontSize: 20, color: tokens.gris }} />}
     </>
   );
   return href ? (

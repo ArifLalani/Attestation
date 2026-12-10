@@ -22,6 +22,9 @@ import { withCollaborator } from "@/lib/reviewFilters";
 import { DefinitionsSheet } from "./DefinitionsSheet";
 import { useCaseData, placeLabel } from "@/variants/finale-blanc/cases";
 import { SheetTitle } from "@/variants/finale-blanc/components/ui/ListToolbar";
+import { Chevron } from "@/variants/finale-blanc/components/ui/Chevron";
+import StarRounded from "@mui/icons-material/StarRounded";
+import StarBorderRounded from "@mui/icons-material/StarBorderRounded";
 
 const cardSx = {
   bgcolor: tokens.blanc,
@@ -348,7 +351,7 @@ export function ReputationCard({ agencyOpen, onOpenAgencies }: { agencyOpen: boo
                 <Laurel side="left" color={ink} height={96} />
                 <Box sx={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 1.5 }}>
                   <ScoreNumber value={summary.average!} color={ink} />
-                  <Rating value={summary.average} precision={0.1} readOnly aria-label={t("scoreAria", { score: formatScore(summary.average!) })} sx={{ fontSize: 24 }} />
+                  <Rating value={summary.average} precision={0.1} readOnly aria-label={t("scoreAria", { score: formatScore(summary.average!) })} icon={<StarRounded fontSize="inherit" />} emptyIcon={<StarBorderRounded fontSize="inherit" />} sx={{ fontSize: 24 }} />
                 </Box>
                 <Laurel side="right" color={ink} height={96} />
               </Box>
@@ -384,7 +387,7 @@ export function ReputationCard({ agencyOpen, onOpenAgencies }: { agencyOpen: boo
                       >
                         <Box sx={{ display: "flex", alignItems: "center", fontWeight: 600, lineHeight: "normal", whiteSpace: "nowrap" }}>
                           <Box component="span" sx={{ fontSize: 15, fontWeight: 700, color: tokens.bleuFonce }}>{stars}</Box>
-                          <Box component="span" sx={{ fontSize: 17, color: tokens.rating }}>★</Box>
+                          <StarRounded aria-hidden sx={{ fontSize: 16, color: tokens.rating, ml: "1px" }} />
                         </Box>
                         {/* 2026-12-03: the share is written in the bar (white at the end of the fill, or just after a short fill),
                             so each row is one line: the stars, the bar, the count. */}
@@ -409,7 +412,7 @@ export function ReputationCard({ agencyOpen, onOpenAgencies }: { agencyOpen: boo
                         <Typography className="bucket-count" component="span" sx={{ width: 52, flexShrink: 0, textAlign: "right", fontSize: 15, fontWeight: 700, lineHeight: 1.2, color: tokens.bleuFonce, whiteSpace: "nowrap" }}>
                           {formatCount(count)}
                         </Typography>
-                        <FigmaIcon name="chevron-right" />
+                        <Chevron color={tokens.gris} />
                       </ButtonBase>
                     </li>
                   );

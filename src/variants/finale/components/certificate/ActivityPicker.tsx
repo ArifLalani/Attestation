@@ -3,7 +3,7 @@
 import Box from "@mui/material/Box";
 import ButtonBase from "@mui/material/ButtonBase";
 import Typography from "@mui/material/Typography";
-import Check from "@mui/icons-material/Check";
+import CheckRounded from "@mui/icons-material/CheckRounded";
 import WorkOutlineRounded from "@mui/icons-material/WorkOutlineRounded";
 import { useMemo } from "react";
 import { useTranslations } from "next-intl";
@@ -21,7 +21,7 @@ export function ActivityAvatar({ size = 40, muted = false, checked = false }: { 
   if (checked) {
     return (
       <Box aria-hidden sx={{ width: size, height: size, borderRadius: "50%", flexShrink: 0, display: "grid", placeItems: "center", bgcolor: tokens.bleuFonce, color: tokens.blanc }}>
-        <Check sx={{ fontSize: size * 0.5 }} />
+        <CheckRounded sx={{ fontSize: size * 0.5 }} />
       </Box>
     );
   }

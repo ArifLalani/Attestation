@@ -2,7 +2,7 @@
 
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
-import Verified from "@mui/icons-material/Verified";
+import VerifiedRounded from "@mui/icons-material/VerifiedRounded";
 import RateReviewOutlined from "@mui/icons-material/RateReviewOutlined";
 import Image from "next/image";
 import { useCertificate } from "@/components/certificate/CertificateContext";
@@ -34,7 +34,7 @@ export function NoReviewsCard() {
         <Box component="ul" sx={{ listStyle: "none", m: 0, p: 0, display: "flex", flexDirection: "column", gap: 1 }}>
           {guarantees.map((text) => (
             <Box component="li" key={text} sx={{ display: "flex", gap: 1, alignItems: "flex-start", fontSize: 14, lineHeight: 1.45, color: tokens.bleuFonce }}>
-              <Verified sx={{ fontSize: 20, color: tokens.vertOs, flexShrink: 0 }} />
+              <VerifiedRounded sx={{ fontSize: 20, color: tokens.vertOs, flexShrink: 0 }} />
               {text}
             </Box>
           ))}

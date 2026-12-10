@@ -14,9 +14,9 @@ import { formatCount } from "@/lib/format";
 import { tokens } from "@/theme/theme";
 import { useCertificate } from "@/components/certificate/CertificateContext";
 import { useCaseData } from "@/variants/finale-blanc/cases";
-import { FigmaIcon } from "@/variants/finale-blanc/components/ui/FigmaIcon";
 import { CheckAvatar } from "@/variants/finale-blanc/components/ui/StaffAvatar";
 import { ResponsiveSheet } from "@/variants/finale-blanc/components/ui/ResponsiveSheet";
+import SearchRounded from "@mui/icons-material/SearchRounded";
 
 /** An agency's round tile: its storefront; a shop for the whole group; a network icon for the network's other agencies. */
 export function AgencyAvatar({ agency, network = false, size = 40 }: { agency?: Agency; network?: boolean; size?: number }) {
@@ -76,7 +76,7 @@ export function useAgencyChooser({ selectedId, onChoose }: { selectedId?: string
   const header = (
     <Box sx={{ px: 2, pt: 2, pb: 1.5, borderBottom: `1px solid ${tokens.grisMoyen1}`, flexShrink: 0 }}>
       <Box sx={{ display: "flex", alignItems: "center", gap: 1, px: 2, height: 48, borderRadius: "8px", bgcolor: tokens.grisClair1, border: `1px solid ${tokens.grisMoyen1}`, "&:focus-within": { ...tokens.fieldFocus, bgcolor: tokens.blanc } }}>
-        <FigmaIcon name="search" />
+        <SearchRounded aria-hidden sx={{ fontSize: 20, color: tokens.gris, flexShrink: 0 }} />
         <InputBase
           type="search"
           value={query}

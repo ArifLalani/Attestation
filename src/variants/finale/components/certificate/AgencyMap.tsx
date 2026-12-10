@@ -12,7 +12,7 @@ import type { Agency } from "@/data/types";
 import { formatScore } from "@/lib/format";
 import { usePrefersReducedMotion } from "@/lib/hooks";
 import { tokens } from "@/theme/theme";
-import { FigmaIcon } from "@/variants/finale/components/ui/FigmaIcon";
+import StarRounded from "@mui/icons-material/StarRounded";
 import "maplibre-gl/dist/maplibre-gl.css";
 
 // MapLibre 6 ships a separate ES-module worker; Next emits this URL as a hashed asset.
@@ -186,7 +186,7 @@ export default function AgencyMap({ agencies, selectedId, onSelect, scores, lett
               {score !== null && score !== undefined && (
                 <>
                   {formatScore(score)}
-                  <FigmaIcon name="star-small" />
+                  <StarRounded aria-hidden sx={{ fontSize: 16, color: tokens.rating, display: "block" }} />
                 </>
               )}
             </ButtonBase>

@@ -20,7 +20,7 @@ import { FigmaIcon } from "@/variants/finale/components/ui/FigmaIcon";
 import { LearnMoreContent } from "./LearnMoreSheet";
 import { AgencyAvatar } from "./AgencyChooser";
 import { StaffAvatar } from "@/variants/finale/components/ui/StaffAvatar";
-import WorkOutlineOutlined from "@mui/icons-material/WorkOutlineOutlined";
+import WorkOutlineRounded from "@mui/icons-material/WorkOutlineRounded";
 import TrendingUpRounded from "@mui/icons-material/TrendingUpRounded";
 import BarChartRounded from "@mui/icons-material/BarChartRounded";
 import TagRounded from "@mui/icons-material/TagRounded";
@@ -87,7 +87,7 @@ function useReviewValue(review: Review | undefined, key: DefinitionKey): { value
       if (!survey) return null;
       return { value: td(`questionnaireTypes.${survey.questionnaire}`), note: t(`questionnaire.${survey.questionnaire}`), icon: <SourceIcon review={review} size={16} /> };
     case "activity":
-      return review.source === "os_certified" ? { value: activity, icon: <WorkOutlineOutlined sx={{ fontSize: 16 }} /> } : null;
+      return review.source === "os_certified" ? { value: activity, icon: <WorkOutlineRounded sx={{ fontSize: 16 }} /> } : null;
     case "levels":
       return survey ? { value: "", icon: <TrendingUpRounded sx={{ fontSize: 16 }} />, rows: [{ label: td("levels.recommendationLabel"), value: `${survey.recommendation} %` }, { label: td("levels.satisfactionLabel"), value: `${survey.satisfaction} %` }] } : null;
     case "breakdown":

@@ -28,6 +28,8 @@ import { applyFilters, emptyFilters, type Period, type ReviewFilters, withCollab
 import type { StarBucket } from "@/lib/scoring";
 import { tokens } from "@/theme/theme";
 import { Chevron } from "@/variants/finale-blanc/components/ui/Chevron";
+import CloseRounded from "@mui/icons-material/CloseRounded";
+import ExpandMore from "@mui/icons-material/ExpandMore";
 
 /** Width of the desktop side sheet. */
 const SIDE_SHEET_WIDTH = 440;
@@ -193,7 +195,7 @@ export function FiltersSheet() {
         </ButtonBase>
         {!stacked && (
           <IconButton onClick={cancel} aria-label={t("close")} sx={{ p: 1.5, m: -1, ...focusSx }}>
-            <FigmaIcon name="close" />
+            <CloseRounded sx={{ color: tokens.bleuFonce }} />
           </IconButton>
         )}
       </Box>
@@ -247,7 +249,7 @@ export function FiltersSheet() {
               <Typography component="span" sx={{ flex: 1, fontSize: 14, fontWeight: 500, lineHeight: "normal", color: tokens.texteDoux }}>
                 {person ? person.name : `${t("wholeTeam")} (${teamCount})`}
               </Typography>
-              <FigmaIcon name={person ? "arrows-clockwise" : "expand-more"} />
+              {person ? <FigmaIcon name="arrows-clockwise" /> : <ExpandMore aria-hidden sx={{ fontSize: 20, color: tokens.bleuFonce, flexShrink: 0 }} />}
             </ButtonBase>
           </Group>
           </>)}

@@ -7,7 +7,7 @@ import IconButton from "@mui/material/IconButton";
 import Typography from "@mui/material/Typography";
 import ChevronLeft from "@mui/icons-material/ChevronLeft";
 import ChevronRight from "@mui/icons-material/ChevronRight";
-import Close from "@mui/icons-material/Close";
+import CloseRounded from "@mui/icons-material/CloseRounded";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
@@ -54,7 +54,7 @@ function PhotoGallery({ agency, index, onIndex, onClose }: { agency: Agency; ind
           </Typography>
         </Box>
         <IconButton onClick={onClose} aria-label={t("close")} sx={{ color: tokens.blanc }}>
-          <Close />
+          <CloseRounded />
         </IconButton>
       </Box>
       <Box sx={{ position: "relative", height: { xs: "60vh", md: "72vh" }, borderRadius: tokens.radius.ui, overflow: "hidden", bgcolor: "rgba(255, 255, 255, 0.04)" }}>

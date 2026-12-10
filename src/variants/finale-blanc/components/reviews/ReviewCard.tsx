@@ -8,7 +8,7 @@ import Collapse from "@mui/material/Collapse";
 import useMediaQuery from "@mui/material/useMediaQuery";
 import ExpandMore from "@mui/icons-material/ExpandMore";
 import FlagOutlined from "@mui/icons-material/FlagOutlined";
-import Star from "@mui/icons-material/Star";
+import StarRounded from "@mui/icons-material/StarRounded";
 import ThumbUp from "@mui/icons-material/ThumbUp";
 import ThumbUpOutlined from "@mui/icons-material/ThumbUpOutlined";
 import Image from "next/image";
@@ -172,8 +172,8 @@ function RatingLine({ review }: { review: Review }) {
         precision={0.1}
         readOnly
         aria-label={t("ratingAria", { score: formatScore(review.rating) })}
-        icon={<Star fontSize="inherit" />}
-        emptyIcon={<Star fontSize="inherit" />}
+        icon={<StarRounded fontSize="inherit" />}
+        emptyIcon={<StarRounded fontSize="inherit" />}
         sx={{ fontSize: 20, "& .MuiRating-iconFilled": { color: tokens.rating }, "& .MuiRating-iconEmpty": { color: "#c3d5ea" } }}
       />
       <Typography component="span" sx={{ fontSize: 15, fontWeight: 700, color: tokens.bleuFonce, fontVariantNumeric: "tabular-nums" }}>{formatScore(review.rating)}</Typography>

@@ -8,6 +8,7 @@ import { tokens } from "@/theme/theme";
 import { FigmaIcon } from "./FigmaIcon";
 import { StaffAvatar, TeamAvatar } from "./StaffAvatar";
 import { Chevron } from "@/variants/finale/components/ui/Chevron";
+import ExpandMore from "@mui/icons-material/ExpandMore";
 
 /**
  * The dropdown field of the page (Réputation's "Données affichées pour", Déposer un avis's conseiller and pays):
@@ -106,7 +107,7 @@ export function PickerField({
           {value}
         </Typography>
       </Box>
-      {opensSide ? <Chevron /> : <FigmaIcon name={person ? "arrows-clockwise" : "expand-more"} alt={person ? changeLabel : ""} />}
+      {opensSide ? <Chevron /> : person ? <FigmaIcon name="arrows-clockwise" alt={changeLabel} /> : <ExpandMore aria-hidden sx={{ fontSize: 20, color: tokens.bleuFonce, flexShrink: 0 }} />}
     </ButtonBase>
   );
 }

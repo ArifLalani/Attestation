@@ -5,7 +5,7 @@ import ButtonBase from "@mui/material/ButtonBase";
 import Rating from "@mui/material/Rating";
 import Typography from "@mui/material/Typography";
 import StarRounded from "@mui/icons-material/StarRounded";
-import ChevronRightRounded from "@mui/icons-material/ChevronRightRounded";
+import ChevronRight from "@mui/icons-material/ChevronRight";
 import { FigmaIcon } from "@/variants/finale/components/ui/FigmaIcon";
 import type { ReactNode } from "react";
 import { formatCount, formatScore } from "@/lib/format";
@@ -137,7 +137,7 @@ export function ReviewsHead({ title, count, href, onClick }: { title: string; co
           }}
         >
           Voir tous les avis ({formatCount(count)})
-          <ChevronRightRounded aria-hidden />
+          <ChevronRight aria-hidden />
         </ButtonBase>
       )}
     </Box>

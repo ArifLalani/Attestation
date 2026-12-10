@@ -1,8 +1,9 @@
 import ButtonBase from "@mui/material/ButtonBase";
 import Box from "@mui/material/Box";
-import Check from "@mui/icons-material/Check";
+import CheckRounded from "@mui/icons-material/CheckRounded";
 import { tokens } from "@/theme/theme";
 import { FigmaIcon } from "./FigmaIcon";
+import StarRounded from "@mui/icons-material/StarRounded";
 
 /**
  * A choice in the filters and the quick filters: white with a thin border, light blue with a check after the label once chosen
@@ -50,7 +51,7 @@ export function ChoiceChip({
     >
       {icon}
       <Box component="span">{children}</Box>
-      {selected && <Check sx={{ fontSize: 18, mr: -0.25 }} />}
+      {selected && <CheckRounded sx={{ fontSize: 18, mr: -0.25 }} />}
     </ButtonBase>
   );
 }
@@ -103,9 +104,7 @@ export function StarLabel({ prefix }: { prefix: string }) {
   return (
     <>
       {prefix}
-      <Box component="span" sx={{ color: tokens.rating }}>
-        ★
-      </Box>
+      <StarRounded aria-hidden sx={{ fontSize: "1.1em", color: tokens.rating, verticalAlign: "-0.17em", ml: "1px" }} />
     </>
   );
 }

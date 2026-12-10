@@ -7,7 +7,7 @@ import Menu from "@mui/material/Menu";
 import MenuItem from "@mui/material/MenuItem";
 import Typography from "@mui/material/Typography";
 import useMediaQuery from "@mui/material/useMediaQuery";
-import Check from "@mui/icons-material/Check";
+import CheckRounded from "@mui/icons-material/CheckRounded";
 import { useTranslations } from "next-intl";
 import { Fragment, useId } from "react";
 import { ChoiceChip } from "@/variants/finale/components/ui/FilterChip";
@@ -78,7 +78,7 @@ function SortMenu<T extends string>({ open, onClose, groups, value, onPick, anch
                 }}
               >
                 {option.label}
-                <Check aria-hidden sx={{ fontSize: 18, color: tokens.bleuFonce, visibility: selected ? "visible" : "hidden" }} />
+                <CheckRounded aria-hidden sx={{ fontSize: 18, color: tokens.bleuFonce, visibility: selected ? "visible" : "hidden" }} />
               </MenuItem>
             );
           })}

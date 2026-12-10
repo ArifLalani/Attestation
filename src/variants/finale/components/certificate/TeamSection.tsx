@@ -5,7 +5,7 @@ import ButtonBase from "@mui/material/ButtonBase";
 import IconButton from "@mui/material/IconButton";
 import Typography from "@mui/material/Typography";
 import Link from "@mui/material/Link";
-import WorkOutlineOutlined from "@mui/icons-material/WorkOutlineOutlined";
+import WorkOutlineRounded from "@mui/icons-material/WorkOutlineRounded";
 import StarRounded from "@mui/icons-material/StarRounded";
 import EmailOutlined from "@mui/icons-material/EmailOutlined";
 import Facebook from "@mui/icons-material/Facebook";
@@ -337,7 +337,7 @@ export function TeamSection() {
             >
               <ProfileName>{selected.person.name}</ProfileName>
               <ProfileLines centered>
-                <InfoLine icon={<WorkOutlineOutlined />}>{selected.person.role} · {tv("agency")} {agency.city}</InfoLine>
+                <InfoLine icon={<WorkOutlineRounded />}>{selected.person.role} · {tv("agency")} {agency.city}</InfoLine>
                 {isPublic(scores[0].count, agency.publicThreshold) ? (
                   <RatingSummary global={scores[0]} controle={scores[1]} />
                 ) : (

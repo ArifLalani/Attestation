@@ -13,7 +13,7 @@ import PlaceOutlined from "@mui/icons-material/PlaceOutlined";
 import ChevronRight from "@mui/icons-material/ChevronRight";
 import OpenInNewRounded from "@mui/icons-material/OpenInNewRounded";
 import StarRounded from "@mui/icons-material/StarRounded";
-import Verified from "@mui/icons-material/Verified";
+import VerifiedRounded from "@mui/icons-material/VerifiedRounded";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -399,7 +399,7 @@ export function BusinessCard() {
                   sx={{ fontSize: { xs: 20, md: 22 }, "& .MuiRating-iconEmpty": { color: "#8ea6ba", opacity: 0.6 } }} />
               </Box>
               <Typography sx={{ display: "flex", alignItems: "center", gap: 0.5, mt: { xs: 1.5, md: 2 }, fontSize: { xs: 12.5, md: 13.5 }, letterSpacing: "-0.005em", lineHeight: 1.35, color: "#456379" }}>
-                <Verified sx={{ fontSize: 16, color: tokens.vertOs, flexShrink: 0 }} />
+                <VerifiedRounded sx={{ fontSize: 16, color: tokens.vertOs, flexShrink: 0 }} />
                 {/* One line from 430 px; narrower phones wrap before the date, never inside it. */}
                 <Box component="span">Membre Opinion System depuis <Box component="span" sx={{ whiteSpace: "nowrap" }}>{agency.memberSince}</Box></Box>
               </Typography>
@@ -487,7 +487,7 @@ export function BusinessCard() {
             backdropFilter: "blur(14px)", WebkitBackdropFilter: "blur(14px)",
             boxShadow: "0 24px 50px -20px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.4)",
           }}>
-            <Rating value={5} readOnly aria-hidden sx={{ fontSize: { xs: 15, md: 22 }, "& .MuiRating-iconFilled": { color: tokens.rating } }} />
+            <Rating value={5} readOnly aria-hidden icon={<StarRounded fontSize="inherit" />} sx={{ fontSize: { xs: 15, md: 22 }, "& .MuiRating-iconFilled": { color: tokens.rating } }} />
             <Box component="blockquote" sx={{ m: 0, mt: { xs: 0.5, md: 1 }, fontSize: { xs: 14, md: 24 }, fontWeight: 600, lineHeight: 1.32, letterSpacing: "-0.02em", display: "-webkit-box", WebkitLineClamp: { xs: 3, md: 5 }, WebkitBoxOrient: "vertical", overflow: "hidden" }}>
               « {quote.comment} »
             </Box>
@@ -497,7 +497,7 @@ export function BusinessCard() {
             <Box sx={{ minWidth: 0 }}>
               <Typography sx={{ fontSize: { xs: 12, md: 15 }, fontWeight: 600, lineHeight: 1.3 }}>{quoteAuthor}</Typography>
               <Typography sx={{ display: "flex", alignItems: "center", gap: 0.5, fontSize: { xs: 10.5, md: 12.5 }, lineHeight: 1.3, color: "rgba(255,255,255,0.88)" }}>
-                <Verified sx={{ fontSize: { xs: 13, md: 15 }, color: "#7ee0c9" }} />
+                <VerifiedRounded sx={{ fontSize: { xs: 13, md: 15 }, color: "#7ee0c9" }} />
                 {th("quoteDetails", { product: "productLabel" in quote ? quote.productLabel : categoryLabel(quote.category), date: relativeDate(quote.daysAgo) })}
               </Typography>
             </Box>
@@ -513,7 +513,7 @@ export function BusinessCard() {
             boxShadow: "0 24px 50px -20px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.4)",
           }}>
             <Typography sx={{ display: "flex", alignItems: "center", gap: 0.75, fontSize: { xs: 12.5, md: 14 }, fontWeight: 500, lineHeight: 1.3 }}>
-              <Verified sx={{ fontSize: { xs: 16, md: 18 }, color: "#7ee0c9" }} />
+              <VerifiedRounded sx={{ fontSize: { xs: 16, md: 18 }, color: "#7ee0c9" }} />
               {sector.kicker}
             </Typography>
             <Typography sx={{ mt: { xs: 1, md: 1.5 }, fontSize: { xs: 22, md: 34 }, fontWeight: 700, lineHeight: 1.18, letterSpacing: "-0.02em", textWrap: "balance" }}>{sector.tagline}</Typography>
@@ -522,7 +522,7 @@ export function BusinessCard() {
       ) : (
       <Box sx={{ gridArea: "caption", containerType: "inline-size", alignSelf: "end", minHeight: { xs: 170, sm: 220, md: 0 }, display: "flex", flexDirection: "column", justifyContent: "flex-end", px: { xs: 1, md: 0 }, pr: { md: "64px" }, pb: { xs: 2, md: 0 }, color: tokens.blanc, textShadow: "0 1px 12px rgba(4,27,68,0.45)" }}>
         <Typography sx={{ display: "flex", alignItems: "center", gap: 0.75, mb: 0.75, fontSize: 13, lineHeight: "normal" }}>
-          <Verified sx={{ fontSize: 18, color: tokens.vertOs }} />
+          <VerifiedRounded sx={{ fontSize: 18, color: tokens.vertOs }} />
           {sector.kicker}
         </Typography>
         {/* Always one line: the size follows the width of the photo (up to 20 px on phones, 26 px on desktop). Desktop keeps clear of the curved corner. */}

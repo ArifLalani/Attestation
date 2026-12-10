@@ -14,7 +14,6 @@ import Tooltip from "@mui/material/Tooltip";
 import Typography from "@mui/material/Typography";
 import useMediaQuery from "@mui/material/useMediaQuery";
 import AccessTimeRounded from "@mui/icons-material/AccessTimeRounded";
-import Check from "@mui/icons-material/Check";
 import CheckCircleRounded from "@mui/icons-material/CheckCircleRounded";
 import CheckRounded from "@mui/icons-material/CheckRounded";
 import DescriptionOutlined from "@mui/icons-material/DescriptionOutlined";
@@ -97,7 +96,7 @@ function OptionList<T extends string>({ options, value, onChoose, label }: { opt
                 {option.label}
                 {option.hint && <Box component="span" sx={{ ml: 1, fontSize: 14, fontWeight: 400, color: tokens.gris }}>{option.hint}</Box>}
               </Typography>
-              {selected && <Check sx={{ color: tokens.bleuFonce }} />}
+              {selected && <CheckRounded sx={{ color: tokens.bleuFonce }} />}
             </ButtonBase>
           </li>
         );

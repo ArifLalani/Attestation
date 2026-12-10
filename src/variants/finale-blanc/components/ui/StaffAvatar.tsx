@@ -1,6 +1,6 @@
 import Avatar from "@mui/material/Avatar";
 import Group from "@mui/icons-material/Group";
-import Check from "@mui/icons-material/Check";
+import CheckRounded from "@mui/icons-material/CheckRounded";
 import Image from "next/image";
 import type { Collaborator } from "@/data/types";
 import { tokens } from "@/theme/theme";
@@ -48,7 +48,7 @@ export function StaffAvatar({ person, size = 32 }: { person: Pick<Collaborator, 
 export function CheckAvatar({ size = 40 }: { size?: number }) {
   return (
     <Avatar aria-hidden sx={{ width: size, height: size, bgcolor: tokens.bleuFonce, color: tokens.blanc, flexShrink: 0 }}>
-      <Check sx={{ fontSize: size * 0.5 }} />
+      <CheckRounded sx={{ fontSize: size * 0.5 }} />
     </Avatar>
   );
 }

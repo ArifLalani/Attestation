@@ -21,6 +21,7 @@ import { OneLineTitle } from "@/variants/finale-blanc/components/ui/ListToolbar"
 import { AgencyFiche } from "./AgencyFiche";
 import { HoursSheet } from "./HoursSheet";
 import { GroupAgencies } from "./GroupAgencies";
+import StarRounded from "@mui/icons-material/StarRounded";
 
 /** Pins carry a letter for the first five agencies only (A to E). */
 const LETTERS = 5;
@@ -123,7 +124,7 @@ function LocationAgencies() {
                 {isPublic(globalSummary.count, selected.publicThreshold) && globalSummary.average !== null && (
                   <Box component="span" sx={{ display: "inline-flex", alignItems: "center", gap: 0.25, fontWeight: 600 }}>
                     {formatScore(globalSummary.average)}
-                    <FigmaIcon name="star-small" />
+                    <StarRounded aria-hidden sx={{ fontSize: 16, color: tokens.rating, display: "block" }} />
                   </Box>
                 )}
                 {/* Another agency (2026-12-02): « Voir sa page », its reviews are on its own page. */}

@@ -4,7 +4,7 @@ import AutoAwesome from "@mui/icons-material/AutoAwesome";
 import ArrowUpwardRounded from "@mui/icons-material/ArrowUpwardRounded";
 import PhoneOutlined from "@mui/icons-material/PhoneOutlined";
 import RefreshRounded from "@mui/icons-material/RefreshRounded";
-import Star from "@mui/icons-material/Star";
+import StarRounded from "@mui/icons-material/StarRounded";
 import Box from "@mui/material/Box";
 import ButtonBase from "@mui/material/ButtonBase";
 import IconButton from "@mui/material/IconButton";
@@ -561,8 +561,8 @@ function AnswerView({ answer, onAction }: { answer: Answer; onAction: (action: A
                     value={review.rating}
                     precision={0.1}
                     readOnly
-                    icon={<Star fontSize="inherit" />}
-                    emptyIcon={<Star fontSize="inherit" />}
+                    icon={<StarRounded fontSize="inherit" />}
+                    emptyIcon={<StarRounded fontSize="inherit" />}
                     sx={{ fontSize: 15, "& .MuiRating-iconFilled": { color: tokens.rating }, "& .MuiRating-iconEmpty": { color: "#c3d5ea" } }}
                   />
                   <Typography sx={{ fontSize: 13, fontWeight: 700, color: tokens.bleuFonce }}>{formatScore(review.rating)}</Typography>

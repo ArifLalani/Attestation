@@ -11,8 +11,8 @@ import Typography from "@mui/material/Typography";
 import useMediaQuery from "@mui/material/useMediaQuery";
 import { useEffect, useId, useRef } from "react";
 import { tokens } from "@/theme/theme";
-import { FigmaIcon } from "./FigmaIcon";
 import { useSheetStack } from "./sheetStack";
+import CloseRounded from "@mui/icons-material/CloseRounded";
 
 interface ResponsiveSheetProps {
   open: boolean;
@@ -119,7 +119,7 @@ export function ResponsiveSheet({ open, onClose, title, closeLabel, actions, hea
         {actions}
         {showClose && (
           <IconButton onClick={close} aria-label={closeLabel} sx={{ p: 1.5, m: -1.5, ml: 0 }}>
-            <FigmaIcon name="close" />
+            <CloseRounded sx={{ color: tokens.bleuFonce }} />
           </IconButton>
         )}
       </Box>

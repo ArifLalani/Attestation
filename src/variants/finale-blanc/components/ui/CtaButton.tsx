@@ -48,7 +48,7 @@ export function CtaButton({
       {iconName && (
         // Figma "Masked Icon": a 16 × 20 slot holding a 20 × 20 icon.
         <span style={{ width: 16, height: 20, display: "inline-flex", alignItems: "center", justifyContent: "center", overflow: "visible", transform: iconUp ? "rotate(180deg)" : undefined }}>
-          {external ? <OpenInNewRounded aria-hidden sx={{ fontSize: 17 }} /> : iconName === "icon-right-arrow" ? <Chevron /> : <FigmaIcon name={iconName} size={16} />}
+          {external ? <OpenInNewRounded aria-hidden sx={{ fontSize: 17 }} /> : iconName === "icon-right-arrow" || iconName === "icon-right-disabled" ? <Chevron color={disabled ? tokens.gris : undefined} /> : <FigmaIcon name={iconName} size={16} />}
         </span>
       )}
     </Button>
