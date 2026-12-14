@@ -62,8 +62,8 @@ function OsLogo({ label, small = false, tabIndex }: { label: string; small?: boo
 function VerifiedBadge({ label }: { label: string }) {
   return (
     <Typography sx={{ display: "inline-flex", alignItems: "center", gap: 0.5, fontSize: { xs: 10.5, md: 12 }, fontWeight: 600, color: tokens.vertOs, letterSpacing: "0.6px", lineHeight: "normal", whiteSpace: "nowrap" }}>
-      {/* Seal outline white on the dark header, its check green (shared rule with the app). */}
-      <VerifiedSeal aria-hidden sx={{ fontSize: "1.45em", color: tokens.blanc }} />
+      {/* 2026-12-14: the whole seal in the badge’s green, like its text (the user’s call; elsewhere the outline follows the text colour). */}
+      <VerifiedSeal aria-hidden sx={{ fontSize: "1.45em", color: tokens.vertOs }} />
       {label}
     </Typography>
   );
