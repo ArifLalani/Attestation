@@ -158,9 +158,9 @@ export function AiSummaryCard() {
   const { prompt, count } = useAiPrompt();
   const toast = useCopiedToast();
   const lead = count
-    ? `Votre assistant s’ouvre avec une demande prête et vous fait la synthèse des ${count.toLocaleString("fr-FR")} avis.`
+    ? "Votre assistant s’ouvre avec une demande prête et vous fait la synthèse des avis."
     : "Votre assistant s’ouvre avec une demande prête et vous fait la synthèse de cette page.";
-  const short = count ? `La synthèse des ${count.toLocaleString("fr-FR")} avis en quelques secondes` : "La synthèse de cette page en quelques secondes";
+  const short = count ? "La synthèse des avis en quelques secondes" : "La synthèse de cette page en quelques secondes";
 
   return (
     <Box
@@ -249,7 +249,7 @@ export function AiSummaryCard() {
           {sparkleTile(40, 22)}
           <Box component="span" sx={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column" }}>
             <Box component="span" sx={{ fontSize: 18, fontWeight: 700, lineHeight: 1.25 }}>Résumer avec votre IA</Box>
-            <Box component="span" sx={{ mt: "2px", fontSize: 13, lineHeight: 1.4, color: muted }}>{short}</Box>
+            <Box component="span" sx={{ mt: "2px", fontSize: 13, lineHeight: 1.4, color: muted, textWrap: "balance" }}>{short}</Box>
           </Box>
         </Box>
         <Box component="span" aria-hidden sx={{ display: "grid", gridTemplateColumns: "repeat(4, minmax(0, 1fr))", gap: 1 }}>
