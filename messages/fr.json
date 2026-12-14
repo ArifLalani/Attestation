@@ -292,7 +292,8 @@
     "leaveReview": "Déposer un avis",
     "signup": "Inscrire mon entreprise",
     "requestSurvey": "Recevoir un questionnaire",
-    "askAi": "Demander à l'IA"
+    "askAi": "Demander à l'IA",
+    "summariseAi": "Résumer avec votre IA"
   },
   "Footer": {
     "home": "Accueil Opinion System",

@@ -100,7 +100,7 @@ function MenuRow({ icon, label, detail, onClick, href, onLinkClick }: { icon: Re
 
 /**
  * 2026-12-03 (option B): the floating button. A plain round navy button with « ••• », bottom right, from the first scroll.
- * It opens a menu card above it with the page's main actions, all alike (2026-12-09 order): Demander à l'IA, Comprendre les avis,
+ * It opens a menu card above it with the page's main actions, all alike (2026-12-09 order): Résumer avec votre IA (2026-12-14), Comprendre les avis,
  * Recevoir un questionnaire, Horaires (with the open status), Itinéraire, Site web, Inscrire mon entreprise, Partager and
  * Contacter l'entreprise (no longer a yellow button). The same on phones
  * (the card across the width) and desktop (340 px on the right). A dim layer behind; a tap outside, Échap or scrolling closes it.
@@ -169,7 +169,7 @@ function FabMenu() {
           >
             {/* 2026-12-09 (the user's order): IA, Comprendre les avis, [Recevoir un questionnaire], Horaires, Itinéraire,
                 [Site web], Inscrire mon entreprise, Partager, Contacter. Every row alike: Contacter is no longer a yellow button. */}
-            <MenuRow icon={<AutoAwesome sx={{ color: tokens.vertOs }} />} label={ta("askAi")} onClick={() => act(() => setPanel("assistant"))} />
+            <MenuRow icon={<AutoAwesome sx={{ color: tokens.vertOs }} />} label={ta("summariseAi")} onClick={() => act(() => setPanel("assistant"))} />
             <MenuRow icon={<InfoOutlined />} label={t("learnTitle")} onClick={() => act(() => setLearnOpen(true))} />
             <MenuRow icon={<RateReviewOutlined />} label={ta("requestSurvey")} onClick={() => act(() => setPanel("reviewRequest"))} />
             {/* A group's page has no hours of its own (each agency shows its own). */}

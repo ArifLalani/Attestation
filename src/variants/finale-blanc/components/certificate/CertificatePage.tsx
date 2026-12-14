@@ -116,7 +116,7 @@ export function CertificatePage({ agencyId, caseSlug }: { agencyId: string; case
     <CertificateProvider agency={agency} goToSection={goToSection} dataset={useCase?.dataset} initialSort="recent">
       <DemoShortcuts />
       <OpenFromLink />
-      {/* Assistant IA (2026-12-09): opened from « Demander à l’IA » in Les avis, in the no-reviews card and from the floating button. */}
+      {/* « Résumer avec votre IA » (2026-12-14, V1: the visitor’s own AI, no AI of ours): opened from Les avis, the no-reviews card and the floating button. */}
       <AssistantSheet />
       <AppHeader active={active as SectionId} onSelect={goToSection} />
       {/* The hero: a band across the whole width (2026-12-03), the storefront photo edge to edge. Under it (2026-12-04),

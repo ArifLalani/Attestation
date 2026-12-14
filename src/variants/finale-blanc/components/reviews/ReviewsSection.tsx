@@ -199,7 +199,7 @@ export function ReviewsSection() {
     <Box component="section" ref={sectionRef} aria-labelledby="reviews-heading" sx={{ ...cardSx, display: "flex", flexDirection: "column" }}>
       {/* One white Avis card: the title; the search line, sticky; the suggested filters; the count with the active filters; the reviews. */}
       <Box sx={{ px: { xs: 1.5, md: 3 }, pt: { xs: 1.5, md: 3 } }}>
-        {/* Title, and on desktop « Demander à l’IA » on its right (2026-12-09; phones and tablets: at the foot). */}
+        {/* Title, and on desktop « Résumer avec votre IA » on its right (2026-12-09; phones and tablets: at the foot). */}
         <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 2, minHeight: { md: 45 } }}>
           <Typography id="reviews-heading" component="h2" sx={{ fontSize: 16, fontWeight: 700, color: tokens.vertOs, letterSpacing: "0.8px", textTransform: "uppercase", lineHeight: "normal" }}>
             {t("eyebrow")}
@@ -269,7 +269,7 @@ export function ReviewsSection() {
         )}
 
         {/* Every button at the foot (2026-12-02): side by side on the right from tablets, one under the other on phones.
-            2026-12-09: phones and tablets start with « Demander à l’IA »; « Déposer un avis » is here on desktop too (2026-12-09: without « Demander à »). */}
+            2026-12-09: phones and tablets start with « Résumer avec votre IA »; « Déposer un avis » is here on desktop too (2026-12-09: without « Demander à »). */}
         <Box sx={{ display: "flex", flexDirection: { xs: "column", sm: "row" }, justifyContent: "flex-end", gap: { xs: 1, sm: 1.5 }, mt: 0.5 }}>
           <AskAiButton sx={{ display: { md: "none" }, width: { xs: "100%", sm: "auto" } }} />
           {list.length > PAGE_SIZE && (
