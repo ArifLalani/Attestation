@@ -4,6 +4,8 @@ import Box from "@mui/material/Box";
 import ButtonBase from "@mui/material/ButtonBase";
 import Checkbox from "@mui/material/Checkbox";
 import FormHelperText from "@mui/material/FormHelperText";
+import IconButton from "@mui/material/IconButton";
+import InputAdornment from "@mui/material/InputAdornment";
 import Link from "@mui/material/Link";
 import OpenInNewRounded from "@mui/icons-material/OpenInNewRounded";
 import MenuItem from "@mui/material/MenuItem";
@@ -11,6 +13,8 @@ import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
 import useMediaQuery from "@mui/material/useMediaQuery";
 import AccessTimeRounded from "@mui/icons-material/AccessTimeRounded";
+import AddRounded from "@mui/icons-material/AddRounded";
+import CloseRounded from "@mui/icons-material/CloseRounded";
 import CheckCircleRounded from "@mui/icons-material/CheckCircleRounded";
 import CheckRounded from "@mui/icons-material/CheckRounded";
 import DescriptionOutlined from "@mui/icons-material/DescriptionOutlined";
@@ -31,7 +35,7 @@ import { CountryFlag } from "@/variants/finale/components/ui/CountryFlag";
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const DESCRIPTION_MAX = 80;
 
-/** Countries offered in Pays (the dialling codes were for the phone field, removed 2026-12-14). */
+/** Countries offered in Pays, with the dialling code shown in the optional mobile field. */
 const countries = [
   { code: "FR", name: "France", dial: "+33" },
   { code: "BE", name: "Belgique", dial: "+32" },
@@ -60,6 +64,8 @@ const emptyForm = {
   /** 2026-12-14: the activity’s catégorie, chosen right after it. */
   category: "" as string,
   description: "",
+  /** Optional (2026-12-14): only asked when the visitor presses « Ajouter votre mobile ». */
+  phone: "",
   robot: false,
 };
 
@@ -205,8 +211,8 @@ function RequestPath({ steps, label }: { steps: PathStep[]; label?: string }) {
 
 /**
  * "Recevoir un questionnaire" (2026-12-09, was « Déposer un avis »): today's "Recevoir un questionnaire" flow in the page's elements. Step 1, the two conditions
- * (Fermer / Continuer). Step 2 (2026-12-14), all required: « Vos coordonnées » (the e-mail used with the company, name,
- * pays) and « Votre achat » (activité, its catégorie, description), the "robot" box and the data notice. One request per
+ * (Fermer / Continuer). Step 2 (2026-12-14), all required but the mobile: « Vos coordonnées » (the e-mail used with the company, name,
+ * pays, an optional mobile behind « Ajouter votre mobile ») and « Votre achat » (activité, its catégorie, description), the "robot" box and the data notice. One request per
  * activité + catégorie every 60 days. Then a confirmation, shown again when the button is pressed after sending. Nothing is sent.
  */
 export function ReviewRequestSheet() {
@@ -216,6 +222,9 @@ export function ReviewRequestSheet() {
   const [form, setForm] = useState(emptyForm);
   const [step, setStep] = useState<Step>("conditions");
   const [touched, setTouched] = useState(false);
+  // 2026-12-14: the mobile field stays hidden behind « Ajouter votre mobile » until the visitor asks for it.
+  const [phoneOpen, setPhoneOpen] = useState(false);
+  const phoneRef = useRef<HTMLInputElement>(null);
   const [wasOpen, setWasOpen] = useState(open);
   // 2026-12-14: the requests sent from this page, by company, each for one activité + catégorie. A second request for the
   // same pair is refused (60 days) and can open the first one's tracker. Kept while the page is open (nothing is really sent).
@@ -257,7 +266,7 @@ export function ReviewRequestSheet() {
       setList(null);
       setTouched(false);
       setReturning(false);
-      if (step === "sent") setForm((current) => ({ ...emptyForm, email: current.email, firstName: current.firstName, lastName: current.lastName, country: current.country }));
+      if (step === "sent") setForm((current) => ({ ...emptyForm, email: current.email, firstName: current.firstName, lastName: current.lastName, country: current.country, phone: current.phone }));
       setStep("conditions");
     }
   }
@@ -277,6 +286,8 @@ export function ReviewRequestSheet() {
     firstName: !form.firstName.trim(),
     lastName: !form.lastName.trim(),
     description: !form.description.trim(),
+    // Optional: only a number that was typed is checked.
+    phone: phoneOpen && form.phone.trim() !== "" && form.phone.replace(/D/g, "").length < 6,
   };
   const valid = !Object.values(errors).some(Boolean) && form.country && form.product && form.category && form.robot && !duplicate;
   const close = () => setPanel(null);
@@ -297,9 +308,10 @@ export function ReviewRequestSheet() {
   const errorText = (key: keyof typeof errors) => {
     if (!touched || !errors[key]) return undefined;
     if (key === "email" && form.email) return t("invalidEmail");
+    if (key === "phone") return t("phoneInvalid");
     return t("required");
   };
-  const field = (key: "email" | "firstName" | "lastName" | "description") => ({
+  const field = (key: "email" | "firstName" | "lastName" | "phone" | "description") => ({
     value: form[key],
     onChange: (event: React.ChangeEvent<HTMLInputElement>) => set({ [key]: event.target.value }),
     required: true,
@@ -393,7 +405,7 @@ export function ReviewRequestSheet() {
   const sectionTitleSx = { fontSize: 16, fontWeight: 600, lineHeight: 1.4, color: tokens.bleuFonce } as const;
   const hintSx = { mt: -1, mx: 0.5, fontSize: 12.5, lineHeight: 1.45, color: muted } as const;
   // 2026-12-14: the form in two groups, every field required: who you are (the e-mail used with the company proves you
-  // are a customer), then what you bought (activité, then its catégorie, then a description). No phone.
+  // are a customer), then what you bought (activité, then its catégorie, then a description). The mobile is optional.
   const details = (
     <Box ref={contentRef} component="form" noValidate onSubmit={(event) => { event.preventDefault(); send(); }} sx={{ p: 2, display: "flex", flexDirection: "column", gap: 2, ...fieldSx }}>
       <Typography component="h3" sx={sectionTitleSx}>{t("coordsTitle")}</Typography>
@@ -435,6 +447,45 @@ export function ReviewRequestSheet() {
           </MenuItem>
         ))}
       </TextField>
+      {/* 2026-12-14: the mobile is optional, so it waits behind a small button; pressing it opens the field, ready to type,
+          with the country's dialling code. The × removes it again. */}
+      {phoneOpen ? (
+        <TextField
+          label={t("mobile")}
+          type="tel"
+          autoComplete="tel-national"
+          inputMode="tel"
+          inputRef={phoneRef}
+          {...field("phone")}
+          required={false}
+          helperText={errorText("phone") ?? t("phoneHelp")}
+          slotProps={{
+            input: {
+              startAdornment: (
+                <InputAdornment position="start">
+                  <Box component="span" sx={{ fontSize: 16, fontWeight: 600, color: tokens.bleuFonce }}>{countries.find((item) => item.code === form.country)?.dial ?? "+"}</Box>
+                </InputAdornment>
+              ),
+              endAdornment: (
+                <InputAdornment position="end">
+                  <IconButton edge="end" size="small" aria-label={t("removePhone")} onClick={() => { set({ phone: "" }); setPhoneOpen(false); }} sx={{ color: tokens.gris, "&:hover": { color: tokens.bleuFonce } }}>
+                    <CloseRounded fontSize="small" />
+                  </IconButton>
+                </InputAdornment>
+              ),
+            },
+          }}
+        />
+      ) : (
+        <ButtonBase
+          onClick={() => { setPhoneOpen(true); requestAnimationFrame(() => phoneRef.current?.focus()); }}
+          sx={{ alignSelf: "flex-start", mt: -0.5, gap: 0.75, px: 1, py: 0.75, ml: -1, borderRadius: tokens.radius.ui, fontFamily: "inherit", fontSize: 14, fontWeight: 600, color: tokens.bleu600, "&:hover": { bgcolor: tokens.bleu5 }, "&.Mui-focusVisible": { outline: `2px solid ${tokens.bleuFonce}`, outlineOffset: 2 } }}
+        >
+          <AddRounded aria-hidden sx={{ fontSize: 20 }} />
+          {t("addPhone")}
+          <Box component="span" sx={{ fontWeight: 400, color: muted }}>{t("optional")}</Box>
+        </ButtonBase>
+      )}
 
       <Typography component="h3" sx={{ ...sectionTitleSx, pt: 2, borderTop: `1px solid ${tokens.grisMoyen1}` }}>{t("purchaseTitle")}</Typography>
       <TextField
