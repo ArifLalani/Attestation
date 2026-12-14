@@ -70,7 +70,7 @@ async function copyText(text: string) {
 const sparkle = (size: number) => <AutoAwesome sx={{ fontSize: size, color: tokens.vertOs, flexShrink: 0 }} />;
 
 /**
- * « Résumer avec votre IA »: a light green button, the sparkle in a white tile, the four AIs' logos under the title, and the Réputation
+ * « Résumer avec votre IA »: a light green button, the sparkle in a white tile, « 4 assistants au choix », the four AIs' logos on the right, and the Réputation
  * score's shine sweeping across it every 5 s while it is on screen (never with reduced motion).
  */
 export function AskAiButton({ sx }: { sx?: object }) {
@@ -118,11 +118,11 @@ export function AskAiButton({ sx }: { sx?: object }) {
         display: "inline-flex",
         alignItems: "center",
         justifyContent: "flex-start",
-        gap: 1.25,
+        gap: { xs: 1, sm: 1.25 },
         minHeight: 52,
         py: "7px",
-        pl: 1,
-        pr: 1.75,
+        pl: { xs: 1.75, sm: 1 },
+        pr: { xs: 1.5, sm: 1.75 },
         borderRadius: "8px",
         border: "1px solid rgba(67, 182, 163, 0.45)",
         bgcolor: "rgba(67, 182, 163, 0.08)",
@@ -149,19 +149,23 @@ export function AskAiButton({ sx }: { sx?: object }) {
           background: "linear-gradient(108deg, transparent 28%, rgba(67,182,163,0.16) 40%, rgba(255,255,255,0.95) 48%, rgba(67,182,163,0.14) 56%, transparent 70%)",
         }}
       />
-      <Box component="span" sx={{ width: 34, height: 34, borderRadius: "8px", bgcolor: tokens.blanc, boxShadow: "0 1px 4px rgba(67, 182, 163, 0.25)", display: "grid", placeItems: "center", flexShrink: 0 }}>
+      {/* Phones: no sparkle square, so the title stays whole beside the logos (they already say "AI"). */}
+      <Box component="span" sx={{ width: 34, height: 34, borderRadius: "8px", bgcolor: tokens.blanc, boxShadow: "0 1px 4px rgba(67, 182, 163, 0.25)", display: { xs: "none", sm: "grid" }, placeItems: "center", flexShrink: 0 }}>
         {sparkle(19)}
       </Box>
       <Box component="span" sx={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", lineHeight: 1.25 }}>
         <Box component="span" sx={{ fontSize: 14, fontWeight: 600 }}>Résumer avec votre IA</Box>
-        {/* 2026-12-14: the four AIs' logos under the title, so the visitor sees at once whose AI it is. */}
-        <Box component="span" aria-label="ChatGPT, Claude, Gemini ou Perplexity" sx={{ display: "inline-flex", alignItems: "center", gap: 0.75, mt: "3px" }}>
-          {models.map((model) => (
-            <AiLogo key={model} model={model} sx={{ fontSize: 15 }} />
-          ))}
-        </Box>
+        <Box component="span" sx={{ fontSize: 12, color: muted, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>4 assistants au choix</Box>
       </Box>
-      <Chevron sx={{ ml: 0.5 }} />
+      {/* 2026-12-14 (user's pick): the four AIs' logos on the right, in small white rounds that overlap. */}
+      <Box component="span" role="img" aria-label="ChatGPT, Claude, Gemini, Perplexity" sx={{ display: "inline-flex", alignItems: "center", flexShrink: 0 }}>
+        {models.map((model, index) => (
+          <Box key={model} component="span" sx={{ width: { xs: 23, sm: 26 }, height: { xs: 23, sm: 26 }, ml: index ? { xs: "-7px", sm: "-6px" } : 0, borderRadius: "50%", bgcolor: tokens.blanc, border: `1px solid ${tokens.grisMoyen1}`, boxShadow: "0 1px 2px rgba(4, 27, 68, 0.08)", display: "grid", placeItems: "center" }}>
+            <AiLogo model={model} sx={{ fontSize: { xs: 12.5, sm: 14 } }} />
+          </Box>
+        ))}
+      </Box>
+      <Chevron sx={{ ml: 0.25 }} />
     </ButtonBase>
   );
 }

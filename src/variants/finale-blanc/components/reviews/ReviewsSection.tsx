@@ -270,8 +270,9 @@ export function ReviewsSection() {
 
         {/* Every button at the foot (2026-12-02): side by side on the right from tablets, one under the other on phones.
             2026-12-09: phones and tablets start with « Résumer avec votre IA »; « Déposer un avis » is here on desktop too (2026-12-09: without « Demander à »). */}
-        <Box sx={{ display: "flex", flexDirection: { xs: "column", sm: "row" }, justifyContent: "flex-end", gap: { xs: 1, sm: 1.5 }, mt: 0.5 }}>
-          <AskAiButton sx={{ display: { md: "none" }, width: { xs: "100%", sm: "auto" } }} />
+        {/* 2026-12-14: tablets give « Résumer avec votre IA » its own full line (its logos need the room), the two CTAs under it. */}
+        <Box sx={{ display: "flex", flexDirection: { xs: "column", sm: "row" }, flexWrap: { sm: "wrap" }, justifyContent: "flex-end", gap: { xs: 1, sm: 1.5 }, mt: 0.5 }}>
+          <AskAiButton sx={{ display: { md: "none" }, width: "100%" }} />
           {list.length > PAGE_SIZE && (
             <CtaButton variant="secondary" onClick={() => setAllOpen(true)} aria-haspopup="dialog" sx={endButtonSx}>
               Voir tous les avis ({total})
