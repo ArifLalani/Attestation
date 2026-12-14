@@ -505,7 +505,7 @@ export function ReviewRequestSheet() {
       }
     >
       {step === "sent" ? (
-        // 2026-12-09: the same path as screen 1, now showing where the request is (check within 48 h).
+        // 2026-12-09: the same path as screen 1, now showing where the request is (verification in progress).
         <Box ref={contentRef} sx={{ p: 2, display: "flex", flexDirection: "column", gap: 2 }}>
           <Box sx={{ pt: 0.5, display: "flex", flexDirection: "column", alignItems: "center", gap: 0.75, textAlign: "center" }}>
             <CheckCircleRounded aria-hidden sx={{ fontSize: 56, color: tokens.vertOs }} />
