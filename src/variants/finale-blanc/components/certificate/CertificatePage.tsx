@@ -19,7 +19,7 @@ import { NoReviewsCard } from "./NoReviewsCard";
 import { DemoShortcuts } from "@/variants/DemoShortcuts";
 import { CertificateFooter } from "./CertificateFooter";
 import { CertificateActions } from "./CertificateActions";
-import { AssistantSheet } from "./AssistantSheet";
+import { AiSummaryCard, AssistantSheet } from "./AssistantSheet";
 import { buildCase, CaseProvider } from "@/variants/finale-blanc/cases";
 
 const sectionSx = {
@@ -116,7 +116,7 @@ export function CertificatePage({ agencyId, caseSlug }: { agencyId: string; case
     <CertificateProvider agency={agency} goToSection={goToSection} dataset={useCase?.dataset} initialSort="recent">
       <DemoShortcuts />
       <OpenFromLink />
-      {/* « Résumer avec votre IA » (2026-12-14, V1: the visitor’s own AI, no AI of ours): opened from Les avis, the no-reviews card and the floating button. */}
+      {/* « Résumer avec votre IA » (2026-12-14, V1: the visitor’s own AI, no AI of ours): the sheet, opened from the card on phones and tablets and from the floating button. */}
       <AssistantSheet />
       <AppHeader active={active as SectionId} onSelect={goToSection} />
       {/* The hero: a band across the whole width (2026-12-03), the storefront photo edge to edge. Under it (2026-12-04),
@@ -127,6 +127,8 @@ export function CertificatePage({ agencyId, caseSlug }: { agencyId: string; case
           <Box id="synthese" sx={sectionSx}>
             {/* No reviews yet (Case 7): one card explains the label instead of Réputation and the reviews. */}
             {hasReviews ? <ReputationCard agencyOpen={agencyListMode === "reputation"} onOpenAgencies={() => setAgencyListMode("reputation")} /> : <NoReviewsCard />}
+            {/* 2026-12-14: its own card between Réputation and Les avis (the AIs on the card on desktop, the sheet on phones). */}
+            <AiSummaryCard />
           </Box>
           <Box id="avis" sx={sectionSx}>
             {hasReviews && <ReviewsSection />}
