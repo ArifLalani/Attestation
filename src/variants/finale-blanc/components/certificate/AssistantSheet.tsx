@@ -70,7 +70,7 @@ async function copyText(text: string) {
 const sparkle = (size: number) => <AutoAwesome sx={{ fontSize: size, color: tokens.vertOs, flexShrink: 0 }} />;
 
 /**
- * « Résumer avec votre IA »: a light green button, the sparkle in a white tile, « 4 assistants au choix », the four AIs' logos on the right, and the Réputation
+ * « Résumer avec votre IA »: a light green button, the sparkle in a white tile, « ChatGPT, Claude, Gemini ou Perplexity », the four AIs' logos on the right, and the Réputation
  * score's shine sweeping across it every 5 s while it is on screen (never with reduced motion).
  */
 export function AskAiButton({ sx }: { sx?: object }) {
@@ -155,10 +155,10 @@ export function AskAiButton({ sx }: { sx?: object }) {
       </Box>
       <Box component="span" sx={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", lineHeight: 1.25 }}>
         <Box component="span" sx={{ fontSize: 14, fontWeight: 600 }}>Résumer avec votre IA</Box>
-        <Box component="span" sx={{ fontSize: 12, color: muted, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>4 assistants au choix</Box>
+        <Box component="span" sx={{ fontSize: 12, lineHeight: 1.35, color: muted, textWrap: "balance" }}>ChatGPT, Claude, Gemini ou Perplexity</Box>
       </Box>
       {/* 2026-12-14 (user's pick): the four AIs' logos on the right, in small white rounds that overlap. */}
-      <Box component="span" role="img" aria-label="ChatGPT, Claude, Gemini, Perplexity" sx={{ display: "inline-flex", alignItems: "center", flexShrink: 0 }}>
+      <Box component="span" aria-hidden sx={{ display: "inline-flex", alignItems: "center", flexShrink: 0 }}>
         {models.map((model, index) => (
           <Box key={model} component="span" sx={{ width: { xs: 23, sm: 26 }, height: { xs: 23, sm: 26 }, ml: index ? { xs: "-7px", sm: "-6px" } : 0, borderRadius: "50%", bgcolor: tokens.blanc, border: `1px solid ${tokens.grisMoyen1}`, boxShadow: "0 1px 2px rgba(4, 27, 68, 0.08)", display: "grid", placeItems: "center" }}>
             <AiLogo model={model} sx={{ fontSize: { xs: 12.5, sm: 14 } }} />
