@@ -12,7 +12,7 @@ import ExpandMore from "@mui/icons-material/ExpandMore";
 
 /**
  * The dropdown field of the page (Réputation's "Données affichées pour", Déposer un avis's conseiller and pays):
- * a round avatar, a small grey label above the value, and a chevron (or the "change" arrows once a person is chosen).
+ * a round avatar, the label on the line (like the form fields), and a chevron (or the "change" arrows once a person is chosen).
  * It only opens the list; the caller decides how (a side-sheet page or a bottom sheet).
  */
 export function PickerField({
@@ -65,13 +65,38 @@ export function PickerField({
 }) {
   const value = person?.name ?? valueText ?? emptyText;
   const muted = !person && !valueText && emptyMuted;
+  // 2026-12-14: the label sits on the line, like the form fields (Recevoir un questionnaire): white field, MUI's outline,
+  // the value in regular weight. One field style on the whole page.
+  const frame = {
+    position: "relative",
+    width: "100%",
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "flex-start",
+    gap: dense ? 1 : 1.5,
+    pl: avatar ? 1 : 2,
+    pr: dense ? 1.5 : 2,
+    minHeight: 56,
+    bgcolor: tokens.blanc,
+    border: `1px solid ${error ? tokens.errorMain : "rgba(0, 0, 0, 0.23)"}`,
+    borderRadius: tokens.radius.ui,
+    textAlign: "left",
+  } as const;
+  const labelEl = (
+    <Typography component="span" sx={{ position: "absolute", top: -9, left: 10, maxWidth: "calc(100% - 24px)", px: 0.5, bgcolor: tokens.blanc, fontSize: 12, fontWeight: 400, lineHeight: "16px", color: error ? tokens.errorMain : "rgba(0, 0, 0, 0.6)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", pointerEvents: "none" }}>
+      {label}
+    </Typography>
+  );
+  const valueEl = (
+    <Typography component="span" sx={{ flex: 1, minWidth: 0, display: "block", fontSize: 16, fontWeight: 400, color: muted ? tokens.gris : tokens.bleuFonce, lineHeight: 1.4, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+      {value}
+    </Typography>
+  );
   if (readOnly) return (
-    <Box id={id} sx={{ width: "100%", display: "flex", alignItems: "center", gap: dense ? 1 : 1.5, pl: avatar ? 1 : 2, pr: dense ? 1.5 : 2, minHeight: 56, bgcolor: tokens.grisClair1, border: `1px solid ${tokens.grisMoyen1}`, borderRadius: tokens.radius.ui }}>
+    <Box id={id} sx={frame}>
+      {labelEl}
       {avatar && (leading ?? (person ? <StaffAvatar person={person} size={40} /> : <TeamAvatar size={40} color={tokens.bleuFonce} />))}
-      <Box sx={{ flex: 1, minWidth: 0 }}>
-        <Typography component="span" sx={{ display: "block", fontSize: 12, fontWeight: 500, color: tokens.gris, lineHeight: 1.3, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{label}</Typography>
-        <Typography component="span" sx={{ display: "block", fontSize: dense ? 15 : 16, fontWeight: 600, color: tokens.bleuFonce, lineHeight: 1.3, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{value}</Typography>
-      </Box>
+      {valueEl}
     </Box>
   );
   return (
@@ -83,30 +108,16 @@ export function PickerField({
       aria-expanded={expanded}
       aria-label={`${label} : ${value}`}
       sx={{
-        width: "100%",
-        justifyContent: "flex-start",
-        gap: dense ? 1 : 1.5,
-        pl: avatar ? 1 : 2,
-        pr: dense ? 1.5 : 2,
-        minHeight: 56,
-        bgcolor: tokens.grisClair1,
-        border: `1px solid ${error ? tokens.errorMain : tokens.grisMoyen1}`,
-        borderRadius: tokens.radius.ui,
-        textAlign: "left",
-        transition: "border-color 150ms ease, background-color 150ms ease",
-        "&:hover": { borderColor: tokens.bleu30, bgcolor: tokens.blanc },
-        "&.Mui-focusVisible": { outline: `2px solid ${tokens.bleuFonce}`, outlineOffset: 2 },
+        ...frame,
+        transition: "border-color 150ms ease, box-shadow 150ms ease",
+        "&:hover": { borderColor: error ? tokens.errorMain : tokens.bleuFonce },
+        // The same focus as a form field being typed in: light blue border and halo.
+        "&.Mui-focusVisible": { borderColor: tokens.fieldFocus.borderColor, boxShadow: tokens.fieldFocus.boxShadow },
       }}
     >
+      {labelEl}
       {avatar && (leading ?? (person ? <StaffAvatar person={person} size={40} /> : <TeamAvatar size={40} color={muted ? tokens.gris : tokens.bleuFonce} />))}
-      <Box sx={{ flex: 1, minWidth: 0 }}>
-        <Typography component="span" sx={{ display: "block", fontSize: 12, fontWeight: 500, color: error ? tokens.errorMain : tokens.gris, lineHeight: 1.3, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
-          {label}
-        </Typography>
-        <Typography component="span" sx={{ display: "block", fontSize: dense ? 15 : 16, fontWeight: muted ? 500 : 600, color: muted ? tokens.gris : tokens.bleuFonce, lineHeight: 1.3, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
-          {value}
-        </Typography>
-      </Box>
+      {valueEl}
       {opensSide ? <Chevron /> : person ? <FigmaIcon name="arrows-clockwise" alt={changeLabel} /> : <ExpandMore aria-hidden sx={{ fontSize: 20, color: tokens.bleuFonce, flexShrink: 0 }} />}
     </ButtonBase>
   );
