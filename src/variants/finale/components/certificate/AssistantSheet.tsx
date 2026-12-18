@@ -7,7 +7,6 @@ import OpenInNewRounded from "@mui/icons-material/OpenInNewRounded";
 import Box from "@mui/material/Box";
 import ButtonBase from "@mui/material/ButtonBase";
 import Snackbar from "@mui/material/Snackbar";
-import Tooltip from "@mui/material/Tooltip";
 import Typography from "@mui/material/Typography";
 import useMediaQuery from "@mui/material/useMediaQuery";
 import { useState, useSyncExternalStore } from "react";
@@ -208,16 +207,7 @@ export function AiSummaryCard() {
                 </ButtonBase>
               );
               return (
-                <li key={model}>
-                  {/* Gemini opens empty: the tooltip says the request is copied before it opens (the toast is behind Gemini's tab). */}
-                  {gemini ? (
-                    <Tooltip title="Copie la demande, puis ouvre Gemini" arrow placement="top">
-                      {button}
-                    </Tooltip>
-                  ) : (
-                    button
-                  )}
-                </li>
+                <li key={model}>{button}</li>
               );
             })}
           </Box>
