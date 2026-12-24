@@ -120,7 +120,7 @@ function ViewToggle({ view, counts, onChange }: { view: ScoreView; counts: Recor
   );
 }
 
-function ScoreNumber({ value, color }: { value: number; color: string }) {
+function ScoreNumber({ value, color, slashColor = tokens.gris }: { value: number; color: string; slashColor?: string }) {
   const animated = useCountUp(value);
   const [whole, decimal] = displayScore(animated).toFixed(1).split(".");
   return (
@@ -128,7 +128,7 @@ function ScoreNumber({ value, color }: { value: number; color: string }) {
       <Box component="span" sx={{ fontSize: 68 }}>{whole}</Box>
       <Box component="span" sx={{ fontSize: 32, lineHeight: 0.6 }}>,</Box>
       <Box component="span" sx={{ fontSize: 68 }}>{decimal}</Box>
-      <Box component="span" sx={{ fontSize: 24, color: tokens.gris, lineHeight: 0.8 }}>/5</Box>
+      <Box component="span" sx={{ fontSize: 24, color: slashColor, lineHeight: 0.8 }}>/5</Box>
     </Box>
   );
 }
@@ -200,6 +200,33 @@ export function ReputationCard({ agencyOpen, onOpenAgencies }: { agencyOpen: boo
   const controle = scoreView === "controle";
   const accent = controle ? tokens.vertOs : tokens.bleu400;
   const ink = controle ? tokens.vertOs : tokens.bleuFonce;
+  // 2026-12-24 (JD finds the grey box dull): two looks to try, chosen with ?score=1 (navy medal) or ?score=2 (gold award)
+  // in the address. Without it, the box stays as before.
+  const [scoreStyle, setScoreStyle] = useState<"" | "navy" | "gold">("");
+  useEffect(() => {
+    const value = new URLSearchParams(window.location.search).get("score");
+    setScoreStyle(value === "1" ? "navy" : value === "2" ? "gold" : "");
+  }, []);
+  const look = scoreStyle === "navy"
+    ? {
+        background: controle
+          ? "radial-gradient(120% 130% at 50% 0%, #1F8A78 0%, #0E5A4E 45%, #073A33 100%)"
+          : "radial-gradient(120% 130% at 50% 0%, #14498F 0%, #062A5E 45%, #041B44 100%)",
+        border: "none", shadow: controle ? "0 10px 30px rgba(7, 58, 51, 0.25)" : "0 10px 30px rgba(4, 27, 68, 0.25)", bar: "",
+        number: tokens.blanc, slash: "rgba(255, 255, 255, 0.6)", laurel: "#FFC93C", emptyStar: "rgba(255, 255, 255, 0.4)",
+        verdict: tokens.blanc, caption: "rgba(255, 255, 255, 0.72)", starSize: 24,
+      }
+    : scoreStyle === "gold"
+    ? {
+        background: controle
+          ? "linear-gradient(165deg, #F1FBF8 0%, #D9F3EC 60%, #BFE9DE 100%)"
+          : "linear-gradient(165deg, #FFFBEA 0%, #FFF1C2 60%, #FFE39A 100%)",
+        border: `1px solid ${controle ? "#9ED9CB" : "#F3D27C"}`, shadow: "none",
+        bar: controle ? "linear-gradient(90deg, #2E9C89, #7FD9C7, #2E9C89)" : "linear-gradient(90deg, #FFB400, #FFD84D, #FFB400)",
+        number: controle ? "#1F7F6F" : tokens.bleuFonce, slash: controle ? "#4E8F84" : "#9A7B2E", laurel: controle ? "#2E9C89" : "#D49A00",
+        emptyStar: controle ? "#8CCFC1" : "#E2B44A", verdict: tokens.bleuFonce, caption: controle ? "#3F6B63" : "#7A6431", starSize: 28,
+      }
+    : null;
 
   const openBucket = (stars: StarBucket) => {
     setFilters({
@@ -335,8 +362,11 @@ export function ReputationCard({ agencyOpen, onOpenAgencies }: { agencyOpen: boo
                 px: 1.5,
                 py: 2.5,
                 borderRadius: tokens.radius.ui,
-                border: `1px solid ${tokens.grisMoyen1}`,
-                background: scoreBoxBackground,
+                border: look ? look.border : `1px solid ${tokens.grisMoyen1}`,
+                background: look ? look.background : scoreBoxBackground,
+                boxShadow: look?.shadow,
+                // The gold look's coloured top edge.
+                "&::before": look?.bar ? { content: '""', position: "absolute", left: 0, right: 0, top: 0, height: 5, background: look.bar } : undefined,
                 textAlign: "center",
               }}
             >
@@ -348,17 +378,17 @@ export function ReputationCard({ agencyOpen, onOpenAgencies }: { agencyOpen: boo
                   : "linear-gradient(108deg, transparent 28%, rgba(44,149,255,0.16) 40%, rgba(255,255,255,0.95) 48%, rgba(44,149,255,0.14) 56%, transparent 70%)",
               }} />
               <Box sx={{ display: "flex", alignItems: "center", gap: { xs: 1, sm: 2 } }}>
-                <Laurel side="left" color={ink} height={96} />
+                <Laurel side="left" color={look ? look.laurel : ink} height={96} />
                 <Box sx={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 1.5 }}>
-                  <ScoreNumber value={summary.average!} color={ink} />
-                  <Rating value={summary.average} precision={0.1} readOnly aria-label={t("scoreAria", { score: formatScore(summary.average!) })} icon={<StarRounded fontSize="inherit" />} emptyIcon={<StarBorderRounded fontSize="inherit" />} sx={{ fontSize: 24 }} />
+                  <ScoreNumber value={summary.average!} color={look ? look.number : ink} slashColor={look?.slash} />
+                  <Rating value={summary.average} precision={0.1} readOnly aria-label={t("scoreAria", { score: formatScore(summary.average!) })} icon={<StarRounded fontSize="inherit" />} emptyIcon={<StarBorderRounded fontSize="inherit" />} sx={{ fontSize: look ? look.starSize : 24, ...(look && { "& .MuiRating-iconEmpty": { color: look.emptyStar } }) }} />
                 </Box>
-                <Laurel side="right" color={ink} height={96} />
+                <Laurel side="right" color={look ? look.laurel : ink} height={96} />
               </Box>
-              <Typography component="p" sx={{ mt: 0.5, fontSize: { xs: 20, md: 22 }, fontWeight: 600, lineHeight: 1.2, letterSpacing: "-0.02em", color: tokens.bleuFonce }}>
+              <Typography component="p" sx={{ mt: 0.5, fontSize: { xs: 20, md: 22 }, fontWeight: 600, lineHeight: 1.2, letterSpacing: "-0.02em", color: look ? look.verdict : tokens.bleuFonce }}>
                 {t(`heading.${headingFor(summary.average!)}`)}
               </Typography>
-              <Typography sx={{ fontSize: 14, color: tokens.gris, lineHeight: 1.4 }}>
+              <Typography sx={{ fontSize: 14, color: look ? look.caption : tokens.gris, lineHeight: 1.4 }}>
                 {t(`scoreCaption.${scoreView}`, { count: formatCount(summary.count) })}
               </Typography>
             </Box>
