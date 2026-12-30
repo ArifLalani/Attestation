@@ -120,7 +120,7 @@ function ViewToggle({ view, counts, onChange }: { view: ScoreView; counts: Recor
   );
 }
 
-function ScoreNumber({ value, color, slashColor = tokens.gris }: { value: number; color: string; slashColor?: string }) {
+function ScoreNumber({ value, color }: { value: number; color: string }) {
   const animated = useCountUp(value);
   const [whole, decimal] = displayScore(animated).toFixed(1).split(".");
   return (
@@ -128,7 +128,7 @@ function ScoreNumber({ value, color, slashColor = tokens.gris }: { value: number
       <Box component="span" sx={{ fontSize: 68 }}>{whole}</Box>
       <Box component="span" sx={{ fontSize: 32, lineHeight: 0.6 }}>,</Box>
       <Box component="span" sx={{ fontSize: 68 }}>{decimal}</Box>
-      <Box component="span" sx={{ fontSize: 24, color: slashColor, lineHeight: 0.8 }}>/5</Box>
+      <Box component="span" sx={{ fontSize: 24, color: tokens.gris, lineHeight: 0.8 }}>/5</Box>
     </Box>
   );
 }
@@ -138,6 +138,33 @@ function ScoreNumber({ value, color, slashColor = tokens.gris }: { value: number
  * the score in its tinted box between two laurels with the verdict under it, the star rows on the right (desktop),
  * and the explanation in an info box whose "En savoir plus" opens a window (desktop) or a sheet (phones).
  */
+// 2026-12-30 (JD finds the grey box dull): small stars scattered around the edges of the score box, light blue outlines (green in
+// Avis Contrôlés) with a few gold ones; they never reach the score or the text. Under the shine, which still sweeps over them.
+// Shown only with ?etoiles in the address, so the box can be compared with and without.
+// The ones marked « inner » sit close to the text; on phones (narrower box, caption on two lines) they are hidden.
+const WATERMARK_STARS: [x: number, y: number, size: number, turn: number, gold: boolean, inner?: boolean][] = [
+  [6, 18, 34, -12, true], [14, 74, 22, 8, false, true], [17, 46, 14, 20, false, true], [88, 16, 30, 14, true], [94, 62, 40, -8, false],
+  [85, 80, 18, -20, false, true], [70, 10, 14, 0, false], [4, 90, 26, 16, false], [12, 62, 16, -6, true, true], [91, 93, 22, 10, false],
+  [97, 36, 16, 24, false], [44, 6, 12, -14, false],
+];
+const STAR_PATH = "M12 2.6l2.75 5.6 6.15.9-4.45 4.33 1.05 6.12L12 16.67l-5.5 2.88 1.05-6.12L3.1 9.1l6.15-.9z";
+function StarsWatermark({ controle }: { controle: boolean }) {
+  const outline = controle ? "#268070" : "#1A5999";
+  return (
+    <Box component="svg" aria-hidden sx={{ position: "absolute", inset: 0, width: "100%", height: "100%", zIndex: -2, pointerEvents: "none", "& .inner": { display: { xs: "none", md: "inline" } } }}>
+      {WATERMARK_STARS.map(([x, y, size, turn, gold, inner]) => (
+        <svg key={`${x}-${y}`} className={inner ? "inner" : undefined} x={`${x}%`} y={`${y}%`} overflow="visible">
+          <g transform={`translate(${-size / 2} ${-size / 2}) rotate(${turn} ${size / 2} ${size / 2}) scale(${size / 24})`}>
+            <path d={STAR_PATH} strokeLinejoin="round" strokeWidth={(1.6 * 24) / size}
+              fill={gold ? "#FFB400" : "none"} fillOpacity={gold ? 0.18 : undefined}
+              stroke={gold ? "#FFB400" : outline} strokeOpacity={gold ? 0.35 : 0.16} />
+          </g>
+        </svg>
+      ))}
+    </Box>
+  );
+}
+
 export function ReputationCard({ agencyOpen, onOpenAgencies }: { agencyOpen: boolean; onOpenAgencies: () => void }) {
   const t = useTranslations("Reputation");
   const tf = useTranslations("VarianteFinale.reputation");
@@ -200,33 +227,8 @@ export function ReputationCard({ agencyOpen, onOpenAgencies }: { agencyOpen: boo
   const controle = scoreView === "controle";
   const accent = controle ? tokens.vertOs : tokens.bleu400;
   const ink = controle ? tokens.vertOs : tokens.bleuFonce;
-  // 2026-12-24 (JD finds the grey box dull): two looks to try, chosen with ?score=1 (navy medal) or ?score=2 (gold award)
-  // in the address. Without it, the box stays as before.
-  const [scoreStyle, setScoreStyle] = useState<"" | "navy" | "gold">("");
-  useEffect(() => {
-    const value = new URLSearchParams(window.location.search).get("score");
-    setScoreStyle(value === "1" ? "navy" : value === "2" ? "gold" : "");
-  }, []);
-  const look = scoreStyle === "navy"
-    ? {
-        background: controle
-          ? "radial-gradient(120% 130% at 50% 0%, #1F8A78 0%, #0E5A4E 45%, #073A33 100%)"
-          : "radial-gradient(120% 130% at 50% 0%, #14498F 0%, #062A5E 45%, #041B44 100%)",
-        border: "none", shadow: controle ? "0 10px 30px rgba(7, 58, 51, 0.25)" : "0 10px 30px rgba(4, 27, 68, 0.25)", bar: "",
-        number: tokens.blanc, slash: "rgba(255, 255, 255, 0.6)", laurel: "#FFC93C", emptyStar: "rgba(255, 255, 255, 0.4)",
-        verdict: tokens.blanc, caption: "rgba(255, 255, 255, 0.72)", starSize: 24,
-      }
-    : scoreStyle === "gold"
-    ? {
-        background: controle
-          ? "linear-gradient(165deg, #F1FBF8 0%, #D9F3EC 60%, #BFE9DE 100%)"
-          : "linear-gradient(165deg, #FFFBEA 0%, #FFF1C2 60%, #FFE39A 100%)",
-        border: `1px solid ${controle ? "#9ED9CB" : "#F3D27C"}`, shadow: "none",
-        bar: controle ? "linear-gradient(90deg, #2E9C89, #7FD9C7, #2E9C89)" : "linear-gradient(90deg, #FFB400, #FFD84D, #FFB400)",
-        number: controle ? "#1F7F6F" : tokens.bleuFonce, slash: controle ? "#4E8F84" : "#9A7B2E", laurel: controle ? "#2E9C89" : "#D49A00",
-        emptyStar: controle ? "#8CCFC1" : "#E2B44A", verdict: tokens.bleuFonce, caption: controle ? "#3F6B63" : "#7A6431", starSize: 28,
-      }
-    : null;
+  const [stars, setStars] = useState(false);
+  useEffect(() => { setStars(new URLSearchParams(window.location.search).has("etoiles")); }, []);
 
   const openBucket = (stars: StarBucket) => {
     setFilters({
@@ -362,15 +364,13 @@ export function ReputationCard({ agencyOpen, onOpenAgencies }: { agencyOpen: boo
                 px: 1.5,
                 py: 2.5,
                 borderRadius: tokens.radius.ui,
-                border: look ? look.border : `1px solid ${tokens.grisMoyen1}`,
-                background: look ? look.background : scoreBoxBackground,
-                boxShadow: look?.shadow,
-                // The gold look's coloured top edge.
-                "&::before": look?.bar ? { content: '""', position: "absolute", left: 0, right: 0, top: 0, height: 5, background: look.bar } : undefined,
+                border: `1px solid ${tokens.grisMoyen1}`,
+                background: scoreBoxBackground,
                 textAlign: "center",
               }}
             >
               {/* The shine: a white light with a tint of the view's colour at its edges, under the score and the text. */}
+              {stars && <StarsWatermark controle={controle} />}
               <Box ref={shineRef} component="span" aria-hidden sx={{
                 position: "absolute", inset: "-55%", zIndex: -1, pointerEvents: "none", opacity: 0,
                 background: controle
@@ -378,17 +378,17 @@ export function ReputationCard({ agencyOpen, onOpenAgencies }: { agencyOpen: boo
                   : "linear-gradient(108deg, transparent 28%, rgba(44,149,255,0.16) 40%, rgba(255,255,255,0.95) 48%, rgba(44,149,255,0.14) 56%, transparent 70%)",
               }} />
               <Box sx={{ display: "flex", alignItems: "center", gap: { xs: 1, sm: 2 } }}>
-                <Laurel side="left" color={look ? look.laurel : ink} height={96} />
+                <Laurel side="left" color={ink} height={96} />
                 <Box sx={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 1.5 }}>
-                  <ScoreNumber value={summary.average!} color={look ? look.number : ink} slashColor={look?.slash} />
-                  <Rating value={summary.average} precision={0.1} readOnly aria-label={t("scoreAria", { score: formatScore(summary.average!) })} icon={<StarRounded fontSize="inherit" />} emptyIcon={<StarBorderRounded fontSize="inherit" />} sx={{ fontSize: look ? look.starSize : 24, ...(look && { "& .MuiRating-iconEmpty": { color: look.emptyStar } }) }} />
+                  <ScoreNumber value={summary.average!} color={ink} />
+                  <Rating value={summary.average} precision={0.1} readOnly aria-label={t("scoreAria", { score: formatScore(summary.average!) })} icon={<StarRounded fontSize="inherit" />} emptyIcon={<StarBorderRounded fontSize="inherit" />} sx={{ fontSize: 24 }} />
                 </Box>
-                <Laurel side="right" color={look ? look.laurel : ink} height={96} />
+                <Laurel side="right" color={ink} height={96} />
               </Box>
-              <Typography component="p" sx={{ mt: 0.5, fontSize: { xs: 20, md: 22 }, fontWeight: 600, lineHeight: 1.2, letterSpacing: "-0.02em", color: look ? look.verdict : tokens.bleuFonce }}>
+              <Typography component="p" sx={{ mt: 0.5, fontSize: { xs: 20, md: 22 }, fontWeight: 600, lineHeight: 1.2, letterSpacing: "-0.02em", color: tokens.bleuFonce }}>
                 {t(`heading.${headingFor(summary.average!)}`)}
               </Typography>
-              <Typography sx={{ fontSize: 14, color: look ? look.caption : tokens.gris, lineHeight: 1.4 }}>
+              <Typography sx={{ fontSize: 14, color: tokens.gris, lineHeight: 1.4 }}>
                 {t(`scoreCaption.${scoreView}`, { count: formatCount(summary.count) })}
               </Typography>
             </Box>
