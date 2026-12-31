@@ -140,7 +140,7 @@ function ScoreNumber({ value, color }: { value: number; color: string }) {
  */
 // 2026-12-30 (JD finds the grey box dull): small stars scattered around the edges of the score box, light blue outlines (green in
 // Avis Contrôlés) with a few gold ones; they never reach the score or the text. Under the shine, which still sweeps over them.
-// Shown only with ?etoiles in the address, so the box can be compared with and without.
+// Shown to everyone since 2026-12-31 (first tried behind ?etoiles).
 // The ones marked « inner » sit close to the text; on phones (narrower box, caption on two lines) they are hidden.
 const WATERMARK_STARS: [x: number, y: number, size: number, turn: number, gold: boolean, inner?: boolean][] = [
   [6, 18, 34, -12, true], [14, 74, 22, 8, false, true], [17, 46, 14, 20, false, true], [88, 16, 30, 14, true], [94, 62, 40, -8, false],
@@ -227,8 +227,6 @@ export function ReputationCard({ agencyOpen, onOpenAgencies }: { agencyOpen: boo
   const controle = scoreView === "controle";
   const accent = controle ? tokens.vertOs : tokens.bleu400;
   const ink = controle ? tokens.vertOs : tokens.bleuFonce;
-  const [stars, setStars] = useState(false);
-  useEffect(() => { setStars(new URLSearchParams(window.location.search).has("etoiles")); }, []);
 
   const openBucket = (stars: StarBucket) => {
     setFilters({
@@ -370,7 +368,7 @@ export function ReputationCard({ agencyOpen, onOpenAgencies }: { agencyOpen: boo
               }}
             >
               {/* The shine: a white light with a tint of the view's colour at its edges, under the score and the text. */}
-              {stars && <StarsWatermark controle={controle} />}
+              <StarsWatermark controle={controle} />
               <Box ref={shineRef} component="span" aria-hidden sx={{
                 position: "absolute", inset: "-55%", zIndex: -1, pointerEvents: "none", opacity: 0,
                 background: controle
